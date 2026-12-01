@@ -82,6 +82,8 @@
             "rector process --dry-run --no-progress-bar"
         ],
         "analyze": "vendor/bin/phpstan analyse --no-progress --memory-limit=2G",
+        "analyze:fix": "./vendor/bin/phpstan analyse --fix",
+        "baseline": "./vendor/bin/phpstan --generate-baseline",
         "types:check": [
             "@helpers",
             "pint --parallel",
