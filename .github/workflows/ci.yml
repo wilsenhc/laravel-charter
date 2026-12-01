@@ -97,7 +97,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           tools: composer:v2
           coverage: none
           extensions: mbstring, intl, pdo_pgsql, bcmath, zip
@@ -151,18 +151,12 @@ jobs:
     # 8.6 compiles its extensions from source on every run, so it needs headroom.
     timeout-minutes: 30
 
-    # Both legs are required; only the coverage gate stays on the current version.
-    # `fail-fast: false` so an 8.5 failure doesn't hide the 8.6 result.
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - php: '8.5'
+          - php: '8.6'
             coverage: pcov
             test-flags: '--coverage --min=92'
-          - php: '8.6'
-            coverage: none
-            test-flags: ''
 
     services:
       postgres:
@@ -255,7 +249,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           tools: composer:v2
           coverage: none
           extensions: mbstring, intl, pdo_pgsql, bcmath, zip
@@ -280,8 +274,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: storage/rector
-          key: ${{ runner.os }}-rector-php85-${{ hashFiles('composer.lock', 'rector.php', 'tools/rector/**/*.php') }}
-          restore-keys: ${{ runner.os }}-rector-php85-
+          key: ${{ runner.os }}-rector-php86-${{ hashFiles('composer.lock', 'rector.php', 'tools/rector/**/*.php') }}
+          restore-keys: ${{ runner.os }}-rector-php86-
 
       - name: Check Rector refactors
         run: vendor/bin/rector process --dry-run --no-progress-bar
