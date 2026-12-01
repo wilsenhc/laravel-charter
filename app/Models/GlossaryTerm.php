@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class GlossaryTerm extends Model
 {
+    #[\Override]
     protected function casts(): array
     {
         return [

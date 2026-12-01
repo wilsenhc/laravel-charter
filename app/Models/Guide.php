@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Guide extends Model
 {
+    #[\Override]
     protected function casts(): array
     {
         return [

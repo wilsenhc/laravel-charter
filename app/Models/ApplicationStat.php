@@ -35,6 +35,7 @@ class ApplicationStat extends Model
     /** @use HasFactory<ApplicationStatFactory> */
     use HasFactory;
 
+    #[\Override]
     protected function casts(): array
     {
         return [

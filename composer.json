@@ -58,12 +58,12 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "bun install",
+            "bun install --frozen-lockfile",
             "bun run build"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "bunx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve --host=localhost\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"bun run dev\" --names=server,queue,logs,vite --kill-others"
+            "@php artisan dev"
         ],
         "helpers": [
             "@php artisan ide-helper:generate",
@@ -77,25 +77,35 @@
         "lint:check": [
             "pint --parallel --test"
         ],
-        "ci:check": [
-            "Composer\\Config::disableProcessTimeout",
-            "bun run lint:check",
-            "bun run format:check",
-            "bun run types:check",
-            "@refactor:check",
-            "@test"
+        "refactor": "rector process",
+        "refactor:check": [
+            "rector process --dry-run --no-progress-bar"
         ],
+        "analyze": "vendor/bin/phpstan analyse --no-progress --memory-limit=2G",
         "types:check": [
-            "phpstan analyse --no-progress --memory-limit=2G"
-        ],
-        "test:coverage": [
-            "@php artisan test --coverage --min=92 --compact"
+            "@helpers",
+            "pint --parallel",
+            "@analyze"
         ],
         "test": [
             "@php artisan config:clear --ansi",
-            "@lint:check",
-            "@types:check",
             "@php artisan test"
+        ],
+        "test:coverage": [
+            "@php artisan test --coverage --min=95 --compact"
+        ],
+        "check": [
+            "@lint:check",
+            "@refactor:check",
+            "@types:check",
+            "@test"
+        ],
+        "ci:check": [
+            "Composer\\Config::disableProcessTimeout",
+            "bun run build",
+            "bun run check",
+            "bun run types:check",
+            "@check"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -115,10 +125,6 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ],
-        "refactor": "rector process",
-        "refactor:check": [
-            "rector process --dry-run --no-progress-bar"
         ]
     },
     "extra": {

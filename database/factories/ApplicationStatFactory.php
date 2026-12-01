@@ -15,6 +15,7 @@ class ApplicationStatFactory extends Factory
     #[\Override]
     protected $model = ApplicationStat::class;
 
+    #[\Override]
     public function definition(): array
     {
         return [

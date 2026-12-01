@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class BuildPackageRequest extends FormRequest
 {
+    #[\Override]
     protected function prepareForValidation(): void
     {
         $features = $this->query('features', '');
@@ -43,6 +44,7 @@ class BuildPackageRequest extends FormRequest
         ];
     }
 
+    #[\Override]
     protected function failedValidation(Validator $validator): never
     {
         $errors = $validator->errors()->toArray();

@@ -28,6 +28,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @see https://inertiajs.com/asset-versioning
      */
+    #[\Override]
     public function version(Request $request): ?string
     {
         return parent::version($request);
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function share(Request $request): array
     {
         $appUrl = config('app.url');
@@ -63,6 +65,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Force HTTPS URLs for Inertia page props.
      */
+    #[\Override]
     public function urlResolver(): ?Closure
     {
         $appUrl = config('app.url');
@@ -74,6 +77,7 @@ class HandleInertiaRequests extends Middleware
         return null;
     }
 
+    #[\Override]
     public function handle(Request $request, Closure $next): Response
     {
         $response = parent::handle($request, $next);

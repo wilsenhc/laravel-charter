@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PackageStatFactory extends Factory
 {
+    #[\Override]
     public function definition(): array
     {
         return [

@@ -30,6 +30,7 @@ class PackageStat extends Model
     /** @use HasFactory<PackageStatFactory> */
     use HasFactory;
 
+    #[\Override]
     protected function casts(): array
     {
         return [

@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class BuildShowRequest extends FormRequest
 {
+    #[\Override]
     protected function prepareForValidation(): void
     {
         $services = $this->query('services', 'none');
@@ -76,6 +77,7 @@ class BuildShowRequest extends FormRequest
         ];
     }
 
+    #[\Override]
     protected function failedValidation(Validator $validator): never
     {
         $errors = $validator->errors()->toArray();

@@ -6,6 +6,8 @@
         "build": "php artisan generate:build-options && vue-tsc --noEmit && vite build && cp public/build/manifest.webmanifest public/manifest.webmanifest && vite build --ssr",
         "build:ssr": "php artisan generate:build-options && vue-tsc --noEmit && vite build && cp public/build/manifest.webmanifest public/manifest.webmanifest && vite build --ssr",
         "dev": "php artisan generate:build-options && vite",
+        "check": "prettier --check resources/ && eslint .",
+        "check:fix": "prettier --write resources/ && eslint . --fix",
         "format": "prettier --write resources/",
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",

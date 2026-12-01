@@ -87,6 +87,7 @@ class BuildApplicationTool extends Tool
         return Response::text($script);
     }
 
+    #[\Override]
     public function schema(JsonSchema $schema): array
     {
         return [
