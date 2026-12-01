@@ -165,7 +165,7 @@ DB_USERNAME=postgres
 DB_PASSWORD=postgres
 ```
 
-The repository also ships a Sail-based stack ([`compose.yaml`](compose.yaml), [`docker/`](docker)) for running the app itself inside containers.
+The repository also ships a Sail-based stack ([`compose.yaml`](compose.yaml)) for running the app itself inside containers, using Sail's vendored PHP 8.5 runtime.
 
 ### Running the app
 
