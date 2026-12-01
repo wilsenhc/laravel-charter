@@ -10,7 +10,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.5",
+        "php": "^8.6",
         "inertiajs/inertia-laravel": "^3.8.0",
         "laravel/framework": "^13.44.1",
         "laravel/head": "^0.2.2",
