@@ -23,7 +23,7 @@ If you are unsure where to start, comment on an issue before you begin. A short 
 
 ### Requirements
 
-- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6 to validate the upcoming 8.6 upgrade
+- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6
 - [Composer 2](https://getcomposer.org)
 - [Bun](https://bun.sh) — this project uses Bun, not npm
 - A database. Tests run against the `laravel_charter_testing` database configured in `.env.testing`.
@@ -79,7 +79,7 @@ DB_USERNAME=postgres
 DB_PASSWORD=postgres
 ```
 
-The repository also ships a Sail-based stack for running the app itself in containers — see [`compose.yaml`](compose.yaml) and [`docker/`](docker). It is a **development** environment, not a production deployment recipe.
+The repository also ships a Sail-based stack for running the app itself in containers — see [`compose.yaml`](compose.yaml), which builds on Sail's vendored PHP 8.5 runtime. It is a **development** environment, not a production deployment recipe.
 
 ### Run it
 

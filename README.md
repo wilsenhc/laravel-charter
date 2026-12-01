@@ -131,7 +131,7 @@ If you deploy Charter yourself, please [open an issue](https://github.com/wilsen
 
 ### Requirements
 
-- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6 to validate the upcoming 8.6 upgrade
+- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6
 - [Laravel 13](https://laravel.com) and [Composer 2](https://getcomposer.org)
 - [Bun](https://bun.sh) — this project uses Bun, not npm
 - A database for the app, and one for the test suite (see `.env.testing`).
@@ -165,7 +165,7 @@ DB_USERNAME=postgres
 DB_PASSWORD=postgres
 ```
 
-The repository also ships a Sail-based stack ([`compose.yaml`](compose.yaml), [`docker/`](docker)) for running the app itself inside containers.
+The repository also ships a Sail-based stack ([`compose.yaml`](compose.yaml)) for running the app itself inside containers, using Sail's vendored PHP 8.5 runtime.
 
 ### Running the app
 

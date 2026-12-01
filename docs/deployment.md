@@ -125,7 +125,7 @@ On the environment's **App cluster**:
 
 | Setting | Value | Notes |
 | --- | --- | --- |
-| PHP version | **8.5** | Cloud supports 8.2–8.5 and defaults to 8.5 for new environments. `composer.json` requires `^8.5`, so older versions will fail to install. A re-deployment is required after changing this. |
+| PHP version | **8.5** | `composer.json` requires `^8.5`, so an older runtime will fail to install. A re-deployment is required after changing this. |
 | Node version | **24** | Needed to build the frontend and to run Inertia SSR. |
 | **Use Octane as runtime** | **On** | Cloud builds and serves your app with Octane and FrankenPHP. `laravel/octane` is already a production dependency. |
 | **Use Inertia SSR** | **On** | Matches the canonical deployment. See [Inertia SSR](#inertia-ssr). |

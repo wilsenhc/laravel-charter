@@ -63,22 +63,23 @@ jobs:
               - 'resources/**'
               - 'routes/**'
               - 'tests/**'
+              - 'tools/rector/**'
               - 'composer.json'
               - 'composer.lock'
               - 'package.json'
               - 'bun.lock'
               - '.bun-version'
               - '.php-version'
+              - '.editorconfig'
               - 'vite.config.ts'
               - 'tsconfig.json'
               - 'phpunit.xml'
               - 'phpstan.neon'
               - 'pint.json'
               - 'rector.php'
-              - 'tools/rector/**'
               - 'eslint.config.js'
-              - '.prettierignore'
               - '.prettierrc'
+              - '.prettierignore'
               - '.github/workflows/ci.yml'
 
   build:
@@ -148,29 +149,27 @@ jobs:
     needs: [changes, build]
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    # 8.6 compiles its extensions from source on every run, so it needs headroom.
+    # The 8.6 leg compiles its extensions from source, so the job needs headroom.
     timeout-minutes: 30
 
-    # Both legs are required; only the coverage gate stays on the current version.
-    # `fail-fast: false` so an 8.5 failure doesn't hide the 8.6 result.
     strategy:
       fail-fast: false
       matrix:
         include:
           - php: '8.5'
             coverage: pcov
-            test-flags: '--coverage --min=92'
+            test-command: 'composer test:coverage'
           - php: '8.6'
             coverage: none
-            test-flags: ''
+            test-command: 'composer test'
 
     services:
       postgres:
         image: postgres:17
         env:
+          POSTGRES_DB: testing
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: testing
         ports:
           - 5432:5432
         options: >-
@@ -213,7 +212,7 @@ jobs:
         run: php artisan migrate --force
 
       - name: Run tests
-        run: php artisan test ${{ matrix.test-flags }} --compact
+        run: ${{ matrix.test-command }}
 
       - name: Upload logs
         if: failure()
@@ -235,9 +234,9 @@ jobs:
       postgres:
         image: postgres:17
         env:
+          POSTGRES_DB: testing
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: testing
         ports:
           - 5432:5432
         options: >-
@@ -284,10 +283,7 @@ jobs:
           restore-keys: ${{ runner.os }}-rector-php85-
 
       - name: Check Rector refactors
-        run: vendor/bin/rector process --dry-run --no-progress-bar
-
-      - name: Generate IDE helper files
-        run: composer helpers
+        run: composer refactor:check
 
       - name: Run static analysis
         run: composer types:check
@@ -341,9 +337,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Check frontend formatting and lint
-        run: |
-          bun run format:check
-          bun run lint:check
+        run: bun run check
 
       - name: Check TypeScript types
         run: bun run types:check

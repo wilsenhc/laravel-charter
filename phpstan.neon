@@ -15,3 +15,5 @@ parameters:
         - routes/
 
     level: 7
+
+    checkMissingOverrideMethodAttribute: true

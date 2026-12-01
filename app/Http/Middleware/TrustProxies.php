@@ -19,6 +19,7 @@ class TrustProxies extends Middleware
         | Request::HEADER_X_FORWARDED_PROTO
         | Request::HEADER_X_FORWARDED_AWS_ELB;
 
+    #[\Override]
     public function handle(Request $request, Closure $next): Response
     {
         $appUrl = config('app.url');
