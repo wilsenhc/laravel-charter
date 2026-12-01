@@ -113,7 +113,7 @@ Charter is MIT licensed and you can run it yourself. **[deployment.md](docs/depl
 The short version:
 
 1. Provision a **PostgreSQL** database. SQLite does not work in production — its filesystem is ephemeral and resets on every deploy.
-2. Set the **PHP version to 8.6** and turn **Use Octane as runtime** on.
+2. Set the **PHP version to 8.5** and turn **Use Octane as runtime** on.
 3. **Replace the build command** so it uses Bun instead of npm — Cloud defaults to npm for Laravel apps, and a `bun.lock` alone will not change that.
 4. Add a deploy command that runs `php artisan migrate --force` and the two content seeders.
 5. Add a **queue worker** background process for the anonymous build-statistics jobs.
@@ -131,7 +131,7 @@ If you deploy Charter yourself, please [open an issue](https://github.com/wilsen
 
 ### Requirements
 
-- **PHP 8.6** — pinned in `.php-version`; CI runs the suite on 8.6
+- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6
 - [Laravel 13](https://laravel.com) and [Composer 2](https://getcomposer.org)
 - [Bun](https://bun.sh) — this project uses Bun, not npm
 - A database for the app, and one for the test suite (see `.env.testing`).

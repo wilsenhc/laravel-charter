@@ -23,7 +23,7 @@ If you are unsure where to start, comment on an issue before you begin. A short 
 
 ### Requirements
 
-- **PHP 8.6** — pinned in `.php-version`; CI runs the suite on 8.6
+- **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6
 - [Composer 2](https://getcomposer.org)
 - [Bun](https://bun.sh) — this project uses Bun, not npm
 - A database. Tests run against the `laravel_charter_testing` database configured in `.env.testing`.

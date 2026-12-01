@@ -1,6 +1,6 @@
 domains:
   - laravel-charter
-php_version: "8.6"
+php_version: "8.5"
 framework: laravel
 framework_version: "13"
 secured: true

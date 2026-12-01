@@ -46,7 +46,7 @@ This is the verified configuration behind `laravelcharter.com`. Copy it rather t
 
 | Setting | Value |
 | --- | --- |
-| PHP version | 8.6 |
+| PHP version | 8.5 |
 | Node version | 24 |
 | Use Octane as runtime | On |
 | Use Inertia SSR | On |
@@ -125,7 +125,7 @@ On the environment's **App cluster**:
 
 | Setting | Value | Notes |
 | --- | --- | --- |
-| PHP version | **8.6** | `composer.json` requires `^8.6`, so an older runtime will fail to install. A re-deployment is required after changing this. |
+| PHP version | **8.5** | `composer.json` requires `^8.5`, so an older runtime will fail to install. A re-deployment is required after changing this. |
 | Node version | **24** | Needed to build the frontend and to run Inertia SSR. |
 | **Use Octane as runtime** | **On** | Cloud builds and serves your app with Octane and FrankenPHP. `laravel/octane` is already a production dependency. |
 | **Use Inertia SSR** | **On** | Matches the canonical deployment. See [Inertia SSR](#inertia-ssr). |
@@ -405,7 +405,7 @@ If the migration is not backward compatible, restore the database snapshot first
 | Symptom | Cause and fix |
 | --- | --- |
 | Build fails on `npm` or a missing `bun` | The default build command is still in place. Replace it wholesale with the commands in [Step 4](#step-4--build-command). |
-| `Your lock file does not contain a compatible set of packages` | `composer.json` requires `^8.6`; the environment is on an older PHP. Set the environment to 8.6 and redeploy. |
+| `Your lock file does not contain a compatible set of packages` | `composer.json` requires `^8.5`; the environment is on an older PHP. Set the environment to 8.5 and redeploy. |
 | Assets 404, or "Unable to locate file in Vite manifest" | The build did not run or `public/manifest.webmanifest` was not produced. Confirm the build command completed and that no `npm` lines remain. |
 | `/glossary` is empty, `/compare/*` 404s | The seeders did not run. Add all three to the deploy command and redeploy. |
 | `/llms.txt` is empty | Same cause — it reads the seeded glossary and comparison tables. |
