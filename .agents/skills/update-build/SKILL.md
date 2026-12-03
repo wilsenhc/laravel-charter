@@ -1,6 +1,6 @@
 ---
 name: update-build
-description: "Updates the resources/stubs/build-application.sh and resources/stubs/build-package.sh Blade templates to stay in sync with upstream changes from laravel/installer and laravel/sail. Run this when new options or arguments are added to the `laravel new`, `laravel package`, or `sail:install` commands, or when updating those packages."
+description: "Keeps the application and package build stubs in sync with Laravel's CLI tooling. Run this when Laravel CLI changes `laravel new`, when `laravel/installer` changes `laravel package`, or when Sail changes `sail:install`."
 license: MIT
 metadata:
   author: wilsenhc
@@ -10,12 +10,128 @@ metadata:
 
 There are two independent tracks:
 
-- **Application Build** (`build-application.sh`, `BuildApplicationController::show()`) — the `laravel new` + `sail:install` commands
-- **Package Build** (`build-package.sh`, `BuildPackageController::show()`) — the `laravel package` command
+- **Application Build** — `resources/stubs/build-application-php.sh`, `build-application-rust.sh`, and `build-application-go.sh`, driven by `app/Actions/BuildApplicationScriptAction.php`.
+- **Package Build** — `resources/stubs/build-package.sh`, driven by `app/Actions/BuildPackageScriptAction.php`. This track still uses the legacy `laravel/installer` Composer package because Laravel CLI v0.4.0 has no `laravel package` command.
 
 Each track has its own options, controller method, form request, frontend page, and tests. Run the workflow below for **each track separately**.
 
-## Workflow
+## Application track: Laravel CLI
+
+### 1. Identify the CLI version
+
+Laravel CLI is not a Composer dependency, so `composer.lock` is not the source of truth.
+
+```bash
+curl -fsSL https://api.github.com/repos/laravel/cli-releases/releases/latest | jq -r '.tag_name'
+```
+
+Record the version in the report. `https://laravel.com/install.sh` installs the latest release, so the version currently delivered to users is the latest GitHub release.
+
+### 2. Read the release artifacts
+
+Download the release asset for the current platform into a temporary directory. Verify it against the release checksum, then read:
+
+- `README.md` inside the release archive.
+- `laravel --version`.
+- `laravel --help`.
+- `laravel new --help`.
+
+The release archive, README, and `--help` output are the public contract. There is no source repository to read. Use `strings` only to discover hints such as agent-mode environment variables; never treat a string as a supported option.
+
+### 3. Capture the contract
+
+Save the full `laravel new --help` output for the current version. Compare it with the previous snapshot before changing the stubs. The useful facts are:
+
+- option names and value types,
+- possible values for `--database`,
+- whether a package-manager flag exists,
+- whether `--no-interaction` exists,
+- language flags (`--php`, `--rust`, `--go`),
+- the agent-mode environment variables documented in the release README.
+
+`--php` is the language flag, not a PHP version selector. PHP versions are passed to `sail:install`.
+
+### 4. Compare against the application builder
+
+Read:
+
+- `app/Actions/BuildApplicationScriptAction.php`
+- `app/Enums/BuildOptions.php`
+- `app/Http/Requests/BuildShowRequest.php`
+- `app/Http/Controllers/BuildApplicationController.php`
+- `app/Mcp/Tools/BuildApplicationTool.php`
+- `resources/stubs/build-application-php.sh`
+- `resources/stubs/build-application-rust.sh`
+- `resources/stubs/build-application-go.sh`
+- `resources/js/pages/Build/Application.vue`
+- `resources/js/build/index.ts` (generated)
+- `tests/Feature/Actions/BuildApplicationScriptActionTest.php`
+- `tests/Feature/BuildApplicationControllerTest.php`
+- `tests/Feature/McpServerTest.php`
+- `tests/Feature/WebMcpEndpointTest.php`
+
+Compare every supported CLI option with what Charter emits. Also confirm the inverse: Charter must not emit a flag the CLI no longer supports.
+
+For Rust and Go, the CLI currently exposes only the language flag. Charter must not emit PHP-only flags for those languages, even if the CLI accepts them in PHP mode.
+
+### 5. Review the package-manager behavior
+
+Laravel CLI currently scaffolds PHP with `--no-node` and leaves package installation to Sail. Rust and Go are scaffolded and built with npm. Charter converts Rust/Go to pnpm, Yarn, or Bun after `laravel new`.
+
+When the CLI adds package-manager flags, prefer them over post-scaffold conversion and remove the conversion code.
+
+### 6. Review the PHP/Sail boundary
+
+`app/Actions/BuildApplicationScriptAction.php` builds the PHP flag string. `build-application-php.sh` installs the CLI, runs `laravel new --php`, installs Sail, and runs the selected package manager through Sail.
+
+Do not pass a package-manager flag to `laravel new` unless `laravel new --help` lists it.
+
+### 7. Verify in Docker
+
+At minimum, run a no-TTY scaffold in the target image:
+
+```bash
+docker run --rm \
+  --user root \
+  -e OPENCODE=1 \
+  -e LARAVEL_CLI_NO_MODIFY_PATH=1 \
+  -v /tmp/charter-cli-review:/opt \
+  -w /opt \
+  serversideup/php:8.5-cli \
+  bash -c "curl -fsSL https://laravel.com/install.sh | sh && \$HOME/.laravel/bin/laravel new check-app --php --no-node --no-boost"
+```
+
+Then verify the created directory contains `artisan`. Use the same approach for Rust and Go with `--rust` / `--go`, checking `Cargo.toml` / `go.mod`.
+
+Agent mode is what makes the Docker run non-interactive. If the CLI changes how it detects an agent, update the environment variable used by the stubs.
+
+### 8. Update tests and copy
+
+When an option is added, removed, or renamed, update:
+
+- `BuildOptions`, request validation, controller payload, action flags.
+- PHP/Rust/Go stub if the option affects the script.
+- MCP schema, validation, descriptions, and WebMCP examples.
+- English and Spanish locale strings.
+- Application statistics if the option is recorded.
+- Action, controller, MCP, stats, and generator tests.
+
+Run the narrow tests first, then the full suite:
+
+```bash
+php artisan test --compact tests/Feature/Actions/BuildApplicationScriptActionTest.php
+php artisan test --compact tests/Feature/BuildApplicationControllerTest.php
+php artisan test --compact tests/Feature/McpServerTest.php
+php artisan test --compact tests/Feature/WebMcpEndpointTest.php
+php artisan test --compact
+bun run types:check
+bun run check
+bun run build
+vendor/bin/pint --dirty --format agent
+composer analyze
+```
+
+## Package track: legacy laravel/installer
 
 ### 1. Upgrade packages
 
@@ -25,95 +141,75 @@ composer upgrade laravel/installer laravel/sail
 
 ### 2. Check if versions changed
 
-Read `composer.lock` entries for `laravel/installer` and `laravel/sail` to confirm the `version` or `source.reference` changed. If neither changed, stop here.
+Read `composer.lock` entries for `laravel/installer` and `laravel/sail`. If neither `version` nor `source.reference` changed, stop here.
 
 ### 3. Read vendor command files
 
-Read the following files to identify all current options and arguments:
+- `vendor/laravel/installer/src/PackageCommand.php` — `configure()` method for `laravel package`.
+- `vendor/laravel/installer/src/stubs/package/configure.php` — flags passed through to the package skeleton.
+- `vendor/laravel/sail/src/Console/InstallCommand.php` — `$signature` for `sail:install`.
 
-- `vendor/laravel/installer/src/NewCommand.php` — `configure()` method (defines `addArgument()` and `addOption()` calls for `laravel new`)
-- `vendor/laravel/installer/src/PackageCommand.php` — `configure()` method (defines `addArgument()` and `addOption()` calls for `laravel package`)
-- `vendor/laravel/sail/src/Console/InstallCommand.php` — `$signature` property (defines options for `sail:install`)
+### 4. Compare against the package builder
 
-### 4a. Compare against build-application.sh
+Read `resources/stubs/build-package.sh` and `app/Actions/BuildPackageScriptAction.php`. Compare every package option and metadata flag. Note whether each option is a feature badge or a metadata input.
 
-Read `resources/stubs/build-application.sh` and `app/Http/Controllers/BuildApplicationController.php` (the `show()` method that builds `$options` and passes variables to the Blade render).
+The package builder must continue to install `laravel/installer` until Laravel CLI exposes a package command.
 
-Compare every option/argument from the vendor commands (`laravel new`, `sail:install`) against what `BuildApplicationController::show()` passes in `$options` and what `build-application.sh` uses as template variables.
+### 5. Verify
 
-### 4b. Compare against build-package.sh
+```bash
+php artisan test --compact tests/Feature/Actions/BuildPackageScriptActionTest.php
+php artisan test --compact tests/Feature/BuildPackageControllerTest.php
+```
 
-Read `resources/stubs/build-package.sh` and `app/Http/Controllers/BuildPackageController.php` (the `show()` method that builds `$options` and passes variables to the Blade render).
+## Reviewing a binary-only release
 
-Compare every option/argument from `vendor/laravel/installer/src/PackageCommand.php` (`configure()` method) against what `BuildPackageController::show()` passes in `$options` and what `build-package.sh` uses as template variables.
+Because there is no Laravel CLI source repository, review it as a release contract:
 
-Also check if the generated `configure.php` boilerplate (inside the scaffolded package) has gained or lost options — `PackageCommand` passes feature/metadata flags to `configure.php` as shell arguments, so any change there could break the round-trip. Inspect `vendor/laravel/installer/src/stubs/package/configure.php` (or wherever the stub lives) for changed flag names.
+1. Pin the release tag used for the review.
+2. Download the matching binary archive and checksum.
+3. Snapshot `--version`, `--help`, and `new --help`.
+4. Diff the snapshot against the previous release.
+5. Run one real scaffold per language in Docker.
+6. Report removed, added, and renamed options, and any newly required environment variable or toolchain.
 
-### 5. Report new options
+A scheduled check can fetch the latest release tag, download the binary, and compare its help snapshot with the committed one. That turns an otherwise manual review into a reviewable diff when Laravel ships a new CLI.
 
-For each track, ONLY list options/arguments that exist in the vendor commands but are NOT yet handled in the respective controller method or stub. For each missing option:
+## Current options status
 
-- State the option name, type (`VALUE_NONE`, `VALUE_REQUIRED`, `VALUE_OPTIONAL`), and its description from the command's `configure()` method.
-- Recommend whether it should be added to the Charter for Laravel UI, and if so, what field type to use (checkbox, select, text input, etc.), which file(s) to modify, and any conditional logic.
-- For package options in particular, note whether the option is a **feature** (boolean toggle, shown as badges on the Package page) or **metadata** (free-text input, shown in the metadata accordion section).
-
-### 6. Provide implementation recommendations
-
-After the report, for each missing option, recommend how it *should* be implemented. Reference the specific files:
-
-#### Application track (`build-application.sh`)
-- `app/Enums/BuildOptions.php` — whether a new category or value is needed
-- `app/Http/Requests/BuildShowRequest.php` — what validation rules to add
-- `app/Http/Controllers/BuildApplicationController.php` — which flag(s) to append to `$options` and/or new template variables to pass
-- `resources/stubs/build-application.sh` — any new template variable placeholders
-- `resources/js/pages/Build/Index.vue` — what form fields to add and under what conditions
-- `tests/Feature/BuildApplicationControllerTest.php` — what test cases to write
-- `tests/Feature/HomepageControllerTest.php` — if new homepage redirect behavior needs testing
-
-#### Package track (`build-package.sh`)
-- `app/Enums/BuildOptions.php` — whether `AvailablePackageFeatures` needs a new value
-- `app/Http/Requests/BuildPackageRequest.php` — what validation rules to add
-- `app/Http/Controllers/BuildPackageController.php` — which flag(s) to append to `$options` and/or new template variables to pass
-- `resources/stubs/build-package.sh` — any new template variable placeholders
-- `resources/js/pages/Build/Package.vue` — what form fields to add and under what conditions (feature badges vs metadata inputs)
-- `resources/js/build/index.ts` — auto-generated build options
-- `tests/Feature/BuildPackageControllerTest.php` — what test cases to write
-
-### 7. Update current options status
-
-Update the `## Current Options Status` tables below to reflect any changes. Do not update options marked as strictly ignored — those are intentionally excluded and should remain unchanged.
-
-## Current Options Status (as of laravel/installer v5.33.0 and laravel/sail v1.71.0)
-
-### `laravel new` (Laravel Installer)
-
-| Option | Type | Handled in Charter |
-|---|---|---|
-| `name` | argument (REQUIRED) | Yes — `$name` |
-| `--dev` | VALUE_NONE | NO - Ignored should not be implemented |
-| `--git` | VALUE_NONE | NO - Ignored should not be implemented |
-| `--branch` | VALUE_REQUIRED | NO - Ignored should not be implemented |
-| `--github` | VALUE_OPTIONAL | NO - Ignored should not be implemented |
-| `--organization` | VALUE_REQUIRED | NO - Ignored should not be implemented |
-| `--database` | VALUE_REQUIRED | Yes — `$databaseFlag` |
-| `--{react,svelte,vue,livewire}` | VALUE_NONE | Yes — `$frontendFlag` |
-| `--livewire-class-components` | VALUE_NONE | Yes — `$frontendFlag` |
-| `--workos` | VALUE_NONE | Yes — `$authFlag` |
-| `--teams` | VALUE_NONE | Yes — `$teamsFlag` |
-| `--no-authentication` | VALUE_NONE | Yes — `$authFlag` |
-| `--{pest,phpunit}` | VALUE_NONE | Yes — `$testFramework` |
-| `--{npm,pnpm,bun,yarn}` | VALUE_NONE | Yes — `$javascriptRuntime` |
-| `--no-node` | VALUE_NONE | Yes — `$noNodeFlag` |
-| `--{boost,no-boost}` | VALUE_NONE | Yes — `$boost` |
-| `--using` | VALUE_OPTIONAL | Yes — `$usingFlag` |
-| `--force`/`-f` | VALUE_NONE | NO - Ignored should not be implemented |
-
-### `laravel package` (Laravel Installer)
+### `laravel new` (Laravel CLI v0.4.0)
 
 | Option | Type | Handled in Charter |
 |---|---|---|
 | `name` | argument (OPTIONAL) | Yes — `$name` |
-| `--force`/`-f` | VALUE_NONE | NO - Ignored should not be implemented |
+| `--php` | VALUE_NONE | Yes — selects the PHP stub |
+| `--rust` | VALUE_NONE | Yes — selects the Rust stub |
+| `--go` | VALUE_NONE | Yes — selects the Go stub |
+| `--database` | VALUE_REQUIRED | Yes — PHP only |
+| `--react` | VALUE_NONE | Yes — PHP only |
+| `--svelte` | VALUE_NONE | Yes — PHP only |
+| `--vue` | VALUE_NONE | Yes — PHP only |
+| `--livewire` | VALUE_NONE | Yes — PHP only |
+| `--livewire-class-components` | VALUE_NONE | Yes — PHP only |
+| `--workos` | VALUE_NONE | Yes — PHP only |
+| `--teams` | VALUE_NONE | Yes — PHP only |
+| `--no-authentication` | VALUE_NONE | Yes — PHP only |
+| `--pest` | VALUE_NONE | Yes — PHP only |
+| `--phpunit` | VALUE_NONE | Yes — PHP only |
+| `--npm` | VALUE_NONE | No — package manager is applied after scaffolding |
+| `--no-node` | VALUE_NONE | Yes — PHP only |
+| `--boost` / `--no-boost` | VALUE_NONE | Yes — PHP only |
+| `--using` | VALUE_OPTIONAL | Yes — PHP only |
+| `--force` / `-f` | VALUE_NONE | No — intentionally ignored |
+
+Removed from the old installer contract: `--dev`, `--git`, `--branch`, `--github`, `--organization`, `--pnpm`, `--yarn`, `--bun`, and `--no-interaction`.
+
+### `laravel package` (legacy Laravel Installer)
+
+| Option | Type | Handled in Charter |
+|---|---|---|
+| `name` | argument (OPTIONAL) | Yes — `$name` |
+| `--force` / `-f` | VALUE_NONE | No — intentionally ignored |
 | `--config` | VALUE_NONE | Yes — feature badge |
 | `--routes` | VALUE_NONE | Yes — feature badge |
 | `--views` | VALUE_NONE | Yes — feature badge |
@@ -131,7 +227,7 @@ Update the `## Current Options Status` tables below to reflect any changes. Do n
 | `--vendor-namespace` | VALUE_REQUIRED | Yes — metadata input |
 | `--class-name` | VALUE_REQUIRED | Yes — metadata input |
 
-> Note: the cloned `laravel/package-skeleton` `configure.php` also defines tool options (`--dependabot`, `--issue-template`, `--changelog`, `--funding`, `--security-policy`). `laravel package` does not pass these, and a non-interactive run selects all tools. The Charter cannot toggle them until the installer exposes them as `laravel package` options.
+> Note: the package skeleton `configure.php` also defines tool options (`--dependabot`, `--issue-template`, `--changelog`, `--funding`, `--security-policy`). `laravel package` does not pass these, and a non-interactive run selects all tools. Charter cannot toggle them until the installer exposes them as `laravel package` options.
 
 ### `sail:install` (Laravel Sail)
 

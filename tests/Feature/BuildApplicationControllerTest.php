@@ -19,17 +19,31 @@ describe('index', function () {
     });
 
     test('preselects supported options from query parameters', function () {
-        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'pgsql,redis', 'database' => 'pgsql', 'frontend' => 'none', 'php' => '8.4', 'boost' => '1']))
+        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'pgsql,redis', 'database' => 'pgsql', 'frontend' => 'none', 'php' => '8.4', 'language' => 'php', 'boost' => '1']))
             ->assertSuccessful()
             ->assertInertia(
                 fn (Assert $page) => $page
                     ->component('Build/Application')
                     ->has('presets')
+                    ->where('presets.language', 'php')
                     ->where('presets.services', ['pgsql', 'redis'])
                     ->where('presets.database', 'pgsql')
                     ->where('presets.frontend', 'none')
                     ->where('presets.php', '8.4')
                     ->where('presets.boost', true),
+            );
+    });
+
+    test('keeps only shared presets for rust and go', function () {
+        $this->get(route('build.application.index', ['locale' => 'en', 'language' => 'rust', 'services' => 'pgsql', 'frontend' => 'vue', 'javascript' => 'bun']))
+            ->assertSuccessful()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('Build/Application')
+                    ->where('presets.language', 'rust')
+                    ->where('presets.javascript', 'bun')
+                    ->missing('presets.services')
+                    ->missing('presets.frontend'),
             );
     });
 
@@ -63,6 +77,49 @@ describe('show', function () {
         $response->assertSuccessful();
         $response->assertHeader('Content-Type', 'text/plain; charset=utf-8');
         $response->assertSee('laravel new my-app');
+    });
+
+    test('uses php by default', function () {
+        $response = $this->get('/application/build?name=my-app&services=none');
+
+        $response->assertSuccessful();
+        $response->assertSee('--php');
+        $response->assertDontSee('--rust');
+        $response->assertDontSee('--go');
+    });
+
+    test('builds a rust application without php options', function () {
+        $response = $this->get('/application/build?name=my-app&language=rust&javascript=bun');
+
+        $response->assertSuccessful();
+        $response->assertSee('--rust');
+        $response->assertSee('bun run dev');
+        $response->assertDontSee('sail:install');
+        $response->assertDontSee('--php=');
+    });
+
+    test('builds a go application and defaults to npm', function () {
+        $response = $this->get('/application/build?name=my-app&language=go');
+
+        $response->assertSuccessful();
+        $response->assertSee('--go');
+        $response->assertSee('go.mod');
+        $response->assertSee('npm run dev');
+    });
+
+    test('does not accept an invalid language', function () {
+        $response = $this->get('/application/build?name=my-app&language=python');
+
+        $response->assertStatus(400);
+        $response->assertSee('Invalid language', false);
+    });
+
+    test('does not accept php-only options for rust or go', function () {
+        $response = $this->get('/application/build?name=my-app&language=rust&frontend=vue&services=redis&php=8.5');
+
+        $response->assertStatus(400);
+        $response->assertSee('only supported for PHP applications', false);
+        $response->assertSee('Rust and Go applications do not support Sail services', false);
     });
 
     test('allows none as the only service', function () {
@@ -162,7 +219,8 @@ describe('show', function () {
         $this->withHeader('User-Agent', 'curl/8.5')
             ->get('/application/build?name=my-app&services=redis,pgsql&frontend=react&javascript=bun&auth=laravel&testing=pest&php=8.5&boost&database=pgsql');
 
-        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['php_version'] === '8.5'
+        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+            && $job->data['php_version'] === '8.5'
             && $job->data['starter_kit'] === 'react'
             && $job->data['custom_starter_kit'] === false
             && $job->data['javascript_runtime'] === 'bun'
@@ -195,6 +253,21 @@ describe('show', function () {
         Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['custom_starter_kit'] === true
             && $job->data['starter_kit'] === 'custom'
             && $job->data['mcp_source'] === 'web');
+    });
+
+    test('stores rust builds without php-only values', function () {
+        Queue::fake();
+
+        $this->withHeader('User-Agent', 'curl/8.5')
+            ->get('/application/build?name=my-app&language=rust&javascript=bun');
+
+        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'rust'
+            && $job->data['php_version'] === null
+            && $job->data['starter_kit'] === null
+            && $job->data['testing_framework'] === null
+            && $job->data['auth_provider'] === null
+            && $job->data['javascript_runtime'] === 'bun'
+            && $job->services === ['none']);
     });
 
     test('stores none services without pivot entries', function () {

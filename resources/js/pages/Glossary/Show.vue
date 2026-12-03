@@ -42,14 +42,18 @@ defineProps<GlossaryShowPageProps>();
             </span>
         </div>
 
-        <h1 class="mb-2 text-3xl font-bold tracking-tight">
-            {{ entry.translations.question }}
-        </h1>
-        <p
-            class="mb-6 max-w-prose text-sm leading-relaxed text-muted-foreground"
-        >
-            {{ entry.translations.summary }}
-        </p>
+        <section class="mb-6">
+            <h1
+                class="max-w-[32ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]"
+            >
+                {{ entry.translations.question }}
+            </h1>
+            <p
+                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+            >
+                {{ entry.translations.summary }}
+            </p>
+        </section>
 
         <div
             class="mb-8 max-w-prose space-y-4 text-sm leading-relaxed text-foreground/80"

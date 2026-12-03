@@ -6,6 +6,7 @@ namespace App\Enums;
 
 enum BuildOptions
 {
+    case AVAILABLE_LANGUAGES;
     case AVAILABLE_SERVICES;
     case AVAILABLE_STARTER_KITS;
     case AVAILABLE_JAVASCRIPT_RUNTIMES;
@@ -21,6 +22,7 @@ enum BuildOptions
     public function values(): array
     {
         return match ($this) {
+            self::AVAILABLE_LANGUAGES => ['php', 'rust', 'go'],
             self::AVAILABLE_SERVICES => [
                 'mysql',
                 'mariadb',
@@ -81,6 +83,7 @@ enum BuildOptions
     public function name(): string
     {
         return match ($this) {
+            self::AVAILABLE_LANGUAGES => 'availableLanguages',
             self::AVAILABLE_SERVICES => 'availableServices',
             self::AVAILABLE_STARTER_KITS => 'availableStarterKits',
             self::AVAILABLE_JAVASCRIPT_RUNTIMES => 'availableJavascriptRuntimes',
@@ -98,6 +101,7 @@ enum BuildOptions
     public static function all(): array
     {
         return [
+            'availableLanguages' => self::AVAILABLE_LANGUAGES->values(),
             'availableServices' => self::AVAILABLE_SERVICES->values(),
             'serviceLabels' => self::AVAILABLE_SERVICES->labels(),
             'availableStarterKits' => self::AVAILABLE_STARTER_KITS->values(),
@@ -123,6 +127,10 @@ enum BuildOptions
 
         if (is_string($input['name'] ?? null) && preg_match('/^[a-zA-Z0-9_-]+$/', $input['name'])) {
             $preset['name'] = $input['name'];
+        }
+
+        if (is_string($input['language'] ?? null) && in_array($input['language'], self::AVAILABLE_LANGUAGES->values(), true)) {
+            $preset['language'] = $input['language'];
         }
 
         $services = self::listValues($input['services'] ?? null, [...self::AVAILABLE_SERVICES->values(), 'none']);
@@ -158,6 +166,10 @@ enum BuildOptions
             if (isset($input[$flag])) {
                 $preset[$flag] = true;
             }
+        }
+
+        if (($preset['language'] ?? 'php') !== 'php') {
+            return array_intersect_key($preset, array_flip(['name', 'language', 'javascript']));
         }
 
         return $preset;

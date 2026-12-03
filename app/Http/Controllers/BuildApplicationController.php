@@ -40,29 +40,40 @@ class BuildApplicationController extends Controller
     public function show(BuildShowRequest $request, BuildApplicationScriptAction $buildScript): Response
     {
         $validated = $request->validated();
+        $language = $validated['language'];
+        $isPhp = $language === 'php';
 
         $data = [
             'name' => $validated['name'],
-            'services' => $validated['services'],
-            'frontend' => $validated['frontend'] ?? 'none',
-            'auth' => $validated['auth'] ?? 'laravel',
-            'testing' => $validated['testing'] ?? 'pest',
-            'php' => $validated['php'] ?? '8.5',
-            'database' => $validated['database'] ?? 'none',
+            'language' => $language,
             'javascript' => $validated['javascript'] ?? null,
-            'using' => $validated['using'] ?? null,
-            'teams' => $validated['teams'] ?? false,
-            'no-node' => $validated['no-node'] ?? false,
-            'livewire-class-components' => $validated['livewire-class-components'] ?? false,
-            'boost' => $request->has('boost'),
-            'devcontainer' => $request->has('devcontainer'),
         ];
+
+        if ($isPhp) {
+            $data += [
+                'services' => $validated['services'],
+                'frontend' => $validated['frontend'] ?? 'none',
+                'auth' => $validated['auth'] ?? 'laravel',
+                'testing' => $validated['testing'] ?? 'pest',
+                'php' => $validated['php'] ?? '8.5',
+                'database' => $validated['database'] ?? 'none',
+                'using' => $validated['using'] ?? null,
+                'teams' => $validated['teams'] ?? false,
+                'no-node' => $validated['no-node'] ?? false,
+                'livewire-class-components' => $validated['livewire-class-components'] ?? false,
+                'boost' => $request->has('boost'),
+                'devcontainer' => $request->has('devcontainer'),
+            ];
+        } else {
+            $data['services'] = ['none'];
+        }
 
         $script = $buildScript($data);
 
         if (! Str::contains($request->userAgent() ?? '', 'Mozilla')) {
-            RecordApplicationBuildStatJob::dispatch(
-                data: [
+            $statData = $isPhp
+                ? [
+                    'language' => $language,
                     'php_version' => $data['php'],
                     'starter_kit' => $data['frontend'],
                     'custom_starter_kit' => $data['frontend'] === 'custom',
@@ -76,7 +87,26 @@ class BuildApplicationController extends Controller
                     'livewire_class_components' => $data['livewire-class-components'],
                     'database_driver' => $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => 'web',
-                ],
+                ]
+                : [
+                    'language' => $language,
+                    'php_version' => null,
+                    'starter_kit' => null,
+                    'custom_starter_kit' => false,
+                    'javascript_runtime' => $data['javascript'],
+                    'auth_provider' => null,
+                    'testing_framework' => null,
+                    'teams' => false,
+                    'boost' => false,
+                    'devcontainer' => false,
+                    'no_node' => false,
+                    'livewire_class_components' => false,
+                    'database_driver' => null,
+                    'mcp_source' => 'web',
+                ];
+
+            RecordApplicationBuildStatJob::dispatch(
+                data: $statData,
                 services: $data['services'],
             );
         }

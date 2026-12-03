@@ -14,21 +14,35 @@ use Illuminate\Validation\ValidationException;
 
 class BuildShowRequest extends FormRequest
 {
+    /**
+     * @var list<string>
+     */
+    private array $providedParameters = [];
+
     #[\Override]
     protected function prepareForValidation(): void
     {
+        $this->providedParameters = array_keys($this->query->all());
+
+        $language = $this->query('language', 'php');
+        $language = is_string($language) ? $language : 'php';
+
+        $isPhp = $language === 'php';
         $services = $this->query('services', 'none');
+        $javascript = $this->query('javascript');
 
         $this->merge([
+            'language' => $language,
             'services' => $services === 'none' ? ['none'] : explode(',', $services),
-            'frontend' => $this->query('frontend', 'none'),
-            'auth' => $this->query('auth', 'laravel'),
-            'testing' => $this->query('testing', 'pest'),
-            'php' => $this->query('php', '8.5'),
-            'teams' => $this->has('teams'),
-            'no-node' => $this->has('no-node'),
-            'livewire-class-components' => $this->has('livewire-class-components'),
-            'database' => $this->query('database', 'none'),
+            'frontend' => $isPhp ? $this->query('frontend', 'none') : null,
+            'auth' => $isPhp ? $this->query('auth', 'laravel') : null,
+            'testing' => $isPhp ? $this->query('testing', 'pest') : null,
+            'php' => $isPhp ? $this->query('php', '8.5') : null,
+            'teams' => $isPhp && $this->has('teams'),
+            'no-node' => $isPhp && $this->has('no-node'),
+            'livewire-class-components' => $isPhp && $this->has('livewire-class-components'),
+            'database' => $isPhp ? $this->query('database', 'none') : 'none',
+            'javascript' => is_string($javascript) ? $javascript : ($isPhp ? null : 'npm'),
         ]);
     }
 
@@ -39,13 +53,14 @@ class BuildShowRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'alpha_dash'],
+            'language' => ['required', 'string', Rule::in(BuildOptions::AVAILABLE_LANGUAGES->values())],
             'services' => ['required', 'array'],
             'services.*' => ['string', Rule::in([...BuildOptions::AVAILABLE_SERVICES->values(), 'none'])],
-            'frontend' => ['string', Rule::in(BuildOptions::AVAILABLE_STARTER_KITS->values())],
+            'frontend' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_STARTER_KITS->values())],
             'auth' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_AUTH_PROVIDERS->values())],
-            'testing' => ['string', Rule::in(BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values())],
+            'testing' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values())],
             'javascript' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values())],
-            'php' => ['string', Rule::in(BuildOptions::AVAILABLE_PHP_VERSIONS->values())],
+            'php' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_PHP_VERSIONS->values())],
             'using' => Rule::when(
                 $this->query('frontend', 'none') === 'custom',
                 ['required', 'string', 'url'],
@@ -54,7 +69,7 @@ class BuildShowRequest extends FormRequest
             'teams' => ['boolean'],
             'no-node' => ['boolean'],
             'livewire-class-components' => ['boolean'],
-            'database' => ['string', Rule::in([...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])],
+            'database' => ['nullable', 'string', Rule::in([...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])],
         ];
     }
 
@@ -73,6 +88,38 @@ class BuildShowRequest extends FormRequest
                         'Cannot use "none" with other services.',
                     );
                 }
+
+                if ($this->query('language', 'php') === 'php') {
+                    return;
+                }
+
+                if ($services !== ['none']) {
+                    $validator->errors()->add(
+                        'services',
+                        'Rust and Go applications do not support Sail services.',
+                    );
+                }
+
+                foreach ([
+                    'frontend',
+                    'auth',
+                    'testing',
+                    'php',
+                    'database',
+                    'using',
+                    'teams',
+                    'no-node',
+                    'livewire-class-components',
+                    'boost',
+                    'devcontainer',
+                ] as $field) {
+                    if (in_array($field, $this->providedParameters, true)) {
+                        $validator->errors()->add(
+                            $field,
+                            "The {$field} option is only supported for PHP applications.",
+                        );
+                    }
+                }
             },
         ];
     }
@@ -86,24 +133,31 @@ class BuildShowRequest extends FormRequest
             ->contains(fn (string $key): bool => $key === $field || str_starts_with($key, "{$field}."));
 
         $messages = [];
+        $isPhp = $this->query('language', 'php') === 'php';
 
         if ($hasError('name')) {
             $messages[] = 'Invalid application name. Please provide a valid name (alpha_dash characters only).';
         }
 
-        if ($hasError('services')) {
-            $messages[] = 'Invalid service name. Please provide one or more of the supported services ('.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).') or "none".';
+        if ($hasError('language')) {
+            $messages[] = 'Invalid language. Please provide one supported language ('.implode(', ', BuildOptions::AVAILABLE_LANGUAGES->values()).').';
         }
 
-        if ($hasError('frontend')) {
+        if ($hasError('services')) {
+            $messages[] = $isPhp
+                ? 'Invalid service name. Please provide one or more of the supported services ('.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).') or "none".'
+                : 'Rust and Go applications do not support Sail services. Use "none".';
+        }
+
+        if ($isPhp && $hasError('frontend')) {
             $messages[] = 'Invalid starter kit. Please provide one supported starter kit ('.implode(', ', BuildOptions::AVAILABLE_STARTER_KITS->values()).') or leave it empty.';
         }
 
-        if ($hasError('auth')) {
+        if ($isPhp && $hasError('auth')) {
             $messages[] = 'Invalid authentication provider. Please provide one supported provider ('.implode(', ', BuildOptions::AVAILABLE_AUTH_PROVIDERS->values()).') or leave it empty.';
         }
 
-        if ($hasError('testing')) {
+        if ($isPhp && $hasError('testing')) {
             $messages[] = 'Invalid testing framework. Please provide one supported testing framework ('.implode(', ', BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values()).') or leave it empty (it will use pest).';
         }
 
@@ -111,19 +165,39 @@ class BuildShowRequest extends FormRequest
             $messages[] = 'Invalid JavaScript runtime. Please provide one supported runtime ('.implode(', ', BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values()).') or leave it empty.';
         }
 
-        if ($hasError('php')) {
+        if ($isPhp && $hasError('php')) {
             $messages[] = 'Invalid PHP version. Please provide one supported version ('.implode(', ', BuildOptions::AVAILABLE_PHP_VERSIONS->values()).').';
         }
 
-        if ($hasError('database')) {
+        if ($isPhp && $hasError('database')) {
             $messages[] = 'Invalid database driver. Please provide one supported driver ('.implode(', ', BuildOptions::AVAILABLE_DATABASE_DRIVERS->values()).') or "none".';
         }
 
-        if ($hasError('using')) {
+        if ($isPhp && $hasError('using')) {
             if ($this->query('frontend', 'none') === 'custom') {
                 $messages[] = 'Invalid custom starter kit URL. A valid URL is required when using a custom starter kit.';
             } else {
                 $messages[] = 'Invalid custom starter kit URL. Please provide a valid URL.';
+            }
+        }
+
+        if (! $isPhp) {
+            foreach ([
+                'frontend',
+                'auth',
+                'testing',
+                'php',
+                'database',
+                'using',
+                'teams',
+                'no-node',
+                'livewire-class-components',
+                'boost',
+                'devcontainer',
+            ] as $field) {
+                if ($hasError($field)) {
+                    $messages[] = "The {$field} option is only supported for PHP applications.";
+                }
             }
         }
 

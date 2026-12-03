@@ -23,12 +23,18 @@ const sectionCount = computed(() => tm('privacy.sections').length);
             &larr; {{ t('nav.back_to_charter') }}
         </Link>
 
-        <h1 class="mb-2 text-3xl font-bold tracking-tight">
-            {{ t('privacy.title') }}
-        </h1>
-        <p class="mb-8 max-w-prose text-sm text-muted-foreground">
-            {{ t('privacy.last_updated') }}
-        </p>
+        <section class="mb-6">
+            <h1
+                class="max-w-[32ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]"
+            >
+                {{ t('privacy.title') }}
+            </h1>
+            <p
+                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+            >
+                {{ t('privacy.last_updated') }}
+            </p>
+        </section>
 
         <section
             class="max-w-prose space-y-6 text-sm leading-relaxed text-foreground/80"

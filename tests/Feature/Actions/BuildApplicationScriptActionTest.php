@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Actions\BuildApplicationScriptAction;
+use Illuminate\Support\Facades\File;
+use Symfony\Component\Process\Process;
 
 test('generates a build script for minimal input', function () {
     $script = app(BuildApplicationScriptAction::class)([
@@ -36,7 +38,7 @@ test('includes all flags when all options provided', function () {
         ->toContain('--vue')
         ->toContain('--php=8.5')
         ->toContain('--pest')
-        ->toContain('--bun')
+        ->toContain('sail bun install')
         ->toContain('--boost')
         ->toContain('--teams')
         ->toContain('--database=pgsql')
@@ -332,10 +334,100 @@ test('all options work together', function () {
 
     expect($script)
         ->toContain('--svelte')
-        ->toContain('--bun')
+        ->toContain('sail bun install')
         ->toContain('--boost')
         ->toContain('--teams')
         ->toContain('--no-authentication')
         ->toContain('--pest')
         ->not->toContain('--no-boost');
 });
+
+test('php uses the laravel cli installer instead of the composer installer', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['redis'],
+        'language' => 'php',
+    ]);
+
+    expect($script)
+        ->toContain('curl -fsSL https://laravel.com/install.sh | sh')
+        ->toContain('$HOME/.laravel/bin/laravel new my-app')
+        ->toContain('--php')
+        ->not->toContain('composer global require laravel/installer');
+});
+
+test('rust uses the laravel cli and converts the package manager', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'rust-app',
+        'language' => 'rust',
+        'javascript' => 'bun',
+    ]);
+
+    expect($script)
+        ->toContain('rust:1-bookworm')
+        ->not->toContain('https://sh.rustup.rs')
+        ->toContain('rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs')
+        ->toContain('curl -fsSL https://laravel.com/install.sh | sh')
+        ->toContain('$HOME/.laravel/bin/laravel new rust-app --rust')
+        ->toContain('rm -rf node_modules package-lock.json')
+        ->toContain('bun install')
+        ->toContain('bun run build')
+        ->toContain('cd rust-app && bun run dev')
+        ->toContain('Rust 1.99+ and Bun are required on your machine.')
+        ->toContain('Cargo.toml');
+});
+
+test('go uses the laravel cli and keeps npm when selected', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'go-app',
+        'language' => 'go',
+        'javascript' => 'npm',
+    ]);
+
+    expect($script)
+        ->toContain('golang:1.27-bookworm')
+        ->toContain('$HOME/.laravel/bin/laravel new go-app --go')
+        ->toContain('go.mod')
+        ->toContain('cd go-app && npm run dev')
+        ->toContain('Go 1.27+ and Node.js 24+ (with npm) are required on your machine.')
+        ->not->toContain('pnpm install')
+        ->not->toContain('bun install')
+        ->not->toContain('yarn install');
+});
+
+test('go converts to yarn and repairs the node tool volume', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'go-app',
+        'language' => 'go',
+        'javascript' => 'yarn',
+    ]);
+
+    expect($script)
+        ->toContain('rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs')
+        ->toContain('yarn install')
+        ->toContain('yarn build')
+        ->toContain('cd go-app && yarn dev')
+        ->toContain('Go 1.27+ and Node.js 24+ (with yarn) are required on your machine.');
+});
+
+test('rendered application scripts are valid shell', function (array $data) {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['none'],
+        ...$data,
+    ]);
+
+    $path = tempnam(sys_get_temp_dir(), 'charter-script-');
+    file_put_contents($path, $script);
+
+    $process = new Process(['sh', '-n', $path]);
+    $process->run();
+
+    File::delete($path);
+
+    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput());
+})->with([
+    'php' => [['language' => 'php']],
+    'rust' => [['language' => 'rust', 'javascript' => 'pnpm']],
+    'go' => [['language' => 'go', 'javascript' => 'yarn']],
+]);

@@ -108,6 +108,39 @@ describe('build-application tool', function () {
             $response->assertHasErrors();
         });
 
+        test('rejects invalid language', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'language' => 'python',
+                'services' => ['none'],
+            ]);
+
+            $response->assertHasErrors();
+        });
+
+        test('rejects php-only options for rust and go', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'language' => 'rust',
+                'services' => ['none'],
+                'frontend' => 'vue',
+            ]);
+
+            $response->assertHasErrors();
+            $response->assertHasErrors(['only supported for PHP applications']);
+        });
+
+        test('rejects sail services for rust and go', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'language' => 'go',
+                'services' => ['redis'],
+            ]);
+
+            $response->assertHasErrors();
+            $response->assertHasErrors(['do not support Sail services']);
+        });
+
         test('rejects invalid database driver', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
@@ -160,6 +193,35 @@ describe('build-application tool', function () {
         $response->assertOk();
         $response->assertSee('laravel new my-app');
     });
+
+    test('builds rust without requiring services', function () {
+        Queue::fake();
+
+        $response = CharterServer::tool(BuildApplicationTool::class, [
+            'name' => 'my-app',
+            'language' => 'rust',
+            'javascript' => 'bun',
+        ]);
+
+        $response->assertOk();
+        $response->assertSee('--rust');
+        $response->assertSee('bun run dev');
+        $response->assertDontSee('sail:install');
+    });
+
+    test('builds go with npm by default', function () {
+        Queue::fake();
+
+        $response = CharterServer::tool(BuildApplicationTool::class, [
+            'name' => 'my-app',
+            'language' => 'go',
+        ]);
+
+        $response->assertOk();
+        $response->assertSee('--go');
+        $response->assertSee('npm run dev');
+    });
+
     test('installs the GD extension for all starter kits', function (array $data) {
         Queue::fake();
 
@@ -199,7 +261,8 @@ describe('build-application tool', function () {
                 'no-node' => true,
             ]);
 
-            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['php_version'] === '8.5'
+            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+                && $job->data['php_version'] === '8.5'
                 && $job->data['starter_kit'] === 'react'
                 && $job->data['custom_starter_kit'] === false
                 && $job->data['javascript_runtime'] === 'bun'
@@ -223,7 +286,8 @@ describe('build-application tool', function () {
                 'services' => ['none'],
             ]);
 
-            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['php_version'] === '8.5'
+            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+                && $job->data['php_version'] === '8.5'
                 && $job->data['starter_kit'] === 'none'
                 && $job->data['custom_starter_kit'] === false
                 && $job->data['javascript_runtime'] === null
@@ -252,6 +316,25 @@ describe('build-application tool', function () {
             Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['custom_starter_kit'] === true
                 && $job->data['starter_kit'] === 'custom'
                 && $job->data['mcp_source'] === 'mcp');
+        });
+
+        test('records rust without php-only values', function () {
+            Queue::fake();
+
+            CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'language' => 'rust',
+                'javascript' => 'bun',
+            ]);
+
+            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'rust'
+                && $job->data['php_version'] === null
+                && $job->data['starter_kit'] === null
+                && $job->data['testing_framework'] === null
+                && $job->data['auth_provider'] === null
+                && $job->data['javascript_runtime'] === 'bun'
+                && $job->data['mcp_source'] === 'mcp'
+                && $job->services === ['none']);
         });
     });
 });

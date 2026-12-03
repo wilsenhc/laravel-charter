@@ -51,7 +51,7 @@ class BuildGuideCtaAction
             $query['services'] = implode(',', $presets['services']);
         }
 
-        foreach (['frontend', 'auth', 'testing', 'javascript', 'php', 'database'] as $key) {
+        foreach (['language', 'frontend', 'auth', 'testing', 'javascript', 'php', 'database'] as $key) {
             if (isset($presets[$key])) {
                 $query[$key] = $presets[$key];
             }

@@ -58,12 +58,18 @@ type Aspect = (typeof aspects)[number];
             </span>
         </div>
 
-        <h1 class="mb-2 text-3xl font-bold tracking-tight">
-            {{ entry.translations.page_title }}
-        </h1>
-        <p class="mb-8 max-w-prose text-sm text-muted-foreground">
-            {{ entry.translations.meta_description }}
-        </p>
+        <section class="mb-6">
+            <h1
+                class="max-w-[32ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]"
+            >
+                {{ entry.translations.page_title }}
+            </h1>
+            <p
+                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+            >
+                {{ entry.translations.meta_description }}
+            </p>
+        </section>
 
         <div
             v-for="aspect in aspects"

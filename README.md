@@ -10,35 +10,36 @@
 
 # Charter for Laravel
 
-**Visually configure a Laravel Sail application or package, then generate a ready-to-run command.**
+**Visually configure a Laravel application in PHP, Rust, or Go, or a Laravel package, then generate a ready-to-run command.**
 
 [![CI](https://github.com/wilsenhc/laravel-charter/actions/workflows/ci.yml/badge.svg)](https://github.com/wilsenhc/laravel-charter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 [![Hosted at](https://img.shields.io/badge/hosted%20at-laravelcharter.com-ff4154)](https://laravelcharter.com)
 
-Picking the right options for a new Laravel project means holding a long list of installer flags in your head. Charter turns that list into a form: choose your services, starter kit, and tooling, then copy a single command that scaffolds the project with [Laravel Sail](https://laravel.com/docs/sail) already installed and configured.
+Picking the right options for a new Laravel project means holding a long list of CLI flags in your head. Charter turns that list into a form: choose PHP, Rust, or Go, then the services, starter kit, and tooling you want, and copy a single command that scaffolds the project. PHP applications come with [Laravel Sail](https://laravel.com/docs/sail) already installed and configured.
 
 No account, no install, nothing to clean up.
 
 ## What Charter does
 
-Charter is a UI and a thin, transparent layer over Laravel's own tooling. It does not replace the official installer — it drives `laravel new` and `sail:install` with the flags you picked, and shows you the exact script it will run.
+Charter is a UI and a thin, transparent layer over Laravel's own tooling. It does not replace the Laravel CLI — it drives `laravel new` and, for PHP applications, `sail:install` with the flags you picked, and shows you the exact script it will run. The package builder still uses the legacy `laravel/installer` because the Laravel CLI does not yet expose a `package` command.
 
 **Two builders, one hosted app:**
 
 | Builder | What it scaffolds |
 | --- | --- |
-| **[Application builder](https://laravelcharter.com/application)** | Scaffold a Laravel Sail application: PHP version, database driver, Docker services, starter kit, auth provider, testing framework, JavaScript runtime, and flags for Teams, Boost, devcontainer, and custom starter kits. |
+| **[Application builder](https://laravelcharter.com/application)** | Scaffold a PHP, Rust, or Go Laravel application. PHP adds Sail services, PHP version, database driver, starter kit, auth provider, testing framework, and feature flags. Rust and Go currently support a name and JavaScript package manager. |
 | **[Package builder](https://laravelcharter.com/package)** | Bootstrap a Laravel package with the pieces you want — config, routes, views, translations, migrations, assets, commands, facade, and Boost skill — plus author and `vendor/package` metadata. |
 
-Every option the builders expose comes from the official `laravel new` installer, so the list stays honest as Laravel grows.
+Every option the builders expose comes from Laravel's own CLI tooling, so the list stays honest as Laravel grows.
 
 <details>
 <summary><strong>Supported options today</strong></summary>
 
 | Option | Values |
 | --- | --- |
-| PHP | 8.5, 8.4, 8.3 |
+| Language | PHP, Rust, Go |
+| PHP | 8.5, 8.4, 8.3 (PHP only) |
 | Database driver | MySQL, MariaDB, PostgreSQL, SQLite, SQL Server, or none |
 | Services | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, RustFS, Mailpit, Mailtrap, RabbitMQ, Selenium, Soketi |
 | Starter kits | None, Livewire, Vue, React, Svelte, or a custom starter kit URL |
@@ -54,12 +55,12 @@ Every option the builders expose comes from the official `laravel new` installer
 Open the builder, configure your options, and copy the command:
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **→ [laravelcharter.com/application](https://laravelcharter.com/application)**
 
-The script runs the real installer in a container, installs Sail with your services, prints the next steps, and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/privacy).
+The script installs the Laravel CLI in a container. For PHP it also installs Sail with your services; for Rust and Go it scaffolds the application and converts it to your selected JavaScript package manager. It prints the next steps and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/privacy).
 
 ## Examples
 
@@ -68,19 +69,31 @@ Each link below returns the exact script Charter generates for that configuratio
 **Laravel + PostgreSQL + Redis** — PHP 8.5, PostgreSQL driver, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **Laravel + Vue + authentication + Pest** — PHP 8.5, MySQL, Vue starter kit, Bun, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&services=mysql&frontend=vue&javascript=bun&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=mysql&frontend=vue&javascript=bun&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **Laravel + Livewire class components** — PHP 8.5, MySQL, Livewire with class components, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&services=mysql&frontend=livewire&livewire-class-components&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=mysql&frontend=livewire&livewire-class-components&testing=pest&auth=laravel&boost&php=8.5' | bash
+```
+
+**Laravel for Rust with Bun** — Rust beta, JavaScript bundle via Bun
+
+```bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=rust&javascript=bun' | bash
+```
+
+**Laravel for Go with npm** — Go beta, npm frontend tooling
+
+```bash
+curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=go&javascript=npm' | bash
 ```
 
 **A package with commands, migrations, routes, and config** — PHP 8.5

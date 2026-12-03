@@ -5,6 +5,7 @@ import type {
     AvailableAuthProvider,
     AvailableDatabaseDriver,
     AvailableJavascriptRuntime,
+    AvailableLanguage,
     AvailablePhpVersion,
     AvailableService,
     AvailableStarterKit,
@@ -14,6 +15,7 @@ import {
     availableAuthProviders,
     availableDatabaseDrivers,
     availableJavascriptRuntimes,
+    availableLanguages,
     availablePhpVersions,
     availableStarterKits,
     availableTestingFrameworks,
@@ -40,12 +42,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface BuildApplicationPageProps {
     locale: string;
     url: string;
     presets?: {
         name?: string;
+        language?: AvailableLanguage;
         services?: AvailableService[];
         frontend?: AvailableStarterKit;
         auth?: AvailableAuthProvider;
@@ -71,6 +75,14 @@ const preset = props.presets ?? {};
 
 const appName = ref(preset.name ?? 'new-laravel');
 const appNameError = ref('');
+const selectedLanguage = ref<AvailableLanguage>(preset.language ?? 'php');
+const isPhp = computed(() => selectedLanguage.value === 'php');
+
+const onLanguageChange = (value: string | number) => {
+    if (availableLanguages.includes(value as AvailableLanguage)) {
+        selectedLanguage.value = value as AvailableLanguage;
+    }
+};
 const selectedStarterKit = ref(preset.frontend ?? 'react');
 const customStarterKitUrl = ref('');
 const customStarterKitUrlError = ref('');
@@ -174,7 +186,7 @@ const validateAppName = () => {
 };
 
 const validateCustomUrl = () => {
-    if (selectedStarterKit.value !== 'custom') {
+    if (!isPhp.value || selectedStarterKit.value !== 'custom') {
         customStarterKitUrlError.value = '';
 
         return true;
@@ -215,7 +227,7 @@ const appNameIsValid = (value: string): boolean =>
     value.length > 0 && /^[a-zA-Z0-9_-]+$/.test(value);
 
 const customUrlIsValid = (value: string): boolean => {
-    if (selectedStarterKit.value !== 'custom') {
+    if (!isPhp.value || selectedStarterKit.value !== 'custom') {
         return true;
     }
 
@@ -242,45 +254,64 @@ const laravelStarterKits = ['livewire', 'vue', 'react', 'svelte'];
 
 const showTeams = computed(
     () =>
+        isPhp.value &&
         laravelStarterKits.includes(selectedStarterKit.value) &&
         selectedAuth.value !== 'no-authentication',
 );
 
 const generatedUrl = computed(() => {
-    const baseUrl = `${props.url}/application/build`;
-    const nameParam = `?name=${encodeURIComponent(appName.value)}`;
-    const serviceParams = `&services=${selectedServices.value.join(',') || 'none'}`;
-    const frontend = `&frontend=${selectedStarterKit.value}`;
-    const javascript = `&javascript=${selectedJavascriptRuntime.value}`;
-    const testing = `&testing=${selectedTesting.value}`;
+    const params = new URLSearchParams({
+        name: appName.value,
+        language: selectedLanguage.value,
+        javascript: selectedJavascriptRuntime.value,
+    });
 
-    let auth = '';
-    let using = '';
+    if (isPhp.value) {
+        params.set('services', selectedServices.value.join(',') || 'none');
+        params.set('frontend', selectedStarterKit.value);
+        params.set('testing', selectedTesting.value);
+        params.set('php', selectedPhpVersion.value);
 
-    if (selectedStarterKit.value !== 'custom') {
-        auth = `&auth=${selectedAuth.value}`;
+        if (selectedStarterKit.value !== 'custom') {
+            params.set('auth', selectedAuth.value);
+        }
+
+        if (
+            selectedStarterKit.value === 'custom' &&
+            customStarterKitUrl.value
+        ) {
+            params.set('using', customStarterKitUrl.value);
+        }
+
+        if (withTeams.value && showTeams.value) {
+            params.set('teams', '1');
+        }
+
+        if (withBoost.value) {
+            params.set('boost', '1');
+        }
+
+        if (withDevcontainer.value) {
+            params.set('devcontainer', '1');
+        }
+
+        if (withNoNode.value) {
+            params.set('no-node', '1');
+        }
+
+        if (
+            selectedStarterKit.value === 'livewire' &&
+            withLivewireClassComponents.value
+        ) {
+            params.set('livewire-class-components', '1');
+        }
+
+        if (selectedDatabase.value !== 'none') {
+            params.set('database', selectedDatabase.value);
+        }
     }
 
-    if (selectedStarterKit.value === 'custom' && customStarterKitUrl.value) {
-        using = `&using=${encodeURIComponent(customStarterKitUrl.value)}`;
-    }
-
-    const teams = withTeams.value && showTeams.value ? '&teams' : '';
-    const boost = withBoost.value ? '&boost' : '';
-    const devcontainer = withDevcontainer.value ? '&devcontainer' : '';
-    const noNode = withNoNode.value ? '&no-node' : '';
-    const livewireClassComponents =
-        selectedStarterKit.value === 'livewire' &&
-        withLivewireClassComponents.value
-            ? '&livewire-class-components'
-            : '';
-    const php = `&php=${selectedPhpVersion.value}`;
-    const database =
-        selectedDatabase.value !== 'none'
-            ? `&database=${selectedDatabase.value}`
-            : '';
-
-    return `${baseUrl}${nameParam}${serviceParams}${frontend}${javascript}${testing}${auth}${teams}${boost}${devcontainer}${noNode}${livewireClassComponents}${php}${database}${using}`;
+    return `${props.url}/application/build?${params.toString()}`;
 });
 
 const commands = computed(() => ({
@@ -288,31 +319,38 @@ const commands = computed(() => ({
     wget: `wget -qO- '${generatedUrl.value}' | bash`,
 }));
 
-const commandSummary = computed(() => [
-    `php ${selectedPhpVersion.value}`,
-    selectedStarterKit.value,
-    ...(selectedStarterKit.value !== 'custom' &&
-    selectedAuth.value !== 'laravel'
-        ? [selectedAuth.value]
-        : []),
-    selectedTesting.value,
-    selectedJavascriptRuntime.value,
-    ...(selectedDatabase.value !== 'none' ? [selectedDatabase.value] : []),
-    ...selectedServices.value
-        .filter((service) => !isDatabaseService(service))
-        .map(serviceLabel),
-    ...(withBoost.value ? ['boost'] : []),
-    ...(withTeams.value && showTeams.value ? ['teams'] : []),
-    ...(withDevcontainer.value ? ['devcontainer'] : []),
-    ...(withNoNode.value && selectedStarterKit.value === 'custom'
-        ? ['no-node']
-        : []),
-]);
+const commandSummary = computed(() => {
+    if (!isPhp.value) {
+        return [selectedLanguage.value, selectedJavascriptRuntime.value];
+    }
+
+    return [
+        `php ${selectedPhpVersion.value}`,
+        selectedStarterKit.value,
+        ...(selectedStarterKit.value !== 'custom' &&
+        selectedAuth.value !== 'laravel'
+            ? [selectedAuth.value]
+            : []),
+        selectedTesting.value,
+        selectedJavascriptRuntime.value,
+        ...(selectedDatabase.value !== 'none' ? [selectedDatabase.value] : []),
+        ...selectedServices.value
+            .filter((service) => !isDatabaseService(service))
+            .map(serviceLabel),
+        ...(withBoost.value ? ['boost'] : []),
+        ...(withTeams.value && showTeams.value ? ['teams'] : []),
+        ...(withDevcontainer.value ? ['devcontainer'] : []),
+        ...(withNoNode.value && selectedStarterKit.value === 'custom'
+            ? ['no-node']
+            : []),
+    ];
+});
 
 const faqItems = computed(() => {
     const items = [];
+    const indexes = isPhp.value ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 6, 7];
 
-    for (let i = 0; i <= 7; i++) {
+    for (const i of indexes) {
         items.push({
             value: `faq-${i}`,
             question: t(`faq.q${i}`),
@@ -366,6 +404,30 @@ const faqItems = computed(() => {
                     <CardTitle>{{ t('form.application_section') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-5">
+                    <div class="space-y-2">
+                        <p class="text-sm font-medium">
+                            {{ t('form.language') }}
+                        </p>
+                        <Tabs
+                            :model-value="selectedLanguage"
+                            @update:model-value="onLanguageChange"
+                        >
+                            <TabsList
+                                class="w-full sm:w-96"
+                                :aria-label="t('form.language')"
+                            >
+                                <TabsTrigger
+                                    v-for="language in availableLanguages"
+                                    :key="language"
+                                    :value="language"
+                                    class="min-h-11 flex-1 sm:min-h-7 data-active:bg-primary data-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+                                >
+                                    {{ t(`form.languages.${language}`) }}
+                                </TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </div>
+
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-[1fr_auto]">
                         <Field :data-invalid="!!appNameError">
                             <FieldLabel for="app-name">{{
@@ -386,7 +448,7 @@ const faqItems = computed(() => {
                                 >{{ appNameError }}</FieldError
                             >
                         </Field>
-                        <Field>
+                        <Field v-if="isPhp">
                             <FieldLabel for="php-version">{{
                                 t('form.php_version')
                             }}</FieldLabel>
@@ -410,7 +472,7 @@ const faqItems = computed(() => {
                     </div>
 
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        <Field>
+                        <Field v-if="isPhp">
                             <FieldLabel for="starter-kit">{{
                                 t('form.starter_kit')
                             }}</FieldLabel>
@@ -436,7 +498,7 @@ const faqItems = computed(() => {
                             </Select>
                         </Field>
 
-                        <Field v-if="selectedStarterKit !== 'custom'">
+                        <Field v-if="isPhp && selectedStarterKit !== 'custom'">
                             <FieldLabel for="auth">{{
                                 t('form.auth_provider')
                             }}</FieldLabel>
@@ -463,7 +525,7 @@ const faqItems = computed(() => {
                         </Field>
 
                         <Field
-                            v-if="selectedStarterKit === 'custom'"
+                            v-if="isPhp && selectedStarterKit === 'custom'"
                             class="sm:col-span-2"
                             :data-invalid="!!customStarterKitUrlError"
                         >
@@ -512,7 +574,7 @@ const faqItems = computed(() => {
                             </Select>
                         </Field>
 
-                        <Field>
+                        <Field v-if="isPhp">
                             <FieldLabel for="testing">{{
                                 t('form.testing_framework')
                             }}</FieldLabel>
@@ -539,7 +601,14 @@ const faqItems = computed(() => {
                         </Field>
                     </div>
 
-                    <Alert v-if="selectedStarterKit === 'custom'">
+                    <Alert v-if="!isPhp">
+                        <AlertTitle>{{ t('language_alert.title') }}</AlertTitle>
+                        <AlertDescription>
+                            {{ t('language_alert.description') }}
+                        </AlertDescription>
+                    </Alert>
+
+                    <Alert v-if="isPhp && selectedStarterKit === 'custom'">
                         <AlertTitle>{{
                             t('custom_kit_alert.title')
                         }}</AlertTitle>
@@ -565,7 +634,7 @@ const faqItems = computed(() => {
                 </CardContent>
             </Card>
 
-            <Card>
+            <Card v-if="isPhp">
                 <CardHeader
                     class="flex flex-row flex-wrap items-baseline justify-between gap-2 border-b"
                 >
@@ -659,7 +728,7 @@ const faqItems = computed(() => {
                 </CardContent>
             </Card>
 
-            <Card>
+            <Card v-if="isPhp">
                 <CardHeader class="border-b">
                     <CardTitle>{{ t('form.options_section') }}</CardTitle>
                 </CardHeader>

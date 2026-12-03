@@ -18,6 +18,8 @@ class ApplicationStatsSeeder extends Seeder
         $records = [];
 
         for ($i = 0; $i < 300; $i++) {
+            $language = $this->weighted(['php', 'rust', 'go'], [85, 8, 7]);
+            $isPhp = $language === 'php';
             $phpVersion = $this->weighted(['8.5', '8.4', '8.3'], [50, 35, 15]);
             $starterKit = $this->weighted(
                 ['react', 'vue', 'livewire', 'svelte', 'none', 'custom'],
@@ -48,17 +50,18 @@ class ApplicationStatsSeeder extends Seeder
             $createdAt = now()->subDays($daysAgo)->subHours(fake()->numberBetween(0, 23));
 
             $records[] = [
-                'php_version' => $phpVersion,
-                'starter_kit' => $starterKit,
-                'custom_starter_kit' => $customStarterKit,
-                'javascript_runtime' => $customStarterKit ? null : $javascriptRuntime,
-                'auth_provider' => $starterKit === 'none' ? null : $authProvider,
-                'testing_framework' => $testingFramework,
-                'teams' => $teams,
-                'boost' => $boost,
-                'devcontainer' => $devcontainer,
-                'no_node' => $noNode,
-                'livewire_class_components' => $livewireClassComponents,
+                'language' => $language,
+                'php_version' => $isPhp ? $phpVersion : null,
+                'starter_kit' => $isPhp ? $starterKit : null,
+                'custom_starter_kit' => $isPhp && $customStarterKit,
+                'javascript_runtime' => $isPhp && $customStarterKit ? null : $javascriptRuntime,
+                'auth_provider' => $isPhp && $starterKit !== 'none' ? $authProvider : null,
+                'testing_framework' => $isPhp ? $testingFramework : null,
+                'teams' => $isPhp && $teams,
+                'boost' => $isPhp && $boost,
+                'devcontainer' => $isPhp && $devcontainer,
+                'no_node' => $isPhp && $noNode,
+                'livewire_class_components' => $isPhp && $livewireClassComponents,
                 'mcp_source' => $mcpSource,
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
@@ -70,6 +73,10 @@ class ApplicationStatsSeeder extends Seeder
         $stats = ApplicationStat::all();
 
         foreach ($stats as $stat) {
+            if ($stat->language !== 'php') {
+                continue;
+            }
+
             $selectedServices = $this->pickServices($services);
 
             if ($selectedServices !== []) {

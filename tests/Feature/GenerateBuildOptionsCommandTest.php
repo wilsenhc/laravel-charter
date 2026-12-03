@@ -21,6 +21,8 @@ test('generates the TypeScript build options file', function () {
     $content = File::get($file);
 
     expect($content)
+        ->toContain('export const availableLanguages = [')
+        ->toContain("'rust'")
         ->toContain('export const availableServices = [')
         ->toContain("'mysql'")
         ->toContain('export const availablePhpVersions = [')
