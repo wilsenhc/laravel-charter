@@ -347,12 +347,18 @@ onMounted(async () => {
             &larr; {{ t('nav.back_to_charter') }}
         </Link>
 
-        <h1 class="mb-2 text-3xl font-bold tracking-tight">
-            {{ t('stats.title') }}
-        </h1>
-        <p class="mb-8 text-sm text-muted-foreground">
-            {{ t('stats.description') }}
-        </p>
+        <section class="mb-6">
+            <h1
+                class="max-w-[32ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]"
+            >
+                {{ t('stats.title') }}
+            </h1>
+            <p
+                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+            >
+                {{ t('stats.description') }}
+            </p>
+        </section>
 
         <section
             class="mb-8 space-y-3 rounded-sm border border-border bg-card p-4"

@@ -77,12 +77,18 @@ const opencodeConfig = computed(() =>
 
 <template>
     <main class="mx-auto w-full max-w-5xl px-5 py-7">
-        <h1 class="mb-2 text-3xl font-bold tracking-tight">
-            {{ t('mcp.title') }}
-        </h1>
-        <p class="mb-8 max-w-prose text-muted-foreground">
-            {{ t('mcp.description') }}
-        </p>
+        <section class="mb-6">
+            <h1
+                class="max-w-[32ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]"
+            >
+                {{ t('mcp.title') }}
+            </h1>
+            <p
+                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+            >
+                {{ t('mcp.description') }}
+            </p>
+        </section>
 
         <section class="mb-10">
             <h2 class="mb-3 text-xl font-semibold tracking-tight">
