@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @mixin IdeHelperApplicationStat
  */
 #[Fillable([
+    'language',
     'php_version',
     'starter_kit',
     'custom_starter_kit',

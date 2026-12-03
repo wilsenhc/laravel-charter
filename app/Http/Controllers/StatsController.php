@@ -42,13 +42,21 @@ class StatsController extends Controller
         }
 
         // App stats...
+        $languages = (clone $appQuery)
+            ->selectRaw('language, count(*) as count')
+            ->groupBy('language')
+            ->orderByDesc('count')
+            ->pluck('count', 'language');
+
         $phpVersions = (clone $appQuery)
+            ->where('language', 'php')
             ->selectRaw('php_version, count(*) as count')
             ->groupBy('php_version')
             ->orderByDesc('count')
             ->pluck('count', 'php_version');
 
         $services = (clone $appQuery)
+            ->where('application_stats.language', 'php')
             ->join('application_stat_services', 'application_stats.id', '=', 'application_stat_services.stat_id')
             ->join('application_services', 'application_stat_services.service_id', '=', 'application_services.id')
             ->selectRaw('application_services.name, count(*) as count')
@@ -57,6 +65,7 @@ class StatsController extends Controller
             ->pluck('count', 'name');
 
         $starterKits = (clone $appQuery)
+            ->where('language', 'php')
             ->selectRaw('starter_kit, count(*) as count')
             ->groupBy('starter_kit')
             ->orderByDesc('count')
@@ -70,6 +79,7 @@ class StatsController extends Controller
             ->pluck('count', 'javascript_runtime');
 
         $authProviders = (clone $appQuery)
+            ->where('language', 'php')
             ->whereNotNull('auth_provider')
             ->selectRaw('auth_provider, count(*) as count')
             ->groupBy('auth_provider')
@@ -77,19 +87,21 @@ class StatsController extends Controller
             ->pluck('count', 'auth_provider');
 
         $testingFrameworks = (clone $appQuery)
+            ->where('language', 'php')
             ->selectRaw('testing_framework, count(*) as count')
             ->groupBy('testing_framework')
             ->orderByDesc('count')
             ->pluck('count', 'testing_framework');
 
         $databaseDrivers = (clone $appQuery)
+            ->where('language', 'php')
             ->whereNotNull('database_driver')
             ->selectRaw('database_driver, count(*) as count')
             ->groupBy('database_driver')
             ->orderByDesc('count')
             ->pluck('count', 'database_driver');
 
-        $booleanOptions = (clone $appQuery)->toBase()->select(
+        $booleanOptions = (clone $appQuery)->where('language', 'php')->toBase()->select(
             DB::raw('SUM(CASE WHEN teams THEN 1 ELSE 0 END) as teams'),
             DB::raw('SUM(CASE WHEN boost THEN 1 ELSE 0 END) as boost'),
             DB::raw('SUM(CASE WHEN devcontainer THEN 1 ELSE 0 END) as devcontainer'),
@@ -136,6 +148,7 @@ class StatsController extends Controller
             ->pluck('count', 'mcp_source');
 
         return Inertia::render('Stats/Index', [
+            'languages' => $languages,
             'phpVersions' => $phpVersions,
             'services' => $services,
             'starterKits' => $starterKits,

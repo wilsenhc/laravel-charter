@@ -8,6 +8,7 @@ import { serviceLabel } from '@/build';
 
 interface StatsIndexPageProps {
     locale: string;
+    languages: Record<string, number>;
     phpVersions: Record<string, number>;
     services: Record<string, number>;
     starterKits: Record<string, number>;
@@ -503,6 +504,28 @@ onMounted(async () => {
             </h2>
 
             <div class="mb-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+                <section
+                    v-if="Object.keys(languages).length"
+                    class="rounded-sm border border-border bg-card p-4 md:col-span-3"
+                >
+                    <h3 class="mb-4 text-sm font-semibold tracking-tight">
+                        {{ t('stats.chart_languages') }}
+                    </h3>
+                    <div class="h-48">
+                        <component
+                            :is="BarChart"
+                            :data="
+                                makeBarData(
+                                    t('stats.label_languages'),
+                                    languages,
+                                    chartPalette,
+                                )
+                            "
+                            :options="chartOptions"
+                        />
+                    </div>
+                </section>
+
                 <section
                     v-if="Object.keys(services).length"
                     class="rounded-sm border border-border bg-card p-4 md:col-span-3"

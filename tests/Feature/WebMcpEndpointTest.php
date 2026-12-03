@@ -63,7 +63,7 @@ it('serves the full JSON-RPC handshake with both Charter tools', function () {
     $applicationTool = $tools->firstWhere('name', 'build-application');
 
     expect($applicationTool['inputSchema']['type'])->toBe('object')
-        ->and($applicationTool['inputSchema']['properties'])->toHaveKeys(['name', 'services'])
+        ->and($applicationTool['inputSchema']['properties'])->toHaveKeys(['name', 'language', 'services'])
         ->and($applicationTool['annotations']['readOnlyHint'])->toBeTrue();
 });
 
@@ -82,6 +82,25 @@ it('returns the generated script from tools/call', function () {
     expect($response->json('result.isError'))->toBeFalse()
         ->and($response->json('result.content.0.type'))->toBe('text')
         ->and($response->json('result.content.0.text'))->toContain('laravel new my-app');
+});
+
+it('returns a rust script without services from tools/call', function () {
+    Queue::fake();
+
+    webmcp_handshake();
+
+    $response = webmcp_rpc('tools/call', 'call-rust', [
+        'name' => 'build-application',
+        'arguments' => ['name' => 'my-app', 'language' => 'rust', 'javascript' => 'bun'],
+    ]);
+
+    $response->assertOk();
+
+    expect($response->json('result.isError'))->toBeFalse()
+        ->and($response->json('result.content.0.text'))
+        ->toContain('--rust')
+        ->toContain('bun run dev')
+        ->not->toContain('sail:install');
 });
 
 it('records WebMCP builds via the X-Mcp-Source header', function () {

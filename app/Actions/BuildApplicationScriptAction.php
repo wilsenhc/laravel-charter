@@ -14,7 +14,10 @@ class BuildApplicationScriptAction
     public function __invoke(array $data): string
     {
         $name = $data['name'];
-        $servicesArray = $data['services'];
+        $language = in_array($data['language'] ?? 'php', ['php', 'rust', 'go'], true)
+            ? ($data['language'] ?? 'php')
+            : 'php';
+        $servicesArray = $data['services'] ?? ['none'];
         $frontend = $data['frontend'] ?? 'none';
         $auth = $data['auth'] ?? 'laravel';
         $testing = $data['testing'] ?? 'pest';
@@ -27,6 +30,44 @@ class BuildApplicationScriptAction
         $noNode = $data['no-node'] ?? false;
         $devcontainer = $data['devcontainer'] ?? false;
         $livewireClassComponents = $data['livewire-class-components'] ?? false;
+
+        $packageManager = in_array($javascript, ['npm', 'pnpm', 'bun', 'yarn'], true)
+            ? $javascript
+            : 'npm';
+
+        $packageInstall = match ($packageManager) {
+            'bun' => 'bun install',
+            'pnpm' => 'pnpm install',
+            'yarn' => 'yarn install',
+            default => 'npm install',
+        };
+
+        $packageBuild = match ($packageManager) {
+            'bun' => 'bun run build',
+            'pnpm' => 'pnpm run build',
+            'yarn' => 'yarn build',
+            default => 'npm run build',
+        };
+
+        $packageDev = match ($packageManager) {
+            'bun' => 'bun run dev',
+            'pnpm' => 'pnpm run dev',
+            'yarn' => 'yarn dev',
+            default => 'npm run dev',
+        };
+
+        if ($language !== 'php') {
+            return Blade::render(
+                (string) file_get_contents(resource_path("stubs/build-application-{$language}.sh")),
+                [
+                    'name' => $name,
+                    'javascript' => $packageManager,
+                    'installCmd' => $packageInstall,
+                    'buildCmd' => $packageBuild,
+                    'devCmd' => $packageDev,
+                ],
+            );
+        }
 
         $with = implode(',', $servicesArray);
 
@@ -48,8 +89,6 @@ class BuildApplicationScriptAction
 
         $testFramework = $testing ? "--{$testing}" : null;
 
-        $javascriptRuntime = $javascript ? "--{$javascript}" : null;
-
         $usingFlag = $using ? "--using=\"{$using}\"" : null;
 
         $teamsFlag = $teams ? '--teams' : null;
@@ -64,7 +103,6 @@ class BuildApplicationScriptAction
             $frontendFlag,
             $authFlag,
             $testFramework,
-            $javascriptRuntime,
             $usingFlag,
             $teamsFlag,
             $boostFlag,
@@ -72,24 +110,8 @@ class BuildApplicationScriptAction
             $databaseFlag,
         ]));
 
-        $runtime = $javascript ?? 'npm';
-
-        $installCmd = match ($runtime) {
-            'bun' => 'bun install',
-            'pnpm' => 'pnpm install',
-            'yarn' => 'yarn install',
-            default => 'npm install',
-        };
-
-        $devCmd = match ($runtime) {
-            'bun' => 'bun run dev',
-            'pnpm' => 'pnpm run dev',
-            'yarn' => 'yarn dev',
-            default => 'npm run dev',
-        };
-
         return Blade::render(
-            (string) file_get_contents(resource_path('stubs/build-application.sh')),
+            (string) file_get_contents(resource_path('stubs/build-application-php.sh')),
             [
                 'name' => $name,
                 'options' => $options,
@@ -98,8 +120,8 @@ class BuildApplicationScriptAction
                 'services' => $servicesString,
                 'devcontainer' => $devcontainerFlag,
                 'isCustomStarterKit' => $frontend === 'custom',
-                'installCmd' => $installCmd,
-                'devCmd' => $devCmd,
+                'installCmd' => 'sail '.$packageInstall,
+                'devCmd' => 'sail '.$packageDev,
             ],
         );
     }

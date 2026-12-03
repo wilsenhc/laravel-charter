@@ -16,6 +16,7 @@ describe('index', function () {
                 fn (Assert $page) => $page
                     ->component('Stats/Index')
                     ->where('total', 0)
+                    ->has('languages')
                     ->has('phpVersions')
                     ->has('services')
                     ->has('starterKits')
@@ -44,8 +45,32 @@ describe('index', function () {
                 fn (Assert $page) => $page
                     ->component('Stats/Index')
                     ->where('total', 5)
+                    ->where('languages', ['php' => 5])
                     ->where('phpVersions', ['8.5' => 3, '8.4' => 2])
                     ->where('starterKits', ['react' => 3, 'vue' => 2]),
+            );
+    });
+
+    test('separates languages from php-only statistics', function () {
+        ApplicationStat::factory()->count(2)->create();
+
+        ApplicationStat::factory()->create([
+            'language' => 'rust',
+            'php_version' => null,
+            'starter_kit' => null,
+            'testing_framework' => null,
+            'auth_provider' => null,
+        ]);
+
+        get(route('stats.index', ['locale' => 'en']))
+            ->assertSuccessful()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('Stats/Index')
+                    ->where('total', 3)
+                    ->where('languages', ['php' => 2, 'rust' => 1])
+                    ->where('phpVersions', ['8.5' => 2])
+                    ->where('starterKits', ['react' => 2]),
             );
     });
 

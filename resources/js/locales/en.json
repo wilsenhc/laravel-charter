@@ -26,7 +26,7 @@
     "hero": {
         "application": {
             "title": "Laravel app, one command.",
-            "description": "Pick your stack, services, and tooling. Copy one command; Charter creates the app and sets up its dev environment."
+            "description": "Pick PHP, Rust, or Go, then choose your stack and tooling. Copy one command; Charter creates the app and sets up its dev environment."
         },
         "package": {
             "title": "Laravel package, one command.",
@@ -38,6 +38,12 @@
         "application_section": "Application",
         "options_section": "Options",
         "application_name": "Application name",
+        "language": "Language",
+        "languages": {
+            "php": "PHP",
+            "rust": "Rust",
+            "go": "Go"
+        },
         "php_version": "PHP Version",
         "services": "Services",
         "starter_kit": "Starter Kit",
@@ -104,6 +110,10 @@
         "vendor_namespace": "Vendor namespace",
         "class_name": "Class name"
     },
+    "language_alert": {
+        "title": "Laravel for Rust and Go is in beta",
+        "description": "These applications use Laravel's React, TypeScript, and Vite frontend with no starter kit, authentication, testing, or service options yet. The selected JavaScript package manager is applied after scaffolding."
+    },
     "custom_kit_alert": {
         "title": "Custom Starter Kit",
         "description": "Looking for a custom starter kit? Browse a collection of community starter kits at {link}. Note that some starter kits may not be supported and installation may fail unexpectedly."
@@ -111,9 +121,9 @@
     "faq": {
         "title": "Frequently Asked Questions",
         "q0": "What is Charter for Laravel?",
-        "a0": "Charter is a visual tool that helps you spin up new Laravel applications with Sail. Pick the services, starter kit, and options you want in a friendly UI, then get a ready-to-run laravel new command — no more memorizing flags. Laravel Sail is a lightweight CLI for managing Laravel's Docker environment, providing MySQL, PostgreSQL, Redis, Mailpit, and more without needing PHP or a web server installed locally.",
+        "a0": "Charter is a visual tool that helps you spin up new Laravel applications in PHP, Rust, or Go. Pick the options you want in a friendly UI, then get a ready-to-run command — no more memorizing flags. PHP applications use Laravel Sail, a lightweight CLI for managing Laravel's Docker environment, providing MySQL, PostgreSQL, Redis, Mailpit, and more without needing PHP or a web server installed locally.",
         "q1": "How do I use the generated command?",
-        "a1": "Just copy the command, paste it into your terminal, and hit enter. It downloads the Laravel installer and runs it with the options you chose. Wait a minute or two and you'll have a fresh project ready to go.",
+        "a1": "Just copy the command, paste it into your terminal, and hit enter. It installs the Laravel CLI and runs it with the options you chose. Wait a minute or two and you'll have a fresh project ready to go.",
         "q2": "What is a Starter Kit, and can I use a custom one?",
         "a2": "Starter kits give your new app a head start with auth, a frontend setup, and common scaffolding out of the box. Laravel ships kits for Livewire, Vue, React, and Svelte. You can also use a custom starter kit by picking \"custom\" in the dropdown and pasting a URL. Browse community kits at ",
         "a2_url": "github.com/tnylea/laravel-new",
@@ -123,7 +133,7 @@
         "q4": "What additional options does Charter support?",
         "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Devcontainer (VS Code / Codespaces container config). You can also skip Node.js installation for projects that don't need a frontend build.",
         "q5": "Can I modify the generated command?",
-        "a5": "Absolutely. The generated command is a standard laravel new invocation with Sail flags. You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
+        "a5": "Absolutely. The generated command is a readable Bash script that runs the Laravel CLI, plus Sail for PHP applications. You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
         "q6": "Is Charter for Laravel affiliated with Laravel?",
         "a6": "Nope. Charter is an independent, community-built project and isn't affiliated with, endorsed by, or sponsored by Laravel or Laravel Holdings Inc.",
         "q7": "Is my data stored or sent anywhere?",
@@ -134,7 +144,7 @@
         "copy": "Copy",
         "copied": "Copied",
         "aria_label": "Copy command",
-        "hint": "Run this in your terminal to scaffold your project with Laravel Sail.",
+        "hint": "Run this in your terminal to scaffold your project.",
         "package_hint": "Run this in your terminal to bootstrap your package.",
         "updates_hint": "Updates as you change the options below.",
         "status_ready": "ready",
@@ -186,6 +196,7 @@
         "apply": "Apply",
         "clear": "Clear",
         "total_builds": "Total Builds",
+        "chart_languages": "[Languages]",
         "chart_services": "[Services]",
         "chart_php_versions": "[PHP Versions]",
         "chart_starter_kits": "[Starter Kits]",
@@ -194,6 +205,7 @@
         "chart_testing_frameworks": "[Testing Frameworks]",
         "chart_database_drivers": "[Database Drivers]",
         "chart_options": "[Options]",
+        "label_languages": "Languages",
         "label_services": "Services",
         "label_php_versions": "PHP Versions",
         "label_starter_kits": "Starter Kits",
@@ -216,7 +228,7 @@
     },
     "privacy": {
         "title": "Privacy Policy",
-        "meta_description": "Review the Charter for Laravel privacy policy. Learn how we collect and protect your data when using our Laravel Sail command builder — no personal information is stored.",
+        "meta_description": "Review the Charter for Laravel privacy policy. Learn how we collect and protect your data when using our Laravel command builder — no personal information is stored.",
         "last_updated": "Last updated: July 17th, 2026",
         "sections": [
             {
@@ -229,7 +241,7 @@
             },
             {
                 "heading": "Anonymous Usage Statistics",
-                "content_p1": "When you use the build endpoint, non-personal configuration options (PHP version, selected services, starter kit type, JavaScript runtime, auth provider, testing framework, and similar boolean options) are stored anonymously on our server. This data helps us understand which options are most popular.",
+                "content_p1": "When you use the build endpoint, non-personal configuration options (selected language, PHP version, selected services, starter kit type, JavaScript runtime, auth provider, testing framework, and similar boolean options) are stored anonymously on our server. This data helps us understand which options are most popular.",
                 "content_p2": "No personally identifiable information is stored — we do not collect your IP address, user agent, application name, custom starter kit URL, or any other identifying data. The stored information cannot be traced back to any individual user. You can audit this by reviewing the source code on GitHub."
             },
             {
@@ -253,7 +265,7 @@
     },
     "terms": {
         "title": "Terms of Service",
-        "meta_description": "Read the Charter for Laravel terms of service. Understand the conditions for using our free, open-source Laravel Sail configuration tool.",
+        "meta_description": "Read the Charter for Laravel terms of service. Understand the conditions for using our free, open-source Laravel configuration tool.",
         "last_updated": "Last updated: July 2026",
         "sections": [
             {
@@ -262,7 +274,7 @@
             },
             {
                 "heading": "Description of Service",
-                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel Sail installation commands. The Service is provided \"as is\" without any warranty, express or implied."
+                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel application and package commands. The Service is provided \"as is\" without any warranty, express or implied."
             },
             {
                 "heading": "Anonymous Usage Statistics",
@@ -327,7 +339,7 @@
         "how_to_use_prefix": "Once configured, your AI assistant can scaffold a new Laravel project by calling the",
         "how_to_use_or": "or",
         "how_to_use_suffix": "tool. The tool returns a bash script that the assistant can explain or help you execute step by step.",
-        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application with Sail. Accepts project name, PHP version, Docker services, starter kit, authentication, testing framework, JavaScript runtime, database driver, and feature flags.",
+        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application in PHP, Rust, or Go. PHP applications accept Sail services, PHP version, starter kit, authentication, testing framework, database driver, and feature flags. Rust and Go accept a name and JavaScript package manager.",
         "tool_package_desc": "Generates a bash script that bootstraps a new Laravel package. Accepts package name, PHP version, features (config, routes, views, etc.), and metadata (author, vendor namespace, class name).",
         "tab_claude": "Claude Code",
         "tab_cursor": "Cursor",

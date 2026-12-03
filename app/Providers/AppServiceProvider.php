@@ -76,10 +76,10 @@ class AppServiceProvider extends ServiceProvider
 
             $llms
                 ->title('Charter for Laravel')
-                ->description('Charter simplifies creating new Laravel apps and packages: pick your services and options visually, then copy a single CLI command that scaffolds your project with Laravel Sail from the start.')
+                ->description('Charter simplifies creating new Laravel apps in PHP, Rust, or Go, and Laravel packages: pick your options visually, then copy a single CLI command that scaffolds your project.')
                 ->section('Build', function (Section $section) use ($locale): void {
                     $section
-                        ->entry('Application builder', route('build.application.index', ['locale' => $locale]), 'Visually configure a new Laravel Sail application and get a one-line install command.')
+                        ->entry('Application builder', route('build.application.index', ['locale' => $locale]), 'Visually configure a new PHP, Rust, or Go Laravel application and get a one-line install command.')
                         ->entry('Package builder', route('build.package.index', ['locale' => $locale]), 'Visually configure a new Laravel package and get a one-line install command.')
                         ->entry('Build statistics', route('stats.index', ['locale' => $locale]), 'Aggregate statistics of the apps and packages scaffolded through Charter.');
                 })
@@ -132,8 +132,9 @@ class AppServiceProvider extends ServiceProvider
     protected function applicationBuildEndpointDescription(): string
     {
         return sprintf(
-            "Returns a text/plain bash script. Example: curl -fsSL '%s' | bash. Parameters: name (required, alpha_dash); services[] (%s); frontend (%s, default none); auth (%s, default laravel); testing (%s, default pest); php (%s, default 8.5); database (%s, default none); javascript (%s); using (URL of a custom starter kit); boolean flags: teams, no-node, livewire-class-components, boost, devcontainer.",
+            "Returns a text/plain bash script. Example: curl -fsSL '%s' | bash. Parameters: name (required, alpha_dash); language (%s, default php); services[] (%s, PHP only); frontend (%s, PHP only, default none); auth (%s, PHP only, default laravel); testing (%s, PHP only, default pest); php (%s, PHP only, default 8.5); database (%s, PHP only, default none); javascript (%s); using (PHP only, URL of a custom starter kit); boolean flags: teams, no-node, livewire-class-components, boost, devcontainer (PHP only).",
             route('build.application.show', ['name' => 'blog', 'services' => ['mysql', 'redis']]),
+            implode(', ', BuildOptions::AVAILABLE_LANGUAGES->values()),
             implode(', ', BuildOptions::AVAILABLE_SERVICES->values()),
             implode(', ', BuildOptions::AVAILABLE_STARTER_KITS->values()),
             implode(', ', BuildOptions::AVAILABLE_AUTH_PROVIDERS->values()),

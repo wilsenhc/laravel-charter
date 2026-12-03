@@ -13,7 +13,6 @@ echo ""
 
 docker info > /dev/null 2>&1
 
-# Ensure that Docker is running...
 if [ $? -ne 0 ]; then
     echo "Docker is not running."
     echo "Please start Docker and try again."
@@ -21,65 +20,62 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-@if($isCustomStarterKit)
-# Extract Node.js from the official Node image (needed for custom starter kits via npx)...
-docker volume create node-binaries >/dev/null 2>&1
-docker run --rm -v node-binaries:/out node:24-slim cp -a /usr/local/bin /usr/local/lib /out/
-@endif
+NODE_VOLUME="charter-node-$$"
+
+cleanup() {
+    docker volume rm "$NODE_VOLUME" > /dev/null 2>&1
+}
+
+trap cleanup EXIT INT TERM
+
+docker volume create "$NODE_VOLUME" > /dev/null 2>&1
+docker run --rm -v "$NODE_VOLUME":/out node:24-bookworm cp -a /usr/local/bin /usr/local/lib /out/
+docker run --rm -v "$NODE_VOLUME":/out node:24-bookworm bash -c "rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs && npm install -g --prefix /out yarn@1.22.22 pnpm@latest" > /dev/null 2>&1
 
 docker run --rm \
     --pull=always \
     --user root \
-    -e SHOW_WELCOME_MESSAGE=false \
-    -e PHP_OPCACHE_ENABLE=1 \
-@if($isCustomStarterKit)
-    -v node-binaries:/usr/local/node:ro \
-@endif
+    -e OPENCODE=1 \
+    -e LARAVEL_CLI_NO_MODIFY_PATH=1 \
+    -v "$NODE_VOLUME":/usr/local/node:ro \
     -v "$(pwd)":/opt \
     -w /opt \
-    serversideup/php:8.5-cli \
+    rust:1-bookworm \
     bash -c " \
-@if($isCustomStarterKit)
+        set -e && \
         export PATH=/usr/local/node/bin:\$PATH && \
-@endif
-        install-php-extensions gd >/dev/null 2>&1 && \
-        docker-php-serversideup-dep-install-debian git >/dev/null 2>&1 && \
-        composer global require laravel/installer --no-interaction --no-progress && \
-        php \$(composer config --global home)/vendor/bin/laravel new {!! $name !!} {!! $options !!} --no-interaction ; \
+        apt-get update > /dev/null && \
+        apt-get install -y --no-install-recommends git curl unzip pkg-config libssl-dev libpq-dev build-essential ca-certificates > /dev/null && \
+        curl -fsSL https://bun.sh/install | bash > /dev/null && \
+        export PATH=/root/.bun/bin:\$PATH && \
+        curl -fsSL https://laravel.com/install.sh | sh && \
+        \$HOME/.laravel/bin/laravel new {!! $name !!} --rust ; \
         cd {!! $name !!} && \
-        ([ -f vendor/autoload.php ] || composer install --no-interaction --ignore-platform-reqs) && \
-        php ./artisan sail:install --with={!! $with !!} --php={!! $php !!} {!! $devcontainer !!}"
-
-@if($isCustomStarterKit)
-docker volume rm node-binaries >/dev/null 2>&1
-@endif
+        if [ ! -f Cargo.toml ]; then \
+            echo 'Rust application could not be created.'; \
+            exit 1; \
+        fi && \
+        if [ '{!! $javascript !!}' != 'npm' ]; then \
+            rm -rf node_modules package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb && \
+            {!! $installCmd !!} && \
+            {!! $buildCmd !!}; \
+        fi"
 
 if [ ! -d "{!! $name !!}" ]; then
     echo ""
-    echo -e "${BOLD}Project could not be created.${NC}"
+    echo -e "${BOLD}Rust application could not be created.${NC}"
     echo "The application may not be supported and installation may fail unexpectedly."
     echo ""
     exit 1
 fi
 
-if [ ! -f "{!! $name !!}/artisan" ]; then
+if [ ! -f "{!! $name !!}/Cargo.toml" ]; then
     echo ""
-    echo -e "${BOLD}Project may not have been created properly.${NC}"
+    echo -e "${BOLD}Application may not have been created properly.${NC}"
     echo "The application may not be supported and installation may fail unexpectedly."
     echo ""
+    exit 1
 fi
-
-cd {!! $name !!}
-
-# Allow build with no additional services..
-if [ "{!! $services !!}" == "none" ]; then
-    ./vendor/bin/sail build
-else
-    ./vendor/bin/sail pull {!! $services !!}
-    ./vendor/bin/sail build
-fi
-
-echo ""
 
 if command -v doas &>/dev/null; then
     SUDO="doas"
@@ -112,4 +108,9 @@ fi
 echo ""
 echo -e "${LIGHT_CYAN}Thank you! We hope you build something incredible."
 echo ""
-echo -e "${LIGHT_CYAN}Get started with:${NC} cd {!! $name !!} && ./vendor/bin/sail up -d && ./vendor/bin/sail {!! $installCmd !!} && ./vendor/bin/sail {!! $devCmd !!}"
+@if($javascript === 'bun')
+echo -e "${LIGHT_CYAN}Rust 1.99+ and Bun are required on your machine.${NC}"
+@else
+echo -e "${LIGHT_CYAN}Rust 1.99+ and Node.js 24+ (with {!! $javascript !!}) are required on your machine.${NC}"
+@endif
+echo -e "${LIGHT_CYAN}Get started with:${NC} cd {!! $name !!} && {!! $devCmd !!}"
