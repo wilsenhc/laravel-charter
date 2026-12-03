@@ -96,9 +96,11 @@ Charter is a Laravel 13 app that renders two builders:
 | Path | What lives there |
 | --- | --- |
 | `app/Enums/BuildOptions.php` | The single source of truth for every selectable option. Adding an option starts here. |
-| `app/Actions/BuildApplicationScriptAction.php` | Turns selections into installer flags for applications. |
+| `app/Actions/BuildApplicationScriptAction.php` | Turns selections into Laravel CLI flags and selects the PHP, Rust, or Go script. |
 | `app/Actions/BuildPackageScriptAction.php` | Same, for packages. |
-| `resources/stubs/build-application.sh` | The shell script template users receive. |
+| `resources/stubs/build-application-php.sh` | The PHP application script template. |
+| `resources/stubs/build-application-rust.sh` | The Rust application script template. |
+| `resources/stubs/build-application-go.sh` | The Go application script template. |
 | `resources/stubs/build-package.sh` | The package script template. |
 | `app/Mcp/` | The MCP server, its tools, and the `build-application` / `build-package` tools. |
 | `resources/js/pages/Build/` | The Vue pages for both builders. |
@@ -162,7 +164,7 @@ CI runs on every push and pull request against `main` and `develop`.
 ## Areas that always need help
 
 - **Translations.** The app ships English and Spanish. New strings need both `lang/en.json` and `lang/es.json`; improving existing Spanish copy is genuinely useful.
-- **New services and starter kits.** These come from Laravel's own installer, so adding one usually means a dependency bump plus entries in `BuildOptions`.
+- **New services and starter kits.** These come from Laravel's PHP tooling, so adding one usually means updating `BuildOptions`, the PHP stub, and tests. Rust and Go currently expose only shared options.
 - **Documentation.** This README, the glossary, and the comparison pages are all maintained by hand. Fixing something that confused you is a real contribution.
 - **Tests.** Especially around `app/Actions`, the MCP tools, and validation in `app/Http/Requests`.
 - **Accessibility.** The frontend is Vue with shadcn-vue primitives. Keyboard navigation, focus management, and contrast issues are all fair game.
