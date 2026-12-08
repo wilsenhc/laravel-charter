@@ -24,7 +24,13 @@ test('generates a lerd build script for minimal input', function () {
         ->toContain('- postgres')
         ->toContain('- redis')
         ->toContain('lerd link')
+        ->toContain('lerd restart')
         ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker list')
+        ->toContain('lerd worker start')
+        ->toContain('scaffold_status')
+        ->toContain('The partial scaffold was kept')
+        ->toContain('--no-interaction < /dev/null')
         ->not->toContain('sail')
         ->not->toContain('docker')
         ->not->toContain('--database=')
@@ -162,6 +168,8 @@ test('database is written as a lerd service and not a laravel flag', function (s
     ['mysql', 'mysql'],
     ['mariadb', 'mariadb'],
     ['postgres', 'postgres'],
+    ['postgres-pgvector', 'postgres-pgvector'],
+    ['postgres-timescaledb', 'postgres-timescaledb'],
 ]);
 
 test('sqlite adds no service', function () {
@@ -301,7 +309,7 @@ test('rust uses lerd and a host proxy', function () {
     ]);
 
     expect($script)
-        ->toContain('npx --yes giget@2 gh:laravel/rust#0.x "rust-app"')
+        ->toContain('npx --yes giget@2 gh:laravel/rust#0.x "rust-app" < /dev/null')
         ->toContain('framework: laravel-rust')
         ->toContain('proxy:')
         ->toContain('command: cargo run -- serve')
@@ -309,8 +317,14 @@ test('rust uses lerd and a host proxy', function () {
         ->toContain('- redis')
         ->toContain('- postgres')
         ->toContain('lerd link --yes')
+        ->toContain('lerd restart')
         ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker start')
         ->toContain('cargo run -- migrate')
+        ->toContain('laravel_rust_version')
+        ->toContain('AnyTransaction')
+        ->toContain('0.2*')
+        ->toContain('database/migrations/*.rs')
         ->toContain('bun install')
         ->not->toContain('sail')
         ->not->toContain('docker')
@@ -327,7 +341,7 @@ test('go uses lerd and a host proxy', function () {
     ]);
 
     expect($script)
-        ->toContain('npx --yes giget@2 gh:laravel/go#0.x "go-app"')
+        ->toContain('npx --yes giget@2 gh:laravel/go#0.x "go-app" < /dev/null')
         ->toContain('framework: laravel-go')
         ->toContain('proxy:')
         ->toContain('command: go run .')
@@ -335,7 +349,9 @@ test('go uses lerd and a host proxy', function () {
         ->toContain('- meilisearch')
         ->toContain('- mysql')
         ->toContain('lerd link --yes')
+        ->toContain('lerd restart')
         ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker start')
         ->toContain('go run . migrate')
         ->not->toContain('sail')
         ->not->toContain('docker')

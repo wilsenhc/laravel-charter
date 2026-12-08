@@ -38,7 +38,7 @@ lerd status >/dev/null 2>&1 || lerd start
 
 # The Laravel CLI runs inside Lerd's PHP container through a Composer-global shim.
 if ! command -v laravel >/dev/null 2>&1; then
-    lerd composer global require laravel/installer --no-interaction
+    lerd composer global require laravel/installer --no-interaction < /dev/null
 fi
 
 if [ -e "{!! $name !!}" ]; then
@@ -51,22 +51,38 @@ scaffold_dir="$(mktemp -d "$PWD/.charter-scaffold.XXXXXX")"
 trap 'rm -rf "$scaffold_dir"' EXIT INT TERM
 printf '%s\n' "{!! $php !!}" > "$scaffold_dir/.php-version"
 
+set +e
 (
     cd "$scaffold_dir"
-    laravel new "{!! $name !!}" {!! $options !!}
+    laravel new "{!! $name !!}" {!! $options !!} < /dev/null
 )
+scaffold_status=$?
+set -e
 
 if [ ! -d "$scaffold_dir/{!! $name !!}" ]; then
     trap - EXIT INT TERM
-    rm -rf "$scaffold_dir"
     echo ""
-    echo -e "${BOLD}Project could not be created.${NC}"
-    echo "The application may not be supported and installation may fail unexpectedly."
+    echo -e "${BOLD}Project could not be created (laravel new exited ${scaffold_status}).${NC}"
+    echo "The partial scaffold was kept at: $scaffold_dir"
     echo ""
     exit 1
 fi
 
-mv "$scaffold_dir/{!! $name !!}" "$PWD/{!! $name !!}"
+if [ "$scaffold_status" -ne 0 ]; then
+    echo ""
+    echo -e "${BOLD}laravel new exited ${scaffold_status} but created the project; continuing.${NC}"
+    echo ""
+fi
+
+if ! mv "$scaffold_dir/{!! $name !!}" "$PWD/{!! $name !!}"; then
+    trap - EXIT INT TERM
+    echo ""
+    echo -e "${BOLD}Could not move the project into $PWD.${NC}"
+    echo "The scaffold was kept at: $scaffold_dir/{!! $name !!}"
+    echo ""
+    exit 1
+fi
+
 trap - EXIT INT TERM
 rm -rf "$scaffold_dir"
 cd "{!! $name !!}"
@@ -91,7 +107,8 @@ services:
 @endforeach
 YAML
 
-lerd link
+lerd link < /dev/null
+lerd restart < /dev/null
 
 @if($packageManager !== 'npm')
 if ! command -v {!! $packageManager !!} >/dev/null 2>&1; then
@@ -100,10 +117,17 @@ if ! command -v {!! $packageManager !!} >/dev/null 2>&1; then
 fi
 node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));delete p.packageManager;fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' 2>/dev/null || true
 rm -f package-lock.json
-{!! $installCmd !!}
+{!! $installCmd !!} < /dev/null
 @endif
 
 lerd setup --skip-open < /dev/null
+
+# Start every worker the framework exposes for this project (queue, schedule,
+# Vite, Reverb, Horizon, ...). Workers whose check does not pass are hidden.
+lerd worker list 2>/dev/null | awk '/^  [a-zA-Z0-9_-]+[[:space:]]/ {print $1}' | while read -r worker; do
+    [ -n "$worker" ] || continue
+    lerd worker start "$worker" < /dev/null || echo "Could not start worker: $worker"
+done
 
 echo ""
 echo -e "${LIGHT_CYAN}  ____ _   _    _    ____ _____ _____ ____   ${NC}"

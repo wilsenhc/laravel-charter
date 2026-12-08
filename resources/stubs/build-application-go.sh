@@ -47,7 +47,7 @@ if [ -e "{!! $name !!}" ]; then
     exit 1
 fi
 
-npx --yes giget@2 gh:laravel/go#0.x "{!! $name !!}"
+npx --yes giget@2 gh:laravel/go#0.x "{!! $name !!}" < /dev/null
 
 if [ ! -f "{!! $name !!}/go.mod" ]; then
     echo ""
@@ -71,7 +71,8 @@ proxy:
   port: {!! $proxyPort !!}
 YAML
 
-lerd link --yes
+lerd link --yes < /dev/null
+lerd restart < /dev/null
 
 @if($javascript !== 'npm')
 if ! command -v {!! $javascript !!} >/dev/null 2>&1; then
@@ -80,11 +81,18 @@ if ! command -v {!! $javascript !!} >/dev/null 2>&1; then
 fi
 node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));delete p.packageManager;fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' 2>/dev/null || true
 rm -f package-lock.json
-{!! $installCmd !!}
+{!! $installCmd !!} < /dev/null
 @endif
 
 lerd setup --skip-open < /dev/null
-{!! $migrateCommand !!}
+{!! $migrateCommand !!} < /dev/null
+
+# Start every worker the framework exposes for this project (queue, schedule,
+# Vite, Reverb, ...). Workers whose check does not pass are hidden.
+lerd worker list 2>/dev/null | awk '/^  [a-zA-Z0-9_-]+[[:space:]]/ {print $1}' | while read -r worker; do
+    [ -n "$worker" ] || continue
+    lerd worker start "$worker" < /dev/null || echo "Could not start worker: $worker"
+done
 
 echo ""
 echo -e "${LIGHT_CYAN}  ____ _   _    _    ____ _____ _____ ____   ${NC}"
