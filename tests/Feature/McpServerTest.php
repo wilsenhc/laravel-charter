@@ -187,7 +187,7 @@ describe('build-application tool', function () {
 
         $response = CharterServer::tool(BuildApplicationTool::class, [
             'name' => 'my-app',
-            'services' => ['pgsql', 'redis'],
+            'services' => ['postgres', 'redis'],
         ]);
 
         $response->assertOk();
@@ -228,13 +228,13 @@ describe('build-application tool', function () {
 
             CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
-                'services' => ['pgsql', 'redis'],
+                'services' => ['postgres', 'redis'],
                 'frontend' => 'react',
                 'auth' => 'laravel',
                 'testing' => 'pest',
                 'javascript' => 'bun',
                 'php' => '8.5',
-                'database' => 'pgsql',
+                'database' => 'postgres',
                 'teams' => true,
                 'boost' => true,
             ]);

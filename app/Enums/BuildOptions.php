@@ -63,17 +63,6 @@ enum BuildOptions
     ];
 
     /**
-     * Legacy Sail service names accepted from old links and mapped to Lerd.
-     *
-     * @var array<string, string>
-     */
-    public const array LEGACY_SERVICE_ALIASES = [
-        'pgsql' => 'postgres',
-        'mongodb' => 'mongo',
-        'mailtrap-local' => 'mailpit',
-    ];
-
-    /**
      * @var list<string>
      */
     public const array DATABASE_SERVICES = [
@@ -237,15 +226,12 @@ enum BuildOptions
         return array_values(array_unique([
             ...self::SERVICE_NAMES,
             ...self::DATABASE_SERVICES,
-            ...array_keys(self::LEGACY_SERVICE_ALIASES),
             'none',
         ]));
     }
 
     public static function normalizeService(string $service): ?string
     {
-        $service = self::LEGACY_SERVICE_ALIASES[$service] ?? $service;
-
         if ($service === 'none' || in_array($service, self::SERVICE_NAMES, true) || self::isDatabaseService($service)) {
             return $service;
         }
@@ -256,11 +242,6 @@ enum BuildOptions
     public static function isDatabaseService(string $service): bool
     {
         return in_array($service, self::DATABASE_SERVICES, true);
-    }
-
-    public static function normalizeDatabase(string $database): string
-    {
-        return $database === 'pgsql' ? 'postgres' : $database;
     }
 
     /**
@@ -326,10 +307,8 @@ enum BuildOptions
         }
 
         if (is_string($input['database'] ?? null)) {
-            $database = self::normalizeDatabase($input['database']);
-
-            if (in_array($database, [...self::AVAILABLE_DATABASE_DRIVERS->values(), 'none'], true)) {
-                $preset['database'] = $database;
+            if (in_array($input['database'], [...self::AVAILABLE_DATABASE_DRIVERS->values(), 'none'], true)) {
+                $preset['database'] = $input['database'];
             }
         }
 

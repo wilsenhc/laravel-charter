@@ -4,8 +4,8 @@
     "category": "Application",
     "app_name": "my-pg-app",
     "builder_params": {
-      "services": ["pgsql"],
-      "database": "pgsql",
+      "services": ["postgres"],
+      "database": "postgres",
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",

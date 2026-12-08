@@ -21,7 +21,7 @@ class BuildApplicationScriptAction
 
         $services = $data['services'] ?? ['none'];
         $services = is_array($services) ? $services : [$services];
-        $database = BuildOptions::normalizeDatabase((string) ($data['database'] ?? 'none'));
+        $database = (string) ($data['database'] ?? 'none');
 
         $lerdServices = [];
         $databaseFromServices = null;

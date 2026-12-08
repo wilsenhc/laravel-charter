@@ -19,7 +19,7 @@ describe('index', function () {
     });
 
     test('preselects supported options from query parameters', function () {
-        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'pgsql,redis', 'database' => 'pgsql', 'frontend' => 'none', 'php' => '8.4', 'language' => 'php', 'boost' => '1']))
+        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'postgres,redis', 'database' => 'postgres', 'frontend' => 'none', 'php' => '8.4', 'language' => 'php', 'boost' => '1']))
             ->assertSuccessful()
             ->assertInertia(
                 fn (Assert $page) => $page
@@ -35,7 +35,7 @@ describe('index', function () {
     });
 
     test('keeps shared presets for rust and go', function () {
-        $this->get(route('build.application.index', ['locale' => 'en', 'language' => 'rust', 'services' => 'pgsql', 'frontend' => 'vue', 'javascript' => 'bun']))
+        $this->get(route('build.application.index', ['locale' => 'en', 'language' => 'rust', 'services' => 'postgres', 'frontend' => 'vue', 'javascript' => 'bun']))
             ->assertSuccessful()
             ->assertInertia(
                 fn (Assert $page) => $page
@@ -59,7 +59,7 @@ describe('index', function () {
     });
 
     test('keeps a preset database when services are preselected', function () {
-        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'pgsql,redis', 'database' => 'pgsql']))
+        $this->get(route('build.application.index', ['locale' => 'en', 'services' => 'postgres,redis', 'database' => 'postgres']))
             ->assertSuccessful()
             ->assertInertia(
                 fn (Assert $page) => $page
@@ -72,7 +72,7 @@ describe('index', function () {
 
 describe('show', function () {
     test('returns the build script for a valid request', function () {
-        $response = $this->get('/application/build?name=my-app&services=pgsql,redis');
+        $response = $this->get('/application/build?name=my-app&services=postgres,redis');
 
         $response->assertSuccessful();
         $response->assertHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -131,12 +131,11 @@ describe('show', function () {
         $response->assertDontSee('- none');
     });
 
-    test('maps the mailtrap-local service to mailpit', function () {
-        $response = $this->get('/application/build?name=my-app&services=mailtrap-local');
+    test('accepts the mailpit service', function () {
+        $response = $this->get('/application/build?name=my-app&services=mailpit');
 
         $response->assertSuccessful();
         $response->assertSee('- mailpit');
-        $response->assertDontSee('- mailtrap-local');
     });
 
     test('does not accept none with other services', function () {
@@ -220,7 +219,7 @@ describe('show', function () {
         Queue::fake();
 
         $this->withHeader('User-Agent', 'curl/8.5')
-            ->get('/application/build?name=my-app&services=redis,pgsql&frontend=react&javascript=bun&auth=laravel&testing=pest&php=8.5&boost&database=pgsql');
+            ->get('/application/build?name=my-app&services=redis,postgres&frontend=react&javascript=bun&auth=laravel&testing=pest&php=8.5&boost&database=postgres');
 
         Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
             && $job->data['php_version'] === '8.5'
@@ -242,7 +241,7 @@ describe('show', function () {
         Queue::fake();
 
         $this->withHeader('User-Agent', 'curl/8.5')
-            ->get('/application/build?name=my-app&services=redis,pgsql');
+            ->get('/application/build?name=my-app&services=redis,postgres');
 
         Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->services === ['redis', 'postgres']);
     });

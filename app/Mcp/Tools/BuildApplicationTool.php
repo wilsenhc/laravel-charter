@@ -35,13 +35,7 @@ class BuildApplicationTool extends Tool
         $services = is_array($services) ? $services : [$services];
         $services = array_values(array_filter(array_map(
             static function (mixed $service): ?string {
-                if (! is_string($service)) {
-                    return null;
-                }
-
-                $service = trim($service);
-
-                return BuildOptions::LEGACY_SERVICE_ALIASES[$service] ?? $service;
+                return is_string($service) ? trim($service) : null;
             },
             $services,
         ), static fn (?string $service): bool => $service !== null && $service !== ''));
@@ -51,7 +45,7 @@ class BuildApplicationTool extends Tool
         }
 
         $database = $request->get('database', 'none');
-        $database = is_string($database) ? BuildOptions::normalizeDatabase($database) : 'none';
+        $database = is_string($database) ? $database : 'none';
 
         $request->merge([
             'language' => $language,

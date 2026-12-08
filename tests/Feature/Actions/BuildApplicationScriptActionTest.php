@@ -9,7 +9,7 @@ use Symfony\Component\Process\Process;
 test('generates a lerd build script for minimal input', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'redis'],
+        'services' => ['postgres', 'redis'],
     ]);
 
     expect($script)
@@ -184,30 +184,16 @@ test('sqlite adds no service', function () {
         ->not->toContain('- sqlite');
 });
 
-test('legacy sail service names map to lerd names', function () {
+test('drops unknown service names', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'mongodb', 'mailtrap-local'],
+        'services' => ['pgsql', 'redis'],
     ]);
 
     expect($script)
-        ->toContain('- postgres')
-        ->toContain('- mongo')
-        ->toContain('- mailpit')
+        ->toContain('- redis')
         ->not->toContain('- pgsql')
-        ->not->toContain('- mongodb')
-        ->not->toContain('- mailtrap-local');
-});
-
-test('database can be inferred from a legacy service entry', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['pgsql'],
-    ]);
-
-    expect($script)
-        ->toContain('- postgres')
-        ->not->toContain('- pgsql');
+        ->not->toContain('- postgres');
 });
 
 test('none as only service writes an empty service list', function () {
@@ -321,10 +307,9 @@ test('rust uses lerd and a host proxy', function () {
         ->toContain('lerd setup --skip-open')
         ->toContain('lerd worker start')
         ->toContain('cargo run -- migrate')
-        ->toContain('laravel_rust_version')
-        ->toContain('AnyTransaction')
-        ->toContain('0.2*')
-        ->toContain('database/migrations/*.rs')
+        ->not->toContain('AnyTransaction')
+        ->not->toContain('laravel_rust_version')
+        ->not->toContain('migration.tmp')
         ->toContain('bun install')
         ->not->toContain('sail')
         ->not->toContain('docker')

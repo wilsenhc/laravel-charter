@@ -59,22 +59,6 @@ fi
 
 cd "{!! $name !!}"
 
-# laravel-rust 0.2 expected AnyTransaction while the skeleton still declared
-# Transaction. The 0.3 skeleton and crate agree again, so patch only 0.2.
-laravel_rust_version="$(grep -E '^laravel-rust *=' Cargo.toml | sed -E 's/.*version *= *"([^"]+)".*/\1/; s/.*"([^"]+)".*/\1/' | head -n1)"
-
-case "$laravel_rust_version" in
-    0.2*)
-        for migration in database/migrations/*.rs; do
-            [ -f "$migration" ] || continue
-
-            if grep -q 'laravel::db::Transaction' "$migration"; then
-                sed 's/Transaction/AnyTransaction/g' "$migration" > "$migration.tmp" && mv "$migration.tmp" "$migration"
-            fi
-        done
-        ;;
-esac
-
 cat > .lerd.yaml <<'YAML'
 framework: {!! $framework !!}
 secured: true

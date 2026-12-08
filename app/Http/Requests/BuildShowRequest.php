@@ -32,16 +32,12 @@ class BuildShowRequest extends FormRequest
         $services = is_string($services) ? $services : 'none';
         $javascript = $this->query('javascript');
         $database = $this->query('database', 'none');
-        $database = is_string($database) ? BuildOptions::normalizeDatabase($database) : 'none';
+        $database = is_string($database) ? $database : 'none';
 
         $normalizedServices = $services === 'none'
             ? ['none']
             : array_values(array_filter(array_map(
-                static function (string $service): string {
-                    $service = trim($service);
-
-                    return BuildOptions::LEGACY_SERVICE_ALIASES[$service] ?? $service;
-                },
+                static fn (string $service): string => trim($service),
                 explode(',', $services),
             ), static fn (string $service): bool => $service !== ''));
 
