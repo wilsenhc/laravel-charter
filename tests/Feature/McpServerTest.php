@@ -20,13 +20,13 @@ describe('build-application tool', function () {
             $response->assertHasErrors(['An application name is required']);
         });
 
-        test('services is required', function () {
+        test('services default to none', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
             ]);
 
-            $response->assertHasErrors();
-            $response->assertHasErrors(['At least one service must be specified']);
+            $response->assertOk();
+            $response->assertSee('services:');
         });
 
         test('rejects invalid name', function () {
@@ -130,15 +130,15 @@ describe('build-application tool', function () {
             $response->assertHasErrors(['only supported for PHP applications']);
         });
 
-        test('rejects sail services for rust and go', function () {
+        test('accepts lerd services for rust and go', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
                 'language' => 'go',
                 'services' => ['redis'],
             ]);
 
-            $response->assertHasErrors();
-            $response->assertHasErrors(['do not support Sail services']);
+            $response->assertOk();
+            $response->assertSee('- redis');
         });
 
         test('rejects invalid database driver', function () {
@@ -191,7 +191,7 @@ describe('build-application tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('laravel new my-app');
+        $response->assertSee('laravel new "my-app"');
     });
 
     test('builds rust without requiring services', function () {
@@ -204,8 +204,8 @@ describe('build-application tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('--rust');
-        $response->assertSee('bun run dev');
+        $response->assertSee('npx --yes giget@2 gh:laravel/rust#0.x');
+        $response->assertSee('bun install');
         $response->assertDontSee('sail:install');
     });
 
@@ -218,29 +218,9 @@ describe('build-application tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('--go');
-        $response->assertSee('npm run dev');
+        $response->assertSee('npx --yes giget@2 gh:laravel/go#0.x');
+        $response->assertSee('go run .');
     });
-
-    test('installs the GD extension for all starter kits', function (array $data) {
-        Queue::fake();
-
-        $response = CharterServer::tool(BuildApplicationTool::class, [
-            'name' => 'my-app',
-            'services' => ['redis'],
-            ...$data,
-        ]);
-
-        $response->assertOk();
-        $response->assertSee('install-php-extensions gd');
-    })->with([
-        'none' => [[]],
-        'livewire' => [['frontend' => 'livewire']],
-        'vue' => [['frontend' => 'vue']],
-        'react' => [['frontend' => 'react']],
-        'svelte' => [['frontend' => 'svelte']],
-        'custom' => [['frontend' => 'custom', 'using' => 'https://example.com/kit']],
-    ]);
 
     describe('stats', function () {
         test('records stats with all options', function () {
@@ -257,8 +237,6 @@ describe('build-application tool', function () {
                 'database' => 'pgsql',
                 'teams' => true,
                 'boost' => true,
-                'devcontainer' => true,
-                'no-node' => true,
             ]);
 
             Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
@@ -270,12 +248,12 @@ describe('build-application tool', function () {
                 && $job->data['testing_framework'] === 'pest'
                 && $job->data['teams'] === true
                 && $job->data['boost'] === true
-                && $job->data['devcontainer'] === true
-                && $job->data['no_node'] === true
+                && $job->data['devcontainer'] === false
+                && $job->data['no_node'] === false
                 && $job->data['livewire_class_components'] === false
-                && $job->data['database_driver'] === 'pgsql'
+                && $job->data['database_driver'] === 'postgres'
                 && $job->data['mcp_source'] === 'mcp'
-                && $job->services === ['pgsql', 'redis']);
+                && $job->services === ['postgres', 'redis']);
         });
 
         test('records defaults when no options provided', function () {
@@ -429,7 +407,7 @@ describe('build-package tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('laravel package my-package');
+        $response->assertSee('laravel package "my-package"');
     });
 
     describe('stats', function () {

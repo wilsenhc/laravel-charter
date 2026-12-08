@@ -85,7 +85,7 @@ class AppServiceProvider extends ServiceProvider
                 })
                 ->section('Guides', function (Section $section) use ($locale): void {
                     $section
-                        ->entry('Guides index', route('guides.index', ['locale' => $locale]), 'Step-by-step configuration guides for Laravel Sail services, starter kits, and packages.')
+                        ->entry('Guides index', route('guides.index', ['locale' => $locale]), 'Step-by-step configuration guides for Lerd services, starter kits, and packages.')
                         ->entries(
                             Guide::all()->filter(fn (Guide $guide): bool => $guide->hasFullTranslation($locale)),
                             fn (Guide $guide): Entry => Entry::create(
@@ -96,7 +96,7 @@ class AppServiceProvider extends ServiceProvider
                 })
                 ->section('Glossary', function (Section $section) use ($locale): void {
                     $section
-                        ->entry('Glossary index', route('glossary.index', ['locale' => $locale]), 'Laravel Sail and ecosystem terms grouped by category.')
+                        ->entry('Glossary index', route('glossary.index', ['locale' => $locale]), 'Lerd and Laravel ecosystem terms grouped by category.')
                         ->entries(GlossaryTerm::all(), fn (GlossaryTerm $term): Entry => Entry::create(
                             $term->translations[$locale]['title'],
                             route('glossary.show', ['locale' => $locale, 'term' => $term->slug]),
@@ -132,16 +132,16 @@ class AppServiceProvider extends ServiceProvider
     protected function applicationBuildEndpointDescription(): string
     {
         return sprintf(
-            "Returns a text/plain bash script. Example: curl -fsSL '%s' | bash. Parameters: name (required, alpha_dash); language (%s, default php); services[] (%s, PHP only); frontend (%s, PHP only, default none); auth (%s, PHP only, default laravel); testing (%s, PHP only, default pest); php (%s, PHP only, default 8.5); database (%s, PHP only, default none); javascript (%s); using (PHP only, URL of a custom starter kit); boolean flags: teams, no-node, livewire-class-components, boost, devcontainer (PHP only).",
-            route('build.application.show', ['name' => 'blog', 'services' => ['mysql', 'redis']]),
+            "Returns a text/plain bash script. Example: curl -fsSL '%s' | bash. Parameters: name (required, alpha_dash); language (%s, default php); services[] (%s); database (%s, default none); javascript (%s); PHP only: frontend (%s, default none), auth (%s, default laravel), testing (%s, default pest), php (%s, default 8.5), using (custom starter kit URL), boolean flags: teams, boost, livewire-class-components.",
+            route('build.application.show', ['name' => 'blog', 'services' => ['postgres', 'redis']]),
             implode(', ', BuildOptions::AVAILABLE_LANGUAGES->values()),
             implode(', ', BuildOptions::AVAILABLE_SERVICES->values()),
+            implode(', ', BuildOptions::AVAILABLE_DATABASE_DRIVERS->values()),
+            implode(', ', BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values()),
             implode(', ', BuildOptions::AVAILABLE_STARTER_KITS->values()),
             implode(', ', BuildOptions::AVAILABLE_AUTH_PROVIDERS->values()),
             implode(', ', BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values()),
             implode(', ', BuildOptions::AVAILABLE_PHP_VERSIONS->values()),
-            implode(', ', BuildOptions::AVAILABLE_DATABASE_DRIVERS->values()),
-            implode(', ', BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values()),
         );
     }
 

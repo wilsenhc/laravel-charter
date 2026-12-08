@@ -17,29 +17,110 @@ enum BuildOptions
     case AVAILABLE_PACKAGE_FEATURES;
 
     /**
+     * Lerd services the application builder exposes. Database families handled
+     * by the Database select (mysql, mariadb, postgres) are not repeated here;
+     * mongo is the exception because Laravel has no standard MongoDB driver.
+     *
+     * @var list<string>
+     */
+    private const array SERVICE_NAMES = [
+        'mongo',
+        'redis',
+        'valkey',
+        'dragonfly',
+        'memcached',
+        'meilisearch',
+        'typesense',
+        'elasticsearch',
+        'opensearch',
+        'solr',
+        'rustfs',
+        'mailpit',
+        'rabbitmq',
+        'soketi',
+        'mercure',
+        'kafka',
+        'beanstalkd',
+        'selenium',
+        'stripe-mock',
+        'localstack',
+        'floci',
+        'smocker',
+        'gotenberg',
+    ];
+
+    /**
+     * Legacy Sail service names accepted from old links and mapped to Lerd.
+     *
+     * @var array<string, string>
+     */
+    public const array LEGACY_SERVICE_ALIASES = [
+        'pgsql' => 'postgres',
+        'mongodb' => 'mongo',
+        'mailtrap-local' => 'mailpit',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    public const array DATABASE_SERVICES = ['mysql', 'mariadb', 'postgres', 'sqlite'];
+
+    /**
+     * @var array<string, string>
+     */
+    private const array SERVICE_LABELS = [
+        'mongo' => 'MongoDB',
+        'meilisearch' => 'Meilisearch',
+        'typesense' => 'Typesense',
+        'elasticsearch' => 'Elasticsearch',
+        'opensearch' => 'OpenSearch',
+        'solr' => 'Solr',
+        'rustfs' => 'RustFS',
+        'rabbitmq' => 'RabbitMQ',
+        'soketi' => 'Soketi',
+        'mercure' => 'Mercure',
+        'kafka' => 'Kafka',
+        'beanstalkd' => 'Beanstalkd',
+        'selenium' => 'Selenium',
+        'stripe-mock' => 'Stripe Mock',
+        'localstack' => 'LocalStack',
+        'floci' => 'Floci',
+        'smocker' => 'Smocker',
+        'gotenberg' => 'Gotenberg',
+    ];
+
+    /**
+     * @var array<string, list<string>>
+     */
+    private const array SERVICE_GROUPS = [
+        'databases' => ['mongo'],
+        'cache' => ['redis', 'valkey', 'dragonfly', 'memcached'],
+        'search' => ['meilisearch', 'typesense', 'elasticsearch', 'opensearch', 'solr'],
+        'storage' => ['rustfs'],
+        'mail' => ['mailpit'],
+        'messaging' => ['rabbitmq', 'soketi', 'mercure', 'kafka', 'beanstalkd'],
+        'testing' => ['selenium', 'stripe-mock', 'localstack', 'floci', 'smocker'],
+        'other' => ['gotenberg'],
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    private const array DATABASE_LABELS = [
+        'mysql' => 'MySQL',
+        'mariadb' => 'MariaDB',
+        'postgres' => 'PostgreSQL',
+        'sqlite' => 'SQLite',
+    ];
+
+    /**
      * @return array<string>
      */
     public function values(): array
     {
         return match ($this) {
             self::AVAILABLE_LANGUAGES => ['php', 'rust', 'go'],
-            self::AVAILABLE_SERVICES => [
-                'mysql',
-                'mariadb',
-                'pgsql',
-                'mongodb',
-                'redis',
-                'valkey',
-                'memcached',
-                'meilisearch',
-                'typesense',
-                'rustfs',
-                'mailpit',
-                'mailtrap-local',
-                'rabbitmq',
-                'selenium',
-                'soketi',
-            ],
+            self::AVAILABLE_SERVICES => self::SERVICE_NAMES,
             self::AVAILABLE_STARTER_KITS => [
                 'none',
                 'livewire',
@@ -52,7 +133,7 @@ enum BuildOptions
             self::AVAILABLE_AUTH_PROVIDERS => ['no-authentication', 'laravel', 'workos'],
             self::AVAILABLE_TESTING_FRAMEWORKS => ['pest', 'phpunit'],
             self::AVAILABLE_PHP_VERSIONS => ['8.5', '8.4', '8.3'],
-            self::AVAILABLE_DATABASE_DRIVERS => ['mysql', 'mariadb', 'pgsql', 'sqlite', 'sqlsrv'],
+            self::AVAILABLE_DATABASE_DRIVERS => ['mysql', 'mariadb', 'postgres', 'sqlite'],
             self::AVAILABLE_PACKAGE_FEATURES => [
                 'config',
                 'routes',
@@ -73,9 +154,8 @@ enum BuildOptions
     public function labels(): array
     {
         return match ($this) {
-            self::AVAILABLE_SERVICES => [
-                'mailtrap-local' => 'mailtrap',
-            ],
+            self::AVAILABLE_SERVICES => self::SERVICE_LABELS,
+            self::AVAILABLE_DATABASE_DRIVERS => self::DATABASE_LABELS,
             default => [],
         };
     }
@@ -96,22 +176,56 @@ enum BuildOptions
     }
 
     /**
-     * @return array<string, array<string>|array<string, string>>
+     * Every service name the API accepts, including legacy aliases and the
+     * database families the Database select owns.
+     *
+     * @return list<string>
      */
-    public static function all(): array
+    public static function acceptedServiceNames(): array
     {
-        return [
-            'availableLanguages' => self::AVAILABLE_LANGUAGES->values(),
-            'availableServices' => self::AVAILABLE_SERVICES->values(),
-            'serviceLabels' => self::AVAILABLE_SERVICES->labels(),
-            'availableStarterKits' => self::AVAILABLE_STARTER_KITS->values(),
-            'availableJavascriptRuntimes' => self::AVAILABLE_JAVASCRIPT_RUNTIMES->values(),
-            'availableAuthProviders' => self::AVAILABLE_AUTH_PROVIDERS->values(),
-            'availableTestingFrameworks' => self::AVAILABLE_TESTING_FRAMEWORKS->values(),
-            'availablePhpVersions' => self::AVAILABLE_PHP_VERSIONS->values(),
-            'availableDatabaseDrivers' => self::AVAILABLE_DATABASE_DRIVERS->values(),
-            'availablePackageFeatures' => self::AVAILABLE_PACKAGE_FEATURES->values(),
-        ];
+        return array_values(array_unique([
+            ...self::SERVICE_NAMES,
+            ...self::DATABASE_SERVICES,
+            ...array_keys(self::LEGACY_SERVICE_ALIASES),
+            'none',
+        ]));
+    }
+
+    public static function normalizeService(string $service): ?string
+    {
+        $service = self::LEGACY_SERVICE_ALIASES[$service] ?? $service;
+
+        if ($service === 'none' || in_array($service, self::SERVICE_NAMES, true) || self::isDatabaseService($service)) {
+            return $service;
+        }
+
+        return null;
+    }
+
+    public static function isDatabaseService(string $service): bool
+    {
+        return in_array($service, self::DATABASE_SERVICES, true);
+    }
+
+    public static function normalizeDatabase(string $database): string
+    {
+        return $database === 'pgsql' ? 'postgres' : $database;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function serviceGroups(): array
+    {
+        return self::SERVICE_GROUPS;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function databaseLabels(): array
+    {
+        return self::DATABASE_LABELS;
     }
 
     /**
@@ -133,10 +247,19 @@ enum BuildOptions
             $preset['language'] = $input['language'];
         }
 
-        $services = self::listValues($input['services'] ?? null, [...self::AVAILABLE_SERVICES->values(), 'none']);
+        $services = self::listValues($input['services'] ?? null, self::acceptedServiceNames());
+        $normalized = [];
 
-        if ($services !== [] && (! in_array('none', $services, true) || count($services) <= 1)) {
-            $preset['services'] = $services;
+        foreach ($services as $service) {
+            $name = self::normalizeService($service);
+
+            if ($name !== null && ! in_array($name, $normalized, true)) {
+                $normalized[] = $name;
+            }
+        }
+
+        if ($normalized !== [] && (! in_array('none', $normalized, true) || count($normalized) <= 1)) {
+            $preset['services'] = $normalized;
         }
 
         foreach ([
@@ -151,9 +274,12 @@ enum BuildOptions
             }
         }
 
-        if (is_string($input['database'] ?? null)
-            && in_array($input['database'], [...self::AVAILABLE_DATABASE_DRIVERS->values(), 'none'], true)) {
-            $preset['database'] = $input['database'];
+        if (is_string($input['database'] ?? null)) {
+            $database = self::normalizeDatabase($input['database']);
+
+            if (in_array($database, [...self::AVAILABLE_DATABASE_DRIVERS->values(), 'none'], true)) {
+                $preset['database'] = $database;
+            }
         }
 
         if (is_string($input['using'] ?? null)
@@ -162,14 +288,14 @@ enum BuildOptions
             $preset['using'] = $input['using'];
         }
 
-        foreach (['teams', 'boost', 'devcontainer', 'no-node', 'livewire-class-components'] as $flag) {
+        foreach (['teams', 'boost', 'livewire-class-components'] as $flag) {
             if (isset($input[$flag])) {
                 $preset[$flag] = true;
             }
         }
 
         if (($preset['language'] ?? 'php') !== 'php') {
-            return array_intersect_key($preset, array_flip(['name', 'language', 'javascript']));
+            return array_intersect_key($preset, array_flip(['name', 'language', 'javascript', 'services', 'database']));
         }
 
         return $preset;

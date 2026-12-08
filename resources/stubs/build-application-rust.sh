@@ -11,57 +11,45 @@ echo -e "${LIGHT_CYAN}| |___|  _  |/ ___ \|  _ < | | | |___|  _ <  ${NC}"
 echo -e "${LIGHT_CYAN} \____|_| |_/_/   \_\_| \_\|_| |_____|_| \_\ ${NC}"
 echo ""
 
-docker info > /dev/null 2>&1
+set -eu
 
-if [ $? -ne 0 ]; then
-    echo "Docker is not running."
-    echo "Please start Docker and try again."
-
+# Lerd is the development environment this script targets.
+if ! command -v lerd >/dev/null 2>&1; then
+    echo "Lerd 2.0 or newer is required. Install it from https://lerd.sh and try again."
     exit 1
 fi
 
-NODE_VOLUME="charter-node-$$"
+lerd_version="$(lerd --version 2>/dev/null | awk 'NR==1 {print $3}')"
+lerd_major="${lerd_version%%.*}"
 
-cleanup() {
-    docker volume rm "$NODE_VOLUME" > /dev/null 2>&1
-}
+case "$lerd_major" in
+    ''|*[!0-9]*)
+        echo "Could not determine the Lerd version (found '${lerd_version:-unknown}'). Update Lerd with: lerd update"
+        exit 1
+        ;;
+esac
 
-trap cleanup EXIT INT TERM
+if [ "$lerd_major" -lt 2 ]; then
+    echo "Lerd 2.0 or newer is required (found ${lerd_version}). Update with: lerd update"
+    exit 1
+fi
 
-docker volume create "$NODE_VOLUME" > /dev/null 2>&1
-docker run --rm -v "$NODE_VOLUME":/out node:24-bookworm cp -a /usr/local/bin /usr/local/lib /out/
-docker run --rm -v "$NODE_VOLUME":/out node:24-bookworm bash -c "rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs && npm install -g --prefix /out yarn@1.22.22 pnpm@latest" > /dev/null 2>&1
+lerd status >/dev/null 2>&1 || lerd start
 
-docker run --rm \
-    --pull=always \
-    --user root \
-    -e OPENCODE=1 \
-    -e LARAVEL_CLI_NO_MODIFY_PATH=1 \
-    -v "$NODE_VOLUME":/usr/local/node:ro \
-    -v "$(pwd)":/opt \
-    -w /opt \
-    rust:1-bookworm \
-    bash -c " \
-        set -e && \
-        export PATH=/usr/local/node/bin:\$PATH && \
-        apt-get update > /dev/null && \
-        apt-get install -y --no-install-recommends git curl unzip pkg-config libssl-dev libpq-dev build-essential ca-certificates > /dev/null && \
-        curl -fsSL https://bun.sh/install | bash > /dev/null && \
-        export PATH=/root/.bun/bin:\$PATH && \
-        curl -fsSL https://laravel.com/install.sh | sh && \
-        \$HOME/.laravel/bin/laravel new {!! $name !!} --rust ; \
-        cd {!! $name !!} && \
-        if [ ! -f Cargo.toml ]; then \
-            echo 'Rust application could not be created.'; \
-            exit 1; \
-        fi && \
-        if [ '{!! $javascript !!}' != 'npm' ]; then \
-            rm -rf node_modules package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb && \
-            {!! $installCmd !!} && \
-            {!! $buildCmd !!}; \
-        fi"
+if ! command -v npx >/dev/null 2>&1; then
+    echo "Node.js is required to scaffold a Laravel Rust application."
+    echo "Lerd manages Node: run 'lerd node:install' or install Node and try again."
+    exit 1
+fi
 
-if [ ! -d "{!! $name !!}" ]; then
+if [ -e "{!! $name !!}" ]; then
+    echo "The directory '{!! $name !!}' already exists. Remove it or choose another name."
+    exit 1
+fi
+
+npx --yes giget@2 gh:laravel/rust#0.x "{!! $name !!}"
+
+if [ ! -f "{!! $name !!}/Cargo.toml" ]; then
     echo ""
     echo -e "${BOLD}Rust application could not be created.${NC}"
     echo "The application may not be supported and installation may fail unexpectedly."
@@ -69,22 +57,34 @@ if [ ! -d "{!! $name !!}" ]; then
     exit 1
 fi
 
-if [ ! -f "{!! $name !!}/Cargo.toml" ]; then
-    echo ""
-    echo -e "${BOLD}Application may not have been created properly.${NC}"
-    echo "The application may not be supported and installation may fail unexpectedly."
-    echo ""
-    exit 1
-fi
+cd "{!! $name !!}"
 
-if command -v doas &>/dev/null; then
-    SUDO="doas"
-elif command -v sudo &>/dev/null; then
-    SUDO="sudo"
-else
-    echo "Neither sudo nor doas is available. Exiting."
+cat > .lerd.yaml <<'YAML'
+framework: {!! $framework !!}
+secured: true
+services:
+@foreach($services as $service)
+  - {!! $service !!}
+@endforeach
+proxy:
+  command: {!! $proxyCommand !!}
+  port: {!! $proxyPort !!}
+YAML
+
+lerd link --yes
+
+@if($javascript !== 'npm')
+if ! command -v {!! $javascript !!} >/dev/null 2>&1; then
+    echo "{!! $javascript !!} is required for the selected JavaScript runtime. Install it or choose npm."
     exit 1
 fi
+node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));delete p.packageManager;fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' 2>/dev/null || true
+rm -f package-lock.json
+{!! $installCmd !!}
+@endif
+
+lerd setup --skip-open < /dev/null
+{!! $migrateCommand !!}
 
 echo ""
 echo -e "${LIGHT_CYAN}  ____ _   _    _    ____ _____ _____ ____   ${NC}"
@@ -96,21 +96,7 @@ echo ""
 echo -e "${CYAN}Enjoying Charter for Laravel? Consider supporting development:${NC}"
 echo -e "${BOLD}https://paypal.me/wilsenjhc${NC}"
 echo ""
-
-if $SUDO -n true 2>/dev/null; then
-    $SUDO chown -R $USER: .
-else
-    echo -e "${BOLD}Please provide your password so we can make some final adjustments to your application's permissions.${NC}"
-    echo ""
-    $SUDO chown -R $USER: .
-fi
-
-echo ""
 echo -e "${LIGHT_CYAN}Thank you! We hope you build something incredible."
 echo ""
-@if($javascript === 'bun')
-echo -e "${LIGHT_CYAN}Rust 1.99+ and Bun are required on your machine.${NC}"
-@else
-echo -e "${LIGHT_CYAN}Rust 1.99+ and Node.js 24+ (with {!! $javascript !!}) are required on your machine.${NC}"
-@endif
-echo -e "${LIGHT_CYAN}Get started with:${NC} cd {!! $name !!} && {!! $devCmd !!}"
+echo -e "${LIGHT_CYAN}{!! $runtimeLabel !!} and Node.js are required on your machine.${NC}"
+echo -e "${LIGHT_CYAN}Get started with:${NC} cd {!! $name !!} && lerd open"

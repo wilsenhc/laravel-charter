@@ -30,8 +30,8 @@
         },
         "package": {
             "title": "Laravel package, one command.",
-            "description": "Pick features, add metadata, copy one command; Docker handles the one-time scaffold.",
-            "docker_notice": "Docker is only used for one-time scaffolding. Sail is not supported for package development."
+            "description": "Pick features, add metadata, copy one command; Lerd runs the one-time scaffold.",
+            "lerd_notice": "Lerd runs the one-time scaffold. Packages do not need a Sail or Docker setup."
         }
     },
     "form": {
@@ -61,19 +61,19 @@
         "install_boost": "Install Laravel Boost",
         "teams": "Teams",
         "include_teams": "Include teams support",
-        "devcontainer": "Devcontainer",
-        "include_devcontainer": "Include devcontainer",
-        "skip_node": "Skip Node",
-        "skip_node_install": "Skip Node.js install",
         "database_driver": "Database",
         "select_database": "Select a database",
         "database_none": "None",
-        "database_hint": "Adds the matching Sail service automatically.",
+        "database_hint": "Lerd provisions the matching service and creates the site database.",
         "services_legend": "[x] included   [ ] not included",
         "service_groups": {
+            "databases": "Databases",
             "cache": "Cache",
             "search": "Search",
+            "storage": "Storage",
             "mail": "Mail",
+            "messaging": "Messaging",
+            "testing": "Testing",
             "other": "Other"
         }
     },
@@ -90,12 +90,8 @@
         "livewire_class_components": "Generates stand-alone Livewire class components instead of single-file components.",
         "teams_label": "What is teams support?",
         "teams": "Adds team support to your application, including team membership and team-based data scoping. Available for Laravel starter kits with built-in authentication or WorkOS.",
-        "devcontainer_label": "What is a devcontainer?",
-        "devcontainer": "Generates a Devcontainer configuration so your application can run in a containerized development environment, such as VS Code Dev Containers or GitHub Codespaces.",
-        "skip_node_label": "What does skip node do?",
-        "skip_node": "Skips installing Node.js and running NPM build when the application is scaffolded. Useful for projects that do not require frontend build tooling.",
         "database_driver_label": "What does the database driver do?",
-        "database_driver": "Sets the default database connection in your .env file. Picking a database also enables its Sail service; SQLite needs none."
+        "database_driver": "Sets the default database connection in your .env file. Lerd starts the matching service and creates the site database; SQLite needs no service."
     },
     "package_form": {
         "section": "Package",
@@ -112,7 +108,7 @@
     },
     "language_alert": {
         "title": "Laravel for Rust and Go is in beta",
-        "description": "These applications use Laravel's React, TypeScript, and Vite frontend with no starter kit, authentication, testing, or service options yet. The selected JavaScript package manager is applied after scaffolding."
+        "description": "These applications use Laravel's React, TypeScript, and Vite frontend. Lerd serves them through its host proxy, so the selected services and database are available; starter kits, authentication, and testing remain PHP-only."
     },
     "custom_kit_alert": {
         "title": "Custom Starter Kit",
@@ -121,19 +117,19 @@
     "faq": {
         "title": "Frequently Asked Questions",
         "q0": "What is Charter for Laravel?",
-        "a0": "Charter is a visual tool that helps you spin up new Laravel applications in PHP, Rust, or Go. Pick the options you want in a friendly UI, then get a ready-to-run command — no more memorizing flags. PHP applications use Laravel Sail, a lightweight CLI for managing Laravel's Docker environment, providing MySQL, PostgreSQL, Redis, Mailpit, and more without needing PHP or a web server installed locally.",
+        "a0": "Charter is a visual tool that helps you spin up new Laravel applications in PHP, Rust, or Go. Pick the options you want in a friendly UI, then get a ready-to-run command — no more memorizing flags. PHP applications use Lerd, the Podman-powered local development environment, providing MySQL, PostgreSQL, Redis, Meilisearch, Mailpit, RustFS, and more without needing PHP or a web server installed locally.",
         "q1": "How do I use the generated command?",
-        "a1": "Just copy the command, paste it into your terminal, and hit enter. It installs the Laravel CLI and runs it with the options you chose. Wait a minute or two and you'll have a fresh project ready to go.",
+        "a1": "Just copy the command, paste it into your terminal, and hit enter. It installs the Laravel CLI through Lerd, scaffolds the app, writes .lerd.yaml, and runs Lerd's link and setup steps. Wait a minute or two and you'll have a fresh project ready to go.",
         "q2": "What is a Starter Kit, and can I use a custom one?",
         "a2": "Starter kits give your new app a head start with auth, a frontend setup, and common scaffolding out of the box. Laravel ships kits for Livewire, Vue, React, and Svelte. You can also use a custom starter kit by picking \"custom\" in the dropdown and pasting a URL. Browse community kits at ",
         "a2_url": "github.com/tnylea/laravel-new",
         "a2_suffix": ". Heads-up: since community kits are community-maintained, some may not be fully supported and installation can occasionally hit a snag.",
         "q3": "What services does Charter support?",
-        "a3": "Charter supports all Sail services: MySQL, PostgreSQL, MariaDB, Redis, Typesense, Meilisearch, RustFS, Mailpit, and Selenium. You can toggle each one on or off and the generated command will include only what you need.",
+        "a3": "Charter supports the Lerd service catalogue: MySQL, PostgreSQL, MariaDB, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, and Gotenberg. Toggle any of them and the generated .lerd.yaml includes only what you need.",
         "q4": "What additional options does Charter support?",
-        "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Devcontainer (VS Code / Codespaces container config). You can also skip Node.js installation for projects that don't need a frontend build.",
+        "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Livewire class components. Node.js is always handled by Lerd, so there is no skip-Node option.",
         "q5": "Can I modify the generated command?",
-        "a5": "Absolutely. The generated command is a readable Bash script that runs the Laravel CLI, plus Sail for PHP applications. You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
+        "a5": "Absolutely. The generated command is a readable shell script that drives the Laravel CLI through Lerd and writes .lerd.yaml. You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
         "q6": "Is Charter for Laravel affiliated with Laravel?",
         "a6": "Nope. Charter is an independent, community-built project and isn't affiliated with, endorsed by, or sponsored by Laravel or Laravel Holdings Inc.",
         "q7": "Is my data stored or sent anywhere?",
@@ -217,8 +213,6 @@
         "loading": "Loading charts...",
         "option_teams": "Teams",
         "option_boost": "Laravel Boost",
-        "option_devcontainer": "Devcontainer",
-        "option_skip_node": "Skip Node.js",
         "option_lw_class_components": "LW Class Components",
         "option_custom_kit": "Custom Kit",
         "mcp": "MCP",
@@ -306,15 +300,15 @@
     },
     "glossary": {
         "page_title": "Laravel Glossary",
-        "meta_description": "Understand every option in the Laravel new command: services, starter kits, testing frameworks, and tools you can configure with Laravel Sail.",
+        "meta_description": "Understand every option in the Laravel new command: services, starter kits, testing frameworks, and tools you can configure with Lerd.",
         "cta_title": "Ready to build your Laravel app?",
-        "cta_description": "Pick your services, starter kit, and options visually, then copy a single command to scaffold your project with Laravel Sail.",
+        "cta_description": "Pick your services, starter kit, and options visually, then copy a single command to scaffold your project with Lerd.",
         "cta_button": "Build your app",
         "related_title": "Related terms"
     },
     "guides": {
-        "page_title": "Laravel Sail Setup Guides",
-        "page_description": "Short, practical guides for common Laravel Sail configurations. Each one explains when the configuration is worth it, links the supported builder options, and ends with the commands to run.",
+        "page_title": "Lerd Setup Guides",
+        "page_description": "Short, practical guides for common Lerd configurations. Each one explains when the configuration is worth it, links the supported builder options, and ends with the commands to run.",
         "back_to_guides": "Back to Guides",
         "categories": {
             "Application": "Application guides",
@@ -339,7 +333,7 @@
         "how_to_use_prefix": "Once configured, your AI assistant can scaffold a new Laravel project by calling the",
         "how_to_use_or": "or",
         "how_to_use_suffix": "tool. The tool returns a bash script that the assistant can explain or help you execute step by step.",
-        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application in PHP, Rust, or Go. PHP applications accept Sail services, PHP version, starter kit, authentication, testing framework, database driver, and feature flags. Rust and Go accept a name and JavaScript package manager.",
+        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application in PHP, Rust, or Go with Lerd. All languages accept Lerd services, a database driver, and a JavaScript package manager. PHP applications also accept a starter kit, authentication, testing framework, PHP version, and feature flags.",
         "tool_package_desc": "Generates a bash script that bootstraps a new Laravel package. Accepts package name, PHP version, features (config, routes, views, etc.), and metadata (author, vendor namespace, class name).",
         "tab_claude": "Claude Code",
         "tab_cursor": "Cursor",

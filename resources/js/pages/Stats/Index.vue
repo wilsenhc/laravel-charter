@@ -267,8 +267,6 @@ function setQuickRange(days: number | 'ytd') {
 const appOptionsData = computed<Record<string, number>>(() => ({
     [t('stats.option_teams')]: props.booleanOptions.teams,
     [t('stats.option_boost')]: props.booleanOptions.boost,
-    [t('stats.option_devcontainer')]: props.booleanOptions.devcontainer,
-    [t('stats.option_skip_node')]: props.booleanOptions.no_node,
     [t('stats.option_lw_class_components')]:
         props.booleanOptions.livewire_class_components,
     [t('stats.option_custom_kit')]: props.booleanOptions.custom_starter_kit,

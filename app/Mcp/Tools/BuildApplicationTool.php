@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('build-application')]
-#[Description('Generates a bash script that scaffolds a new Laravel application for PHP, Rust, or Go. PHP applications accept Sail services, starter kit, authentication, testing framework, PHP version, database driver, and feature flags. Rust and Go applications accept only a name and JavaScript package manager. Returns a ready-to-run script.')]
+#[Description('Generates a bash script that scaffolds a new Laravel application for PHP, Rust, or Go with Lerd. All languages accept Lerd services, a database driver, and a JavaScript package manager. PHP applications also accept a starter kit, authentication, testing framework, PHP version, and feature flags. Returns a ready-to-run script.')]
 #[IsReadOnly]
 class BuildApplicationTool extends Tool
 {
@@ -30,19 +30,41 @@ class BuildApplicationTool extends Tool
         $language = is_string($language) ? $language : 'php';
         $javascript = $request->get('javascript');
         $javascript = is_string($javascript) ? $javascript : ($language === 'php' ? null : 'npm');
-        $services = $request->get('services', $language === 'php' ? null : ['none']);
+
+        $services = $request->get('services', ['none']);
+        $services = is_array($services) ? $services : [$services];
+        $services = array_values(array_filter(array_map(
+            static function (mixed $service): ?string {
+                if (! is_string($service)) {
+                    return null;
+                }
+
+                $service = trim($service);
+
+                return BuildOptions::LEGACY_SERVICE_ALIASES[$service] ?? $service;
+            },
+            $services,
+        ), static fn (?string $service): bool => $service !== null && $service !== ''));
+
+        if ($services === []) {
+            $services = ['none'];
+        }
+
+        $database = $request->get('database', 'none');
+        $database = is_string($database) ? BuildOptions::normalizeDatabase($database) : 'none';
 
         $request->merge([
             'language' => $language,
             'javascript' => $javascript,
             'services' => $services,
+            'database' => $database,
         ]);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash'],
             'language' => ['required', 'string', 'in:'.implode(',', BuildOptions::AVAILABLE_LANGUAGES->values())],
             'services' => ['required', 'array'],
-            'services.*' => ['string', 'in:'.implode(',', [...BuildOptions::AVAILABLE_SERVICES->values(), 'none'])],
+            'services.*' => ['string', 'in:'.implode(',', BuildOptions::acceptedServiceNames())],
             'frontend' => ['nullable', 'string', 'in:'.implode(',', BuildOptions::AVAILABLE_STARTER_KITS->values())],
             'auth' => ['nullable', 'string', 'in:'.implode(',', BuildOptions::AVAILABLE_AUTH_PROVIDERS->values())],
             'testing' => ['nullable', 'string', 'in:'.implode(',', BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values())],
@@ -51,15 +73,13 @@ class BuildApplicationTool extends Tool
             'database' => ['nullable', 'string', 'in:'.implode(',', [...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])],
             'teams' => ['nullable', 'boolean'],
             'boost' => ['nullable', 'boolean'],
-            'no-node' => ['nullable', 'boolean'],
-            'devcontainer' => ['nullable', 'boolean'],
             'livewire-class-components' => ['nullable', 'boolean'],
             'using' => ['nullable', 'string', 'url'],
         ], [
             'name.required' => 'An application name is required (alpha_dash characters only).',
             'name.alpha_dash' => 'The application name may only contain letters, numbers, dashes, and underscores.',
             'services.required' => 'At least one service must be specified.',
-            'services.*.in' => 'Invalid service name. Supported services are: '.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).' or "none".',
+            'services.*.in' => 'Invalid service name. Supported Lerd services are: '.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).' or "none".',
             'frontend.in' => 'Invalid starter kit. Supported kits are: '.implode(', ', BuildOptions::AVAILABLE_STARTER_KITS->values()).'.',
             'auth.in' => 'Invalid auth provider. Supported providers are: '.implode(', ', BuildOptions::AVAILABLE_AUTH_PROVIDERS->values()).'.',
             'testing.in' => 'Invalid testing framework. Supported frameworks are: '.implode(', ', BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values()).'.',
@@ -81,27 +101,19 @@ class BuildApplicationTool extends Tool
                 'auth',
                 'testing',
                 'php',
-                'database',
                 'using',
                 'teams',
-                'no-node',
-                'livewire-class-components',
                 'boost',
-                'devcontainer',
+                'livewire-class-components',
             ] as $field) {
                 if (array_key_exists($field, $arguments)) {
                     return Response::error("The {$field} option is only supported for PHP applications.");
                 }
             }
-
-            if ($data['services'] !== ['none']) {
-                return Response::error('Rust and Go applications do not support Sail services.');
-            }
         }
 
         $mcpSource = $this->detectMcpSource();
         $data['mcp_source'] = $mcpSource;
-        $data['services'] = $isPhp ? $data['services'] : ['none'];
 
         $script = $buildScript($data);
 
@@ -117,8 +129,8 @@ class BuildApplicationTool extends Tool
                     'testing_framework' => $data['testing'] ?? 'pest',
                     'teams' => $data['teams'] ?? false,
                     'boost' => $data['boost'] ?? false,
-                    'devcontainer' => $data['devcontainer'] ?? false,
-                    'no_node' => $data['no-node'] ?? false,
+                    'devcontainer' => false,
+                    'no_node' => false,
                     'livewire_class_components' => $data['livewire-class-components'] ?? false,
                     'database_driver' => isset($data['database']) && $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => $mcpSource,
@@ -136,7 +148,7 @@ class BuildApplicationTool extends Tool
                     'devcontainer' => false,
                     'no_node' => false,
                     'livewire_class_components' => false,
-                    'database_driver' => null,
+                    'database_driver' => isset($data['database']) && $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => $mcpSource,
                 ],
             services: $data['services'],
@@ -157,50 +169,44 @@ class BuildApplicationTool extends Tool
                 ->enum(BuildOptions::AVAILABLE_LANGUAGES->values())
                 ->default('php'),
             'services' => $schema->array()
-                ->items($schema->string()->description('A Docker service name.'))
-                ->description('Docker services to include for PHP applications (e.g. mysql, pgsql, redis, meilisearch, mailpit, selenium, etc.). Rust and Go applications must use "none".')
-                ->enum([BuildOptions::AVAILABLE_SERVICES->values()])
+                ->items($schema->string()->description('A Lerd service name.'))
+                ->description('Lerd services to include (e.g. redis, meilisearch, mailpit, rabbitmq, selenium). Database families belong in "database".')
+                ->enum(BuildOptions::AVAILABLE_SERVICES->values())
                 ->default([]),
+            'database' => $schema->string()
+                ->description('The primary database driver. Lerd provisions the matching service.')
+                ->enum([...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])
+                ->default('none'),
             'frontend' => $schema->string()
-                ->description('The starter kit to use.')
+                ->description('The starter kit to use (PHP only).')
                 ->enum(BuildOptions::AVAILABLE_STARTER_KITS->values())
                 ->default('none'),
             'auth' => $schema->string()
-                ->description('The authentication provider.')
+                ->description('The authentication provider (PHP only).')
                 ->enum(BuildOptions::AVAILABLE_AUTH_PROVIDERS->values())
                 ->default('laravel'),
             'testing' => $schema->string()
-                ->description('The testing framework.')
+                ->description('The testing framework (PHP only).')
                 ->enum(BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values())
                 ->default('pest'),
             'javascript' => $schema->string()
                 ->description('The JavaScript runtime / package manager.')
                 ->enum(BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values()),
             'php' => $schema->string()
-                ->description('The PHP version for Sail.')
+                ->description('The PHP version for the Lerd site (PHP only).')
                 ->enum(BuildOptions::AVAILABLE_PHP_VERSIONS->values())
                 ->default('8.5'),
-            'database' => $schema->string()
-                ->description('The default database driver.')
-                ->enum([...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])
-                ->default('none'),
             'teams' => $schema->boolean()
-                ->description('Include Laravel teams support.')
+                ->description('Include Laravel teams support (PHP only).')
                 ->default(false),
             'boost' => $schema->boolean()
-                ->description('Install Laravel Boost for AI-powered MCP helpers.')
-                ->default(false),
-            'no-node' => $schema->boolean()
-                ->description('Skip Node.js installation.')
-                ->default(false),
-            'devcontainer' => $schema->boolean()
-                ->description('Generate a Devcontainer configuration.')
+                ->description('Install Laravel Boost for AI-powered MCP helpers (PHP only).')
                 ->default(false),
             'livewire-class-components' => $schema->boolean()
-                ->description('Use Livewire class components instead of single-file components (only applies when frontend is livewire).')
+                ->description('Use Livewire class components instead of single-file components (PHP only, only applies when frontend is livewire).')
                 ->default(false),
             'using' => $schema->string()
-                ->description('URL for a custom starter kit (only used when frontend is "custom").')
+                ->description('URL for a custom starter kit (PHP only, only used when frontend is "custom").')
                 ->format('uri'),
         ];
     }

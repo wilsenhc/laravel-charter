@@ -11,58 +11,68 @@ echo -e "${LIGHT_CYAN}| |___|  _  |/ ___ \|  _ < | | | |___|  _ <  ${NC}"
 echo -e "${LIGHT_CYAN} \____|_| |_/_/   \_\_| \_\|_| |_____|_| \_\ ${NC}"
 echo ""
 
-docker info > /dev/null 2>&1
+set -eu
 
-# Ensure that Docker is running...
-if [ $? -ne 0 ]; then
-    echo "Docker is not running."
-    echo "Please start Docker and try again."
-
+if ! command -v lerd >/dev/null 2>&1; then
+    echo "Lerd 2.0 or newer is required. Install it from https://lerd.sh and try again."
     exit 1
 fi
 
-# Docker is used here only to scaffold the package. Laravel Sail Sail is not supported for package development.
-echo -e "${CYAN}⚡ Docker is only used to create the package — Sail is not supported for package development.${NC}"
-echo ""
+lerd_version="$(lerd --version 2>/dev/null | awk 'NR==1 {print $3}')"
+lerd_major="${lerd_version%%.*}"
 
-docker run --rm \
-    --pull=always \
-    --user root \
-    -e SHOW_WELCOME_MESSAGE=false \
-    -e PHP_OPCACHE_ENABLE=1 \
-    -v "$(pwd)":/opt \
-    -w /opt \
-    serversideup/php:{!! $php !!}-cli \
-    bash -c "
-        docker-php-serversideup-dep-install-debian git >/dev/null 2>&1 && \
-        composer global require laravel/installer --no-interaction --no-progress && \
-        php \$(composer config --global home)/vendor/bin/laravel package {!! $name !!} {!! $options !!} --no-interaction
-    "
+case "$lerd_major" in
+    ''|*[!0-9]*)
+        echo "Could not determine the Lerd version (found '${lerd_version:-unknown}'). Update Lerd with: lerd update"
+        exit 1
+        ;;
+esac
 
-if [ ! -d "{!! $name !!}" ]; then
+if [ "$lerd_major" -lt 2 ]; then
+    echo "Lerd 2.0 or newer is required (found ${lerd_version}). Update with: lerd update"
+    exit 1
+fi
+
+lerd status >/dev/null 2>&1 || lerd start
+
+# The Laravel CLI runs inside Lerd's PHP container through a Composer-global shim.
+if ! command -v laravel >/dev/null 2>&1; then
+    lerd composer global require laravel/installer --no-interaction
+fi
+
+if [ -e "{!! $name !!}" ]; then
+    echo "The directory '{!! $name !!}' already exists. Remove it or choose another name."
+    exit 1
+fi
+
+# Pin the PHP version the scaffold runs under, without touching the current directory.
+scaffold_dir="$(mktemp -d "$PWD/.charter-scaffold.XXXXXX")"
+trap 'rm -rf "$scaffold_dir"' EXIT INT TERM
+printf '%s\n' "{!! $php !!}" > "$scaffold_dir/.php-version"
+
+(
+    cd "$scaffold_dir"
+    laravel package "{!! $name !!}" {!! $options !!} --no-interaction
+)
+
+if [ ! -d "$scaffold_dir/{!! $name !!}" ]; then
+    trap - EXIT INT TERM
+    rm -rf "$scaffold_dir"
     echo ""
     echo -e "${BOLD}Package could not be created.${NC}"
     echo ""
     exit 1
 fi
 
-if [ ! -f "{!! $name !!}/composer.json" ]; then
+mv "$scaffold_dir/{!! $name !!}" "$PWD/{!! $name !!}"
+trap - EXIT INT TERM
+rm -rf "$scaffold_dir"
+cd "{!! $name !!}"
+
+if [ ! -f composer.json ]; then
     echo ""
     echo -e "${BOLD}Package may not have been created properly.${NC}"
     echo ""
-fi
-
-cd {!! $name !!}
-
-echo ""
-
-if command -v doas &>/dev/null; then
-    SUDO="doas"
-elif command -v sudo &>/dev/null; then
-    SUDO="sudo"
-else
-    echo "Neither sudo nor doas is available. Exiting."
-    exit 1
 fi
 
 echo ""
@@ -74,18 +84,6 @@ echo -e "${LIGHT_CYAN} \____|_| |_/_/   \_\_| \_\|_| |_____|_| \_\ ${NC}"
 echo ""
 echo -e "${CYAN}Enjoying Charter for Laravel? Consider supporting development:${NC}"
 echo -e "${BOLD}https://paypal.me/wilsenjhc${NC}"
-echo ""
-echo -e "${CYAN}⚡ Docker is only used to create the package — Sail is not supported for package development.${NC}"
-echo ""
-
-if $SUDO -n true 2>/dev/null; then
-    $SUDO chown -R $USER: .
-else
-    echo -e "${BOLD}Please provide your password so we can make some final adjustments to your application's permissions.${NC}"
-    echo ""
-    $SUDO chown -R $USER: .
-fi
-
 echo ""
 echo -e "${LIGHT_CYAN}Thank you! We hope you build something incredible."
 echo ""

@@ -26,15 +26,15 @@ describe('index', function () {
                     ->component('Build/Application')
                     ->has('presets')
                     ->where('presets.language', 'php')
-                    ->where('presets.services', ['pgsql', 'redis'])
-                    ->where('presets.database', 'pgsql')
+                    ->where('presets.services', ['postgres', 'redis'])
+                    ->where('presets.database', 'postgres')
                     ->where('presets.frontend', 'none')
                     ->where('presets.php', '8.4')
                     ->where('presets.boost', true),
             );
     });
 
-    test('keeps only shared presets for rust and go', function () {
+    test('keeps shared presets for rust and go', function () {
         $this->get(route('build.application.index', ['locale' => 'en', 'language' => 'rust', 'services' => 'pgsql', 'frontend' => 'vue', 'javascript' => 'bun']))
             ->assertSuccessful()
             ->assertInertia(
@@ -42,7 +42,7 @@ describe('index', function () {
                     ->component('Build/Application')
                     ->where('presets.language', 'rust')
                     ->where('presets.javascript', 'bun')
-                    ->missing('presets.services')
+                    ->where('presets.services', ['postgres'])
                     ->missing('presets.frontend'),
             );
     });
@@ -65,7 +65,7 @@ describe('index', function () {
                 fn (Assert $page) => $page
                     ->component('Build/Application')
                     ->has('presets')
-                    ->where('presets.database', 'pgsql'),
+                    ->where('presets.database', 'postgres'),
             );
     });
 });
@@ -76,14 +76,14 @@ describe('show', function () {
 
         $response->assertSuccessful();
         $response->assertHeader('Content-Type', 'text/plain; charset=utf-8');
-        $response->assertSee('laravel new my-app');
+        $response->assertSee('laravel new "my-app"', false);
     });
 
     test('uses php by default', function () {
         $response = $this->get('/application/build?name=my-app&services=none');
 
         $response->assertSuccessful();
-        $response->assertSee('--php');
+        $response->assertSee('php_version: "8.5"', false);
         $response->assertDontSee('--rust');
         $response->assertDontSee('--go');
     });
@@ -92,8 +92,9 @@ describe('show', function () {
         $response = $this->get('/application/build?name=my-app&language=rust&javascript=bun');
 
         $response->assertSuccessful();
-        $response->assertSee('--rust');
-        $response->assertSee('bun run dev');
+        $response->assertSee('npx --yes giget@2 gh:laravel/rust#0.x', false);
+        $response->assertSee('bun install');
+        $response->assertSee('cargo run -- serve', false);
         $response->assertDontSee('sail:install');
         $response->assertDontSee('--php=');
     });
@@ -102,9 +103,9 @@ describe('show', function () {
         $response = $this->get('/application/build?name=my-app&language=go');
 
         $response->assertSuccessful();
-        $response->assertSee('--go');
+        $response->assertSee('npx --yes giget@2 gh:laravel/go#0.x', false);
         $response->assertSee('go.mod');
-        $response->assertSee('npm run dev');
+        $response->assertSee('go run .', false);
     });
 
     test('does not accept an invalid language', function () {
@@ -119,21 +120,23 @@ describe('show', function () {
 
         $response->assertStatus(400);
         $response->assertSee('only supported for PHP applications', false);
-        $response->assertSee('Rust and Go applications do not support Sail services', false);
+        $response->assertDontSee('Sail services');
     });
 
     test('allows none as the only service', function () {
         $response = $this->get('/application/build?name=my-app&services=none');
 
         $response->assertSuccessful();
-        $response->assertSee('--with=none');
+        $response->assertSee('services:', false);
+        $response->assertDontSee('- none');
     });
 
-    test('accepts the mailtrap-local service', function () {
+    test('maps the mailtrap-local service to mailpit', function () {
         $response = $this->get('/application/build?name=my-app&services=mailtrap-local');
 
         $response->assertSuccessful();
-        $response->assertSee('--with=mailtrap-local');
+        $response->assertSee('- mailpit');
+        $response->assertDontSee('- mailtrap-local');
     });
 
     test('does not accept none with other services', function () {
@@ -231,7 +234,7 @@ describe('show', function () {
             && $job->data['devcontainer'] === false
             && $job->data['no_node'] === false
             && $job->data['livewire_class_components'] === false
-            && $job->data['database_driver'] === 'pgsql'
+            && $job->data['database_driver'] === 'postgres'
             && $job->data['mcp_source'] === 'web');
     });
 
@@ -241,7 +244,7 @@ describe('show', function () {
         $this->withHeader('User-Agent', 'curl/8.5')
             ->get('/application/build?name=my-app&services=redis,pgsql');
 
-        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->services === ['redis', 'pgsql']);
+        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->services === ['redis', 'postgres']);
     });
 
     test('does not store name or custom url or ip', function () {

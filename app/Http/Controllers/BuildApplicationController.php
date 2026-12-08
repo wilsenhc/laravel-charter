@@ -47,25 +47,21 @@ class BuildApplicationController extends Controller
             'name' => $validated['name'],
             'language' => $language,
             'javascript' => $validated['javascript'] ?? null,
+            'services' => $validated['services'],
+            'database' => $validated['database'] ?? 'none',
         ];
 
         if ($isPhp) {
             $data += [
-                'services' => $validated['services'],
                 'frontend' => $validated['frontend'] ?? 'none',
                 'auth' => $validated['auth'] ?? 'laravel',
                 'testing' => $validated['testing'] ?? 'pest',
                 'php' => $validated['php'] ?? '8.5',
-                'database' => $validated['database'] ?? 'none',
                 'using' => $validated['using'] ?? null,
                 'teams' => $validated['teams'] ?? false,
-                'no-node' => $validated['no-node'] ?? false,
                 'livewire-class-components' => $validated['livewire-class-components'] ?? false,
                 'boost' => $request->has('boost'),
-                'devcontainer' => $request->has('devcontainer'),
             ];
-        } else {
-            $data['services'] = ['none'];
         }
 
         $script = $buildScript($data);
@@ -82,8 +78,8 @@ class BuildApplicationController extends Controller
                     'testing_framework' => $data['testing'],
                     'teams' => $data['teams'],
                     'boost' => $data['boost'],
-                    'devcontainer' => $data['devcontainer'],
-                    'no_node' => $data['no-node'],
+                    'devcontainer' => false,
+                    'no_node' => false,
                     'livewire_class_components' => $data['livewire-class-components'],
                     'database_driver' => $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => 'web',
@@ -101,7 +97,7 @@ class BuildApplicationController extends Controller
                     'devcontainer' => false,
                     'no_node' => false,
                     'livewire_class_components' => false,
-                    'database_driver' => null,
+                    'database_driver' => $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => 'web',
                 ];
 

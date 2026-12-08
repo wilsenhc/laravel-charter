@@ -54,9 +54,9 @@ it('generates the llms.txt document', function () {
         ->toContain('/mcp/charter')
         ->toContain('/application/build?')
         ->toContain('/package/build?')
-        ->toContain('services[] (mysql, mariadb, pgsql')
+        ->toContain('database (mysql, mariadb, postgres, sqlite')
         ->toContain('features (comma-separated: config, routes')
-        ->toContain('boolean flags: teams, no-node')
+        ->toContain('boolean flags: teams, boost')
         ->toContain('Laravel Sail')
         ->toContain('MySQL vs MariaDB for Laravel');
 });

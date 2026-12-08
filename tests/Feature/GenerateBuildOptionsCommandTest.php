@@ -24,11 +24,14 @@ test('generates the TypeScript build options file', function () {
         ->toContain('export const availableLanguages = [')
         ->toContain("'rust'")
         ->toContain('export const availableServices = [')
-        ->toContain("'mysql'")
+        ->toContain("'redis'")
         ->toContain('export const availablePhpVersions = [')
         ->toContain("'".BuildOptions::AVAILABLE_PHP_VERSIONS->values()[0]."'")
         ->toContain('export const serviceLabels = {')
-        ->toContain("'mailtrap-local': 'mailtrap'")
+        ->toContain("'mongo': 'MongoDB'")
+        ->toContain('export const serviceGroups = {')
+        ->toContain("'cache': ['redis'")
+        ->toContain('export const databaseLabels = {')
         ->toContain('export function serviceLabel(service: string): string');
 
     File::deleteDirectory($path);

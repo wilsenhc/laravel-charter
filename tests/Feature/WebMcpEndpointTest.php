@@ -81,7 +81,7 @@ it('returns the generated script from tools/call', function () {
 
     expect($response->json('result.isError'))->toBeFalse()
         ->and($response->json('result.content.0.type'))->toBe('text')
-        ->and($response->json('result.content.0.text'))->toContain('laravel new my-app');
+        ->and($response->json('result.content.0.text'))->toContain('laravel new "my-app"');
 });
 
 it('returns a rust script without services from tools/call', function () {
@@ -98,8 +98,8 @@ it('returns a rust script without services from tools/call', function () {
 
     expect($response->json('result.isError'))->toBeFalse()
         ->and($response->json('result.content.0.text'))
-        ->toContain('--rust')
-        ->toContain('bun run dev')
+        ->toContain('npx --yes giget@2 gh:laravel/rust#0.x')
+        ->toContain('bun install')
         ->not->toContain('sail:install');
 });
 

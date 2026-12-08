@@ -29,19 +29,32 @@ class BuildShowRequest extends FormRequest
 
         $isPhp = $language === 'php';
         $services = $this->query('services', 'none');
+        $services = is_string($services) ? $services : 'none';
         $javascript = $this->query('javascript');
+        $database = $this->query('database', 'none');
+        $database = is_string($database) ? BuildOptions::normalizeDatabase($database) : 'none';
+
+        $normalizedServices = $services === 'none'
+            ? ['none']
+            : array_values(array_filter(array_map(
+                static function (string $service): string {
+                    $service = trim($service);
+
+                    return BuildOptions::LEGACY_SERVICE_ALIASES[$service] ?? $service;
+                },
+                explode(',', $services),
+            ), static fn (string $service): bool => $service !== ''));
 
         $this->merge([
             'language' => $language,
-            'services' => $services === 'none' ? ['none'] : explode(',', $services),
+            'services' => $normalizedServices === [] ? ['none'] : $normalizedServices,
             'frontend' => $isPhp ? $this->query('frontend', 'none') : null,
             'auth' => $isPhp ? $this->query('auth', 'laravel') : null,
             'testing' => $isPhp ? $this->query('testing', 'pest') : null,
             'php' => $isPhp ? $this->query('php', '8.5') : null,
             'teams' => $isPhp && $this->has('teams'),
-            'no-node' => $isPhp && $this->has('no-node'),
             'livewire-class-components' => $isPhp && $this->has('livewire-class-components'),
-            'database' => $isPhp ? $this->query('database', 'none') : 'none',
+            'database' => $database,
             'javascript' => is_string($javascript) ? $javascript : ($isPhp ? null : 'npm'),
         ]);
     }
@@ -55,7 +68,7 @@ class BuildShowRequest extends FormRequest
             'name' => ['required', 'string', 'alpha_dash'],
             'language' => ['required', 'string', Rule::in(BuildOptions::AVAILABLE_LANGUAGES->values())],
             'services' => ['required', 'array'],
-            'services.*' => ['string', Rule::in([...BuildOptions::AVAILABLE_SERVICES->values(), 'none'])],
+            'services.*' => ['string', Rule::in(BuildOptions::acceptedServiceNames())],
             'frontend' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_STARTER_KITS->values())],
             'auth' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_AUTH_PROVIDERS->values())],
             'testing' => ['nullable', 'string', Rule::in(BuildOptions::AVAILABLE_TESTING_FRAMEWORKS->values())],
@@ -67,7 +80,6 @@ class BuildShowRequest extends FormRequest
                 ['nullable', 'string', 'url'],
             ),
             'teams' => ['boolean'],
-            'no-node' => ['boolean'],
             'livewire-class-components' => ['boolean'],
             'database' => ['nullable', 'string', Rule::in([...BuildOptions::AVAILABLE_DATABASE_DRIVERS->values(), 'none'])],
         ];
@@ -93,25 +105,15 @@ class BuildShowRequest extends FormRequest
                     return;
                 }
 
-                if ($services !== ['none']) {
-                    $validator->errors()->add(
-                        'services',
-                        'Rust and Go applications do not support Sail services.',
-                    );
-                }
-
                 foreach ([
                     'frontend',
                     'auth',
                     'testing',
                     'php',
-                    'database',
                     'using',
                     'teams',
-                    'no-node',
-                    'livewire-class-components',
                     'boost',
-                    'devcontainer',
+                    'livewire-class-components',
                 ] as $field) {
                     if (in_array($field, $this->providedParameters, true)) {
                         $validator->errors()->add(
@@ -144,9 +146,7 @@ class BuildShowRequest extends FormRequest
         }
 
         if ($hasError('services')) {
-            $messages[] = $isPhp
-                ? 'Invalid service name. Please provide one or more of the supported services ('.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).') or "none".'
-                : 'Rust and Go applications do not support Sail services. Use "none".';
+            $messages[] = 'Invalid service name. Please provide one or more of the supported Lerd services ('.implode(', ', BuildOptions::AVAILABLE_SERVICES->values()).') or "none".';
         }
 
         if ($isPhp && $hasError('frontend')) {
@@ -169,8 +169,11 @@ class BuildShowRequest extends FormRequest
             $messages[] = 'Invalid PHP version. Please provide one supported version ('.implode(', ', BuildOptions::AVAILABLE_PHP_VERSIONS->values()).').';
         }
 
-        if ($isPhp && $hasError('database')) {
-            $messages[] = 'Invalid database driver. Please provide one supported driver ('.implode(', ', BuildOptions::AVAILABLE_DATABASE_DRIVERS->values()).') or "none".';
+        if ($hasError('database')) {
+            $requested = (string) $this->query('database', '');
+            $messages[] = $requested === 'sqlsrv'
+                ? 'SQL Server is not a Lerd service. Add an external server with "lerd service external" and select it there.'
+                : 'Invalid database driver. Please provide one supported driver ('.implode(', ', BuildOptions::AVAILABLE_DATABASE_DRIVERS->values()).') or "none".';
         }
 
         if ($isPhp && $hasError('using')) {
@@ -187,13 +190,10 @@ class BuildShowRequest extends FormRequest
                 'auth',
                 'testing',
                 'php',
-                'database',
                 'using',
                 'teams',
-                'no-node',
-                'livewire-class-components',
                 'boost',
-                'devcontainer',
+                'livewire-class-components',
             ] as $field) {
                 if ($hasError($field)) {
                     $messages[] = "The {$field} option is only supported for PHP applications.";

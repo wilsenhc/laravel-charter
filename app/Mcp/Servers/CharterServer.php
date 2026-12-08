@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Charter for Laravel Builder')]
 #[Version('1.0.0')]
-#[Instructions('This server provides tools for scaffolding new Laravel applications and packages. Use the build-application tool to generate a bash script that creates a new Laravel project with Sail and your preferred options. Use the build-package tool to generate a bash script that bootstraps a new Laravel package with your chosen features and metadata.')]
+#[Instructions('This server provides tools for scaffolding new Laravel applications and packages. Use the build-application tool to generate a bash script that creates a new Laravel project with Lerd and your preferred services. Use the build-package tool to generate a bash script that bootstraps a new Laravel package with your chosen features and metadata.')]
 class CharterServer extends Server
 {
     #[\Override]

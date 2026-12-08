@@ -56,7 +56,6 @@ class StatsController extends Controller
             ->pluck('count', 'php_version');
 
         $services = (clone $appQuery)
-            ->where('application_stats.language', 'php')
             ->join('application_stat_services', 'application_stats.id', '=', 'application_stat_services.stat_id')
             ->join('application_services', 'application_stat_services.service_id', '=', 'application_services.id')
             ->selectRaw('application_services.name, count(*) as count')
@@ -94,7 +93,6 @@ class StatsController extends Controller
             ->pluck('count', 'testing_framework');
 
         $databaseDrivers = (clone $appQuery)
-            ->where('language', 'php')
             ->whereNotNull('database_driver')
             ->selectRaw('database_driver, count(*) as count')
             ->groupBy('database_driver')

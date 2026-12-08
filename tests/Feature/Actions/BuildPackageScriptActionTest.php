@@ -10,9 +10,13 @@ test('generates a build script for minimal input', function () {
     ]);
 
     expect($script)
-        ->toContain('laravel package my-package')
-        ->toContain('php:8.5-cli')
-        ->not->toContain('--config');
+        ->toContain('lerd --version')
+        ->toContain('lerd composer global require laravel/installer')
+        ->toContain('laravel package "my-package"')
+        ->toContain('.php-version')
+        ->not->toContain('--config')
+        ->not->toContain('docker')
+        ->not->toContain('sail');
 });
 
 test('includes all feature flags when all features provided', function () {
@@ -87,13 +91,13 @@ test('metadata fields are omitted by default', function () {
         ->not->toContain('--vendor-namespace');
 });
 
-test('php versions produce correct cli image', function (string $php) {
+test('php versions pin the scaffold container', function (string $php) {
     $script = app(BuildPackageScriptAction::class)([
         'name' => 'my-package',
         'php' => $php,
     ]);
 
-    expect($script)->toContain("php:{$php}-cli");
+    expect($script)->toContain('printf \'%s\\n\' "'.$php.'"');
 })->with(['8.5', '8.4', '8.3']);
 
 test('all options work together', function () {
@@ -109,5 +113,5 @@ test('all options work together', function () {
         ->toContain('--routes')
         ->toContain('--views')
         ->toContain('--author-name=\\"John\\"')
-        ->toContain('php:8.4-cli');
+        ->toContain('printf \'%s\\n\' "8.4"');
 });

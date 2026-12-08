@@ -195,7 +195,7 @@ const commandSummary = computed(() => [
                     {{ t('code_block.updates_hint') }}
                 </p>
                 <p class="mt-1 text-xs text-muted-foreground">
-                    {{ t('hero.package.docker_notice') }}
+                    {{ t('hero.package.lerd_notice') }}
                 </p>
                 <p v-if="isLocal" class="mt-1 text-xs text-muted-foreground">
                     <span>{{ t('debug.label') }}</span>

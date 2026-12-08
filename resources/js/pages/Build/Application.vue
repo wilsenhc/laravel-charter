@@ -17,8 +17,11 @@ import {
     availableJavascriptRuntimes,
     availableLanguages,
     availablePhpVersions,
+    availableServices,
     availableStarterKits,
     availableTestingFrameworks,
+    databaseLabels,
+    serviceGroups as serviceGroupMap,
     serviceLabel,
 } from '@/build';
 import CodeBlock from '@/components/CodeBlock.vue';
@@ -59,8 +62,6 @@ interface BuildApplicationPageProps {
         database?: AvailableDatabaseDriver | 'none';
         teams?: boolean;
         boost?: boolean;
-        devcontainer?: boolean;
-        'no-node'?: boolean;
         'livewire-class-components'?: boolean;
         using?: string;
     };
@@ -91,27 +92,22 @@ const selectedAuth = ref(preset.auth ?? 'laravel');
 const selectedTesting = ref(preset.testing ?? 'pest');
 const withTeams = ref(preset.teams ?? false);
 const withBoost = ref(preset.boost ?? true);
-const withDevcontainer = ref(preset.devcontainer ?? false);
-const withNoNode = ref(preset['no-node'] ?? false);
 const withLivewireClassComponents = ref(
     preset['livewire-class-components'] ?? false,
 );
 const selectedPhpVersion = ref<AvailablePhpVersion>(preset.php ?? '8.5');
 
-const databaseServiceNames = ['mysql', 'mariadb', 'pgsql'] as const;
+const databaseServiceNames = [
+    'mysql',
+    'mariadb',
+    'postgres',
+    'sqlite',
+] as const;
 
 const isDatabaseService = (
     service: string,
 ): service is AvailableDatabaseDriver =>
     (databaseServiceNames as readonly string[]).includes(service);
-
-const databaseLabels: Record<AvailableDatabaseDriver, string> = {
-    mysql: 'MySQL',
-    mariadb: 'MariaDB',
-    pgsql: 'PostgreSQL',
-    sqlite: 'SQLite',
-    sqlsrv: 'SQL Server',
-};
 
 const databaseLabel = (driver: AvailableDatabaseDriver | 'none'): string =>
     driver === 'none' ? t('form.database_none') : databaseLabels[driver];
@@ -135,13 +131,6 @@ const selectedServices = ref<string[]>(
     presetServices.filter((service) => !isDatabaseService(service)),
 );
 
-if (isDatabaseService(selectedDatabase.value)) {
-    selectedServices.value = [
-        ...selectedServices.value,
-        selectedDatabase.value,
-    ];
-}
-
 const toggleService = (service: string) => {
     if (selectedServices.value.includes(service)) {
         selectedServices.value = selectedServices.value.filter(
@@ -158,13 +147,9 @@ const onDatabaseChange = (value: unknown) => {
     selectedDatabase.value = (value ?? 'none') as
         AvailableDatabaseDriver | 'none';
 
-    const servicesWithoutDatabase = selectedServices.value.filter(
+    selectedServices.value = selectedServices.value.filter(
         (service) => !isDatabaseService(service),
     );
-
-    selectedServices.value = isDatabaseService(selectedDatabase.value)
-        ? [...servicesWithoutDatabase, selectedDatabase.value]
-        : servicesWithoutDatabase;
 };
 
 const validateAppName = () => {
@@ -210,18 +195,16 @@ const validateCustomUrl = () => {
     }
 };
 
-const serviceGroups: {
-    key: string;
-    services: AvailableService[];
-}[] = [
-    { key: 'cache', services: ['redis', 'valkey', 'memcached'] },
-    { key: 'search', services: ['meilisearch', 'typesense'] },
-    { key: 'mail', services: ['mailpit', 'mailtrap-local'] },
-    {
-        key: 'other',
-        services: ['mongodb', 'rustfs', 'rabbitmq', 'selenium', 'soketi'],
-    },
-];
+const serviceGroups = computed(() =>
+    Object.entries(serviceGroupMap)
+        .map(([key, services]) => ({
+            key,
+            services: services.filter((service) =>
+                availableServices.includes(service),
+            ),
+        }))
+        .filter((group) => group.services.length > 0),
+);
 
 const appNameIsValid = (value: string): boolean =>
     value.length > 0 && /^[a-zA-Z0-9_-]+$/.test(value);
@@ -291,14 +274,6 @@ const generatedUrl = computed(() => {
             params.set('boost', '1');
         }
 
-        if (withDevcontainer.value) {
-            params.set('devcontainer', '1');
-        }
-
-        if (withNoNode.value) {
-            params.set('no-node', '1');
-        }
-
         if (
             selectedStarterKit.value === 'livewire' &&
             withLivewireClassComponents.value
@@ -339,10 +314,6 @@ const commandSummary = computed(() => {
             .map(serviceLabel),
         ...(withBoost.value ? ['boost'] : []),
         ...(withTeams.value && showTeams.value ? ['teams'] : []),
-        ...(withDevcontainer.value ? ['devcontainer'] : []),
-        ...(withNoNode.value && selectedStarterKit.value === 'custom'
-            ? ['no-node']
-            : []),
     ];
 });
 
@@ -634,7 +605,7 @@ const faqItems = computed(() => {
                 </CardContent>
             </Card>
 
-            <Card v-if="isPhp">
+            <Card>
                 <CardHeader
                     class="flex flex-row flex-wrap items-baseline justify-between gap-2 border-b"
                 >
@@ -777,37 +748,6 @@ const faqItems = computed(() => {
                             />
                         </span>
                         <Switch id="teams" v-model="withTeams" />
-                    </div>
-
-                    <div
-                        class="flex min-h-11 items-center justify-between gap-2"
-                    >
-                        <span class="flex items-center gap-1.5">
-                            <Label for="devcontainer">{{
-                                t('form.devcontainer')
-                            }}</Label>
-                            <InfoTooltip
-                                :label="t('tooltips.devcontainer_label')"
-                                :tooltip="t('tooltips.devcontainer')"
-                            />
-                        </span>
-                        <Switch id="devcontainer" v-model="withDevcontainer" />
-                    </div>
-
-                    <div
-                        v-if="selectedStarterKit === 'custom'"
-                        class="flex min-h-11 items-center justify-between gap-2"
-                    >
-                        <span class="flex items-center gap-1.5">
-                            <Label for="no-node">{{
-                                t('form.skip_node')
-                            }}</Label>
-                            <InfoTooltip
-                                :label="t('tooltips.skip_node_label')"
-                                :tooltip="t('tooltips.skip_node')"
-                            />
-                        </span>
-                        <Switch id="no-node" v-model="withNoNode" />
                     </div>
                 </CardContent>
             </Card>
