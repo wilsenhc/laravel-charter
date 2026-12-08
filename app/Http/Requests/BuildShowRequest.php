@@ -37,7 +37,7 @@ class BuildShowRequest extends FormRequest
         $normalizedServices = $services === 'none'
             ? ['none']
             : array_values(array_filter(array_map(
-                static fn (string $service): string => trim($service),
+                trim(...),
                 explode(',', $services),
             ), static fn (string $service): bool => $service !== ''));
 

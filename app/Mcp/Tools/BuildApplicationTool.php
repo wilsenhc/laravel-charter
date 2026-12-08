@@ -34,9 +34,7 @@ class BuildApplicationTool extends Tool
         $services = $request->get('services', ['none']);
         $services = is_array($services) ? $services : [$services];
         $services = array_values(array_filter(array_map(
-            static function (mixed $service): ?string {
-                return is_string($service) ? trim($service) : null;
-            },
+            static fn (mixed $service): ?string => is_string($service) ? trim($service) : null,
             $services,
         ), static fn (?string $service): bool => $service !== null && $service !== ''));
 
