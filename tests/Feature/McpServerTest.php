@@ -407,7 +407,7 @@ describe('build-package tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('laravel package "my-package"');
+        $response->assertSee('set -- "my-package"');
     });
 
     describe('stats', function () {

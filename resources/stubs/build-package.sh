@@ -37,7 +37,7 @@ lerd status >/dev/null 2>&1 || lerd start
 
 # The Laravel CLI runs inside Lerd's PHP container through a Composer-global shim.
 if ! command -v laravel >/dev/null 2>&1; then
-    lerd composer global require laravel/installer --no-interaction
+    lerd composer global require laravel/installer --no-interaction < /dev/null
 fi
 
 if [ -e "{!! $name !!}" ]; then
@@ -52,7 +52,32 @@ printf '%s\n' "{!! $php !!}" > "$scaffold_dir/.php-version"
 
 (
     cd "$scaffold_dir"
-    laravel package "{!! $name !!}" {!! $options !!} --no-interaction
+    set -- {!! $nameArg !!}
+@if($featureFlags)
+    set -- "$@" {!! $featureFlags !!}
+@endif
+@if($authorNameArg)
+    set -- "$@" --author-name={!! $authorNameArg !!}
+@endif
+@if($authorEmailArg)
+    set -- "$@" --author-email={!! $authorEmailArg !!}
+@endif
+@if($packageNameArg)
+    set -- "$@" --package-name={!! $packageNameArg !!}
+@endif
+@if($packageNameHumanArg)
+    set -- "$@" --package-name-human={!! $packageNameHumanArg !!}
+@endif
+@if($packageDescriptionArg)
+    set -- "$@" --package-description={!! $packageDescriptionArg !!}
+@endif
+@if($vendorNamespaceArg)
+    set -- "$@" --vendor-namespace={!! $vendorNamespaceArg !!}
+@endif
+@if($classNameArg)
+    set -- "$@" --class-name={!! $classNameArg !!}
+@endif
+    laravel package "$@" --no-interaction < /dev/null
 )
 
 if [ ! -d "$scaffold_dir/{!! $name !!}" ]; then

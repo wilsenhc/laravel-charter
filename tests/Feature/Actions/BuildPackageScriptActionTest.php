@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Actions\BuildPackageScriptAction;
+use Illuminate\Support\Facades\File;
+use Symfony\Component\Process\Process;
 
 test('generates a build script for minimal input', function () {
     $script = app(BuildPackageScriptAction::class)([
@@ -12,7 +14,9 @@ test('generates a build script for minimal input', function () {
     expect($script)
         ->toContain('lerd --version')
         ->toContain('lerd composer global require laravel/installer')
-        ->toContain('laravel package "my-package"')
+        ->toContain('set -- "my-package"')
+        ->toContain('laravel package "$@" --no-interaction')
+        ->toContain('--no-interaction < /dev/null')
         ->toContain('.php-version')
         ->not->toContain('--config')
         ->not->toContain('docker')
@@ -70,13 +74,13 @@ test('includes all metadata fields', function () {
     ]);
 
     expect($script)
-        ->toContain('--author-name=\\"John Doe\\"')
-        ->toContain('--author-email=\\"john@example.com\\"')
-        ->toContain('--package-name=\\"vendor/my-package\\"')
-        ->toContain('--package-name-human=\\"My Package\\"')
-        ->toContain('--package-description=\\"A great package\\"')
-        ->toContain('--vendor-namespace=\\"Vendor\\"')
-        ->toContain('--class-name=\\"MyPackage\\"');
+        ->toContain('set -- "$@" --author-name="John Doe"')
+        ->toContain('set -- "$@" --author-email="john@example.com"')
+        ->toContain('set -- "$@" --package-name="vendor/my-package"')
+        ->toContain('set -- "$@" --package-name-human="My Package"')
+        ->toContain('set -- "$@" --package-description="A great package"')
+        ->toContain('set -- "$@" --vendor-namespace="Vendor"')
+        ->toContain('set -- "$@" --class-name="MyPackage"');
 });
 
 test('metadata fields are omitted by default', function () {
@@ -89,6 +93,47 @@ test('metadata fields are omitted by default', function () {
         ->not->toContain('--author-email')
         ->not->toContain('--package-name')
         ->not->toContain('--vendor-namespace');
+});
+
+test('metadata values are quoted for the shell', function () {
+    $script = app(BuildPackageScriptAction::class)([
+        'name' => 'my-package',
+        'author_name' => 'x; touch /tmp/charter-pwned; #',
+        'package_description' => "O'Brien's package",
+    ]);
+
+    expect($script)
+        ->toContain('set -- "$@" --author-name="x; touch /tmp/charter-pwned; #"')
+        ->toContain('set -- "$@" --package-description="O\'Brien\'s package"')
+        ->not->toContain('--author-name=x;');
+});
+
+test('metadata values escape double quotes, dollars and backticks', function () {
+    $script = app(BuildPackageScriptAction::class)([
+        'name' => 'my-package',
+        'author_name' => 'a"b $HOME `id`',
+    ]);
+
+    expect($script)->toContain('set -- "$@" --author-name="a\"b \$HOME \`id\`"');
+});
+
+test('metadata quoting keeps the script valid shell', function () {
+    $script = app(BuildPackageScriptAction::class)([
+        'name' => 'my-package',
+        'author_name' => 'x; touch /tmp/charter-pwned; #',
+        'package_description' => "a 'quoted' description",
+        'vendor_namespace' => '$(whoami)',
+    ]);
+
+    $path = tempnam(sys_get_temp_dir(), 'charter-package-');
+    file_put_contents($path, $script);
+
+    $process = new Process(['sh', '-n', $path]);
+    $process->run();
+
+    File::delete($path);
+
+    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput());
 });
 
 test('php versions pin the scaffold container', function (string $php) {
@@ -112,6 +157,6 @@ test('all options work together', function () {
         ->toContain('--config')
         ->toContain('--routes')
         ->toContain('--views')
-        ->toContain('--author-name=\\"John\\"')
+        ->toContain('set -- "$@" --author-name="John"')
         ->toContain('printf \'%s\\n\' "8.4"');
 });

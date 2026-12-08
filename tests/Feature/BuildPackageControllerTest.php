@@ -49,7 +49,7 @@ describe('show', function () {
 
         $response->assertSuccessful();
         $response->assertHeader('Content-Type', 'text/plain; charset=utf-8');
-        $response->assertSee('laravel package "my-package"', false);
+        $response->assertSee('set -- "my-package"', false);
     });
 
     test('does not accept invalid features', function () {
