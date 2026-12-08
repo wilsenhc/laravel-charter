@@ -74,6 +74,7 @@
             "mail": "Correo",
             "messaging": "Mensajería",
             "testing": "Testing",
+            "admin": "Interfaces de administración",
             "other": "Otros"
         }
     },

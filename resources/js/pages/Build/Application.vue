@@ -101,6 +101,8 @@ const databaseServiceNames = [
     'mysql',
     'mariadb',
     'postgres',
+    'postgres-pgvector',
+    'postgres-timescaledb',
     'sqlite',
 ] as const;
 
@@ -249,8 +251,13 @@ const generatedUrl = computed(() => {
         javascript: selectedJavascriptRuntime.value,
     });
 
+    params.set('services', selectedServices.value.join(',') || 'none');
+
+    if (selectedDatabase.value !== 'none') {
+        params.set('database', selectedDatabase.value);
+    }
+
     if (isPhp.value) {
-        params.set('services', selectedServices.value.join(',') || 'none');
         params.set('frontend', selectedStarterKit.value);
         params.set('testing', selectedTesting.value);
         params.set('php', selectedPhpVersion.value);
@@ -280,10 +287,6 @@ const generatedUrl = computed(() => {
         ) {
             params.set('livewire-class-components', '1');
         }
-
-        if (selectedDatabase.value !== 'none') {
-            params.set('database', selectedDatabase.value);
-        }
     }
 
     return `${props.url}/application/build?${params.toString()}`;
@@ -295,8 +298,21 @@ const commands = computed(() => ({
 }));
 
 const commandSummary = computed(() => {
+    const services = selectedServices.value
+        .filter((service) => !isDatabaseService(service))
+        .map(serviceLabel);
+    const database =
+        selectedDatabase.value !== 'none'
+            ? [databaseLabel(selectedDatabase.value)]
+            : [];
+
     if (!isPhp.value) {
-        return [selectedLanguage.value, selectedJavascriptRuntime.value];
+        return [
+            selectedLanguage.value,
+            selectedJavascriptRuntime.value,
+            ...database,
+            ...services,
+        ];
     }
 
     return [
@@ -308,10 +324,8 @@ const commandSummary = computed(() => {
             : []),
         selectedTesting.value,
         selectedJavascriptRuntime.value,
-        ...(selectedDatabase.value !== 'none' ? [selectedDatabase.value] : []),
-        ...selectedServices.value
-            .filter((service) => !isDatabaseService(service))
-            .map(serviceLabel),
+        ...database,
+        ...services,
         ...(withBoost.value ? ['boost'] : []),
         ...(withTeams.value && showTeams.value ? ['teams'] : []),
     ];

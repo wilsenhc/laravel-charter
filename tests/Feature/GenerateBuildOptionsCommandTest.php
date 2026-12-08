@@ -25,13 +25,21 @@ test('generates the TypeScript build options file', function () {
         ->toContain("'rust'")
         ->toContain('export const availableServices = [')
         ->toContain("'redis'")
+        ->toContain("'clickhouse'")
+        ->toContain("'phpmyadmin'")
         ->toContain('export const availablePhpVersions = [')
         ->toContain("'".BuildOptions::AVAILABLE_PHP_VERSIONS->values()[0]."'")
         ->toContain('export const serviceLabels = {')
         ->toContain("'mongo': 'MongoDB'")
+        ->toContain("'redis': 'Redis'")
+        ->toContain("'valkey': 'Valkey'")
+        ->toContain("'mailpit': 'Mailpit'")
         ->toContain('export const serviceGroups = {')
         ->toContain("'cache': ['redis'")
+        ->toContain("'admin': [")
         ->toContain('export const databaseLabels = {')
+        ->toContain("'postgres-pgvector': 'PostgreSQL + pgvector'")
+        ->toContain("'postgres-timescaledb': 'PostgreSQL + TimescaleDB'")
         ->toContain('export function serviceLabel(service: string): string');
 
     File::deleteDirectory($path);

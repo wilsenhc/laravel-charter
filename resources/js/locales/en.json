@@ -74,6 +74,7 @@
             "mail": "Mail",
             "messaging": "Messaging",
             "testing": "Testing",
+            "admin": "Admin UIs",
             "other": "Other"
         }
     },

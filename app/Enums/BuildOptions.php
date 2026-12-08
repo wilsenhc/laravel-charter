@@ -25,6 +25,7 @@ enum BuildOptions
      */
     private const array SERVICE_NAMES = [
         'mongo',
+        'clickhouse',
         'redis',
         'valkey',
         'dragonfly',
@@ -36,6 +37,7 @@ enum BuildOptions
         'solr',
         'rustfs',
         'mailpit',
+        'spamassassin',
         'rabbitmq',
         'soketi',
         'mercure',
@@ -47,6 +49,17 @@ enum BuildOptions
         'floci',
         'smocker',
         'gotenberg',
+        'mosparo',
+        'umami',
+        'adminer',
+        'phpmyadmin',
+        'pgadmin',
+        'redisinsight',
+        'mongo-express',
+        'elasticvue',
+        'kafka-ui',
+        'opensearch-dashboards',
+        'typesense-dashboard',
     ];
 
     /**
@@ -63,19 +76,33 @@ enum BuildOptions
     /**
      * @var list<string>
      */
-    public const array DATABASE_SERVICES = ['mysql', 'mariadb', 'postgres', 'sqlite'];
+    public const array DATABASE_SERVICES = [
+        'mysql',
+        'mariadb',
+        'postgres',
+        'postgres-pgvector',
+        'postgres-timescaledb',
+        'sqlite',
+    ];
 
     /**
      * @var array<string, string>
      */
     private const array SERVICE_LABELS = [
         'mongo' => 'MongoDB',
+        'clickhouse' => 'ClickHouse',
+        'redis' => 'Redis',
+        'valkey' => 'Valkey',
+        'dragonfly' => 'Dragonfly',
+        'memcached' => 'Memcached',
         'meilisearch' => 'Meilisearch',
         'typesense' => 'Typesense',
         'elasticsearch' => 'Elasticsearch',
         'opensearch' => 'OpenSearch',
         'solr' => 'Solr',
         'rustfs' => 'RustFS',
+        'mailpit' => 'Mailpit',
+        'spamassassin' => 'SpamAssassin',
         'rabbitmq' => 'RabbitMQ',
         'soketi' => 'Soketi',
         'mercure' => 'Mercure',
@@ -87,20 +114,42 @@ enum BuildOptions
         'floci' => 'Floci',
         'smocker' => 'Smocker',
         'gotenberg' => 'Gotenberg',
+        'mosparo' => 'mosparo',
+        'umami' => 'Umami',
+        'adminer' => 'Adminer',
+        'phpmyadmin' => 'phpMyAdmin',
+        'pgadmin' => 'pgAdmin',
+        'redisinsight' => 'RedisInsight',
+        'mongo-express' => 'Mongo Express',
+        'elasticvue' => 'Elasticvue',
+        'kafka-ui' => 'Kafka UI',
+        'opensearch-dashboards' => 'OpenSearch Dashboards',
+        'typesense-dashboard' => 'Typesense Dashboard',
     ];
 
     /**
      * @var array<string, list<string>>
      */
     private const array SERVICE_GROUPS = [
-        'databases' => ['mongo'],
+        'databases' => ['mongo', 'clickhouse'],
         'cache' => ['redis', 'valkey', 'dragonfly', 'memcached'],
         'search' => ['meilisearch', 'typesense', 'elasticsearch', 'opensearch', 'solr'],
         'storage' => ['rustfs'],
-        'mail' => ['mailpit'],
+        'mail' => ['mailpit', 'spamassassin'],
         'messaging' => ['rabbitmq', 'soketi', 'mercure', 'kafka', 'beanstalkd'],
         'testing' => ['selenium', 'stripe-mock', 'localstack', 'floci', 'smocker'],
-        'other' => ['gotenberg'],
+        'admin' => [
+            'adminer',
+            'phpmyadmin',
+            'pgadmin',
+            'redisinsight',
+            'mongo-express',
+            'elasticvue',
+            'kafka-ui',
+            'opensearch-dashboards',
+            'typesense-dashboard',
+        ],
+        'other' => ['gotenberg', 'mosparo', 'umami'],
     ];
 
     /**
@@ -110,6 +159,8 @@ enum BuildOptions
         'mysql' => 'MySQL',
         'mariadb' => 'MariaDB',
         'postgres' => 'PostgreSQL',
+        'postgres-pgvector' => 'PostgreSQL + pgvector',
+        'postgres-timescaledb' => 'PostgreSQL + TimescaleDB',
         'sqlite' => 'SQLite',
     ];
 
@@ -133,7 +184,7 @@ enum BuildOptions
             self::AVAILABLE_AUTH_PROVIDERS => ['no-authentication', 'laravel', 'workos'],
             self::AVAILABLE_TESTING_FRAMEWORKS => ['pest', 'phpunit'],
             self::AVAILABLE_PHP_VERSIONS => ['8.5', '8.4', '8.3'],
-            self::AVAILABLE_DATABASE_DRIVERS => ['mysql', 'mariadb', 'postgres', 'sqlite'],
+            self::AVAILABLE_DATABASE_DRIVERS => ['mysql', 'mariadb', 'postgres', 'postgres-pgvector', 'postgres-timescaledb', 'sqlite'],
             self::AVAILABLE_PACKAGE_FEATURES => [
                 'config',
                 'routes',
