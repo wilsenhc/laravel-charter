@@ -2,11 +2,11 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "wilsenhc/laravel-charter",
     "type": "project",
-    "description": "A web app that allows you to quickly scaffold a new Laravel Sail application with your preferred options.",
+    "description": "A web app that allows you to quickly scaffold a new Laravel application on Lerd with your preferred options.",
     "keywords": [
         "laravel",
         "framework",
-        "sail"
+        "lerd"
     ],
     "license": "MIT",
     "require": {
@@ -31,7 +31,6 @@
         "laravel/pail": "^1.3.0",
         "laravel/pao": "^1.1.6",
         "laravel/pint": "^1.32.3",
-        "laravel/sail": "^1.71",
         "mockery/mockery": "^1.6.15",
         "nunomaduro/collision": "^8.9.6",
         "pestphp/pest": "^5.3.7",
