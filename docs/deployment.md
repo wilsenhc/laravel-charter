@@ -4,7 +4,7 @@ This is the canonical, supported way to run Charter for Laravel in production. I
 
 If you deploy somewhere else — a VPS, Forge, a container platform — the [runtime requirements](#runtime-requirements) section still applies. Everything else in this document is Cloud-specific.
 
-> **Looking at `compose.yaml` instead?** That file is the local development environment: it bind-mounts your working tree and runs Octane with `--watch`. It is not a production recipe, and deploying it will not give you a working site.
+> **Looking at `.lerd.yaml` instead?** That file is the local development environment: it runs the site through Lerd and provisions its services. It is not a production recipe, and deploying it will not give you a working site.
 
 ---
 
