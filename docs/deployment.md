@@ -188,13 +188,14 @@ Deploy commands run immediately before a deployment goes live. They must be non-
 
 ```sh
 php artisan migrate --force
+php artisan operations:run --force
 php artisan llms:clear
 php artisan db:seed --class=GlossaryTermSeeder --force
 php artisan db:seed --class=ComparisonSeeder --force
 php artisan db:seed --class=GuideSeeder --force
 ```
 
-The first two lines match the canonical deployment. `llms:clear` drops the cached `/llms.txt` output, which is regenerated per request from the glossary, comparison, and guide tables — it is the app-specific example of a deploy-time cache clear.
+`migrate` and `operations:run` match the canonical deployment. `operations:run` executes the one-time data operations in `operations/` and records completion in the `operations` table, so later deploys skip files that already ran. It must run after migrations and before any seeder that depends on the corrected data. `llms:clear` drops the cached `/llms.txt` output, which is regenerated per request from the glossary, comparison, and guide tables — it is the app-specific example of a deploy-time cache clear.
 
 **Why the seeders.** `GlossaryTermSeeder`, `ComparisonSeeder` and `GuideSeeder` use `updateOrCreate`, so they are idempotent and safe on every deploy. They read `database/data/glossary-terms.json`, `database/data/comparisons.json` and `database/data/guides.json`. Without them `/glossary` renders an empty list, `/guides` renders an empty list, every `/glossary/{term}`, `/compare/{slug}` and `/guides/{guide}` returns 404, the sitemap loses those URLs, and `/llms.txt` returns nothing useful. Each seeder reads its file with a `?: '[]'` fallback, so a missing file fails silently rather than loudly.
 

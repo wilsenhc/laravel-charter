@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e0bcc79676fd979fc1efd362d699d2f9",
+    "content-hash": "6a59ba479f08641a0eb287f1803c5f4b",
     "packages": [
         {
             "name": "brick/math",
@@ -217,6 +217,72 @@
             },
             "time": "2024-07-08T12:26:09+00:00",
             "published-time": "2024-07-08T12:27:13+00:00"
+        },
+        {
+            "name": "directorytree/operations",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/DirectoryTree/Operations.git",
+                "reference": "b9810652887ace8293a43252bce4466c7ce427cc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/DirectoryTree/Operations/zipball/b9810652887ace8293a43252bce4466c7ce427cc",
+                "reference": "b9810652887ace8293a43252bce4466c7ce427cc",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/cache": "^12.0|^13.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/filesystem": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.0",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
+                "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "DirectoryTree\\Operations\\OperationsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "DirectoryTree\\Operations\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Steve Bauman",
+                    "email": "steven_bauman@outlook.com"
+                }
+            ],
+            "description": "Run one-time deployment operations in Laravel.",
+            "keywords": [
+                "deployment",
+                "laravel",
+                "migrations",
+                "operations",
+                "seeders"
+            ],
+            "support": {
+                "issues": "https://github.com/DirectoryTree/Operations/issues",
+                "source": "https://github.com/DirectoryTree/Operations/tree/v1.2.0"
+            },
+            "time": "2026-10-05T20:02:56+00:00",
+            "published-time": "2026-10-05T20:16:50+00:00"
         },
         {
             "name": "doctrine/inflector",
