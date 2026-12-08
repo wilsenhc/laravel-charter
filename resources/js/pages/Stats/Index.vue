@@ -4,7 +4,7 @@ import { useColorMode } from '@vueuse/core';
 import { onMounted, ref, computed, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { serviceLabel } from '@/build';
+import { databaseLabels, serviceLabel } from '@/build';
 
 interface StatsIndexPageProps {
     locale: string;
@@ -123,6 +123,15 @@ function makeBarData(
         ],
     };
 }
+
+const databaseDriversData = computed<Record<string, number>>(() =>
+    Object.fromEntries(
+        Object.entries(props.databaseDrivers).map(([driver, count]) => [
+            databaseLabels[driver as keyof typeof databaseLabels] ?? driver,
+            count,
+        ]),
+    ),
+);
 
 const servicesData = computed<ChartDataType>(() => ({
     labels: Object.keys(props.services).map(serviceLabel),
@@ -669,7 +678,7 @@ onMounted(async () => {
                             :data="
                                 makeBarData(
                                     t('stats.label_database_drivers'),
-                                    databaseDrivers,
+                                    databaseDriversData,
                                     chartPalette,
                                 )
                             "

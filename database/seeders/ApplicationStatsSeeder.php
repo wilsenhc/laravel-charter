@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\BuildOptions;
 use App\Models\ApplicationService;
 use App\Models\ApplicationStat;
 use Illuminate\Database\Seeder;
@@ -13,7 +14,13 @@ class ApplicationStatsSeeder extends Seeder
 {
     public function run(): void
     {
-        $services = ApplicationService::pluck('id', 'name');
+        $serviceNames = BuildOptions::AVAILABLE_SERVICES->values();
+
+        foreach ($serviceNames as $name) {
+            ApplicationService::firstOrCreate(['name' => $name]);
+        }
+
+        $services = ApplicationService::whereIn('name', $serviceNames)->pluck('id', 'name');
 
         $records = [];
 
@@ -46,6 +53,11 @@ class ApplicationStatsSeeder extends Seeder
                 [30, 25, 20, 15, 10],
             ) : 'web';
 
+            $databaseDriver = $this->weighted(
+                ['mysql', 'postgres', 'mariadb', 'postgres-pgvector', 'postgres-timescaledb', 'sqlite', 'none'],
+                [28, 35, 10, 5, 5, 12, 5],
+            );
+
             $daysAgo = fake()->numberBetween(0, 180);
             $createdAt = now()->subDays($daysAgo)->subHours(fake()->numberBetween(0, 23));
 
@@ -62,6 +74,7 @@ class ApplicationStatsSeeder extends Seeder
                 'devcontainer' => $isPhp && $devcontainer,
                 'no_node' => $isPhp && $noNode,
                 'livewire_class_components' => $isPhp && $livewireClassComponents,
+                'database_driver' => $databaseDriver === 'none' ? null : $databaseDriver,
                 'mcp_source' => $mcpSource,
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
@@ -73,10 +86,6 @@ class ApplicationStatsSeeder extends Seeder
         $stats = ApplicationStat::all();
 
         foreach ($stats as $stat) {
-            if ($stat->language !== 'php') {
-                continue;
-            }
-
             $selectedServices = $this->pickServices($services);
 
             if ($selectedServices !== []) {
@@ -121,9 +130,14 @@ class ApplicationStatsSeeder extends Seeder
         foreach ($services as $name => $id) {
             $popularity = match ($name) {
                 'redis', 'mailpit' => 80,
-                'mysql', 'pgsql' => 55,
-                'mariadb', 'typesense', 'meilisearch' => 25,
-                'valkey', 'mongodb' => 20,
+                'meilisearch', 'typesense' => 25,
+                'valkey', 'mongo' => 20,
+                'clickhouse' => 5,
+                'spamassassin' => 5,
+                'mosparo' => 3,
+                'umami' => 5,
+                'adminer', 'phpmyadmin', 'pgadmin', 'redisinsight' => 10,
+                'mongo-express', 'elasticvue', 'kafka-ui', 'opensearch-dashboards', 'typesense-dashboard' => 5,
                 default => 10,
             };
 
