@@ -1,6 +1,6 @@
 ---
 name: update-build
-description: "Keeps the generated application and package scripts in sync with the Laravel installer, Lerd, the Rust/Go Lerd framework definitions, and the Lerd service catalogue. Use when the Laravel installer, Lerd, a Lerd framework, or the Lerd service store changes."
+description: "Keeps the generated application and package scripts in sync with the Laravel CLI, the legacy Laravel installer, Lerd, the Rust/Go Lerd framework definitions, and the Lerd service catalogue. Use when the Laravel CLI, the Laravel installer, Lerd, a Lerd framework, or the Lerd service store changes."
 license: MIT
 metadata:
   author: wilsenhc
@@ -25,7 +25,8 @@ A step is complete only when every affected stub, action, request, controller, M
 
 | Area | Read |
 |---|---|
-| Laravel installer | `vendor/laravel/installer/src/NewCommand.php` (`configure()`), `PackageCommand.php`, `composer show laravel/installer` |
+| Laravel CLI (new) | Source: <https://github.com/laravel/cli> — `src/new/php.rs` (`PhpOptions`), `src/new/starter.rs`, `src/main.rs`, `AGENTS.md`. Tags and release notes: <https://github.com/laravel/cli-releases>. Installed host binary: `laravel --version` (starts with `Laravel CLI`) |
+| Laravel installer (legacy) | `vendor/laravel/installer/src/NewCommand.php` (`configure()`), `PackageCommand.php`, `composer show laravel/installer` |
 | Lerd CLI | `lerd --version`, `lerd new --help`, `lerd worker --help`, `lerd service search`, `lerd framework list` |
 | Lerd frameworks | `~/.local/share/lerd/frameworks/laravel@13.yaml`, `laravel-rust@0.yaml`, `laravel-go@0.yaml` |
 | Lerd service store | `lerd service search`, `~/.local/share/lerd/service-presets`, `~/.config/lerd/services`, `lerd-env/services` |
@@ -37,18 +38,26 @@ A step is complete only when every affected stub, action, request, controller, M
 
 ```bash
 composer show laravel/installer
+laravel --version
 lerd --version
 lerd service search
 lerd framework list
 ```
 
-Run `composer update laravel/installer` when the installer changes. Run `lerd framework update` when a framework definition changes. The Laravel installer is the source of truth for `laravel new` and `laravel package`; Lerd is the source of truth for services and the Rust/Go host-proxy setup.
+`laravel --version` is the new CLI when it starts with `Laravel CLI`; a legacy installer reports an installer version. Run `composer update laravel/installer` when the installer changes. Run `lerd framework update` when a framework definition changes. Lerd is the source of truth for services and the Rust/Go host-proxy setup.
 
-## 2. Review the Laravel installer
+There are two Laravel scaffolders and they are not interchangeable:
 
-Inspect `NewCommand::configure()` for every option, and `PackageCommand::configure()` for the package builder. Compare against `BuildOptions` and the action.
+- **Laravel CLI (new, Rust binary).** Scaffolds PHP, Rust, and Go from one `laravel new`, runs app commands, and has agent mode. Source is `laravel/cli`; only its tags, installers, and release notes live in `laravel/cli-releases`. It has no `package` command and, on purpose, no `--git`, `--branch`, `--dev`, `--github`, `--organization`, or pnpm/Bun/Yarn options.
+- **Laravel installer (legacy, Composer package).** The package Charter actually installs with `lerd composer global require laravel/installer`. It owns `laravel package` and is what a generated script's `laravel new` runs today.
 
-Current `laravel new` contract (installer v5.33):
+Charter currently drives the legacy installer for both builders. The new CLI is the direction of travel for `laravel new`; when the stubs move to it, pass `--php`, `--rust`, or `--go` to skip the language prompt, and note that agent mode skips every prompt and prints one JSON line instead.
+
+## 2. Review the Laravel CLI and installer
+
+For PHP, read `src/new/php.rs` (`PhpOptions`) in `laravel/cli`; it is a port of `NewCommand::configure()` and drifts on purpose. For packaging, read `PackageCommand::configure()` in the installed legacy installer. Compare both against `BuildOptions` and the action.
+
+Current `laravel new` contract (installer v5.33; identical set in Laravel CLI 0.5.x minus the noted omissions):
 
 ```text
 --dev --git --branch --github --organization
@@ -61,9 +70,11 @@ Current `laravel new` contract (installer v5.33):
 --force
 ```
 
-Charter passes `--no-node` and `--no-interaction` itself. It does not pass `--database` because Lerd owns the database, does not pass a PHP-version flag because `laravel new` has none, and does not pass `--devcontainer` because Lerd has no devcontainer feature. It preserves starter kit, auth, testing, teams, boost, WorkOS, Livewire class components, and `--using`.
+The Laravel CLI port drops `--dev`, `--git`, `--branch`, `--github`, `--organization`, `--pnpm`, `--bun`, and `--yarn`; those will not come back (see its `AGENTS.md`). It adds `--php`, `--rust`, and `--go`. Charter keeps its own package-manager step, so the dropped pnpm/Bun/Yarn flags change nothing.
 
-If the installer adds a PHP-version flag, prefer it over the temporary `.php-version` directory. If it adds a package-manager flag, prefer it over the post-scaffold package-manager step.
+Charter passes `--no-node` and `--no-interaction` itself. It does not pass `--database` because Lerd owns the database, does not pass a PHP-version flag because neither scaffolder has one, and does not pass `--devcontainer` because Lerd has no devcontainer feature. It preserves starter kit, auth, testing, teams, boost, WorkOS, Livewire class components, and `--using`.
+
+If either scaffolder adds a PHP-version flag, prefer it over the temporary `.php-version` directory. Neither is expected to add a package-manager flag.
 
 ## 3. Review the PHP stub
 
@@ -100,6 +111,8 @@ The stubs must match:
 - `setup` → the explicit migrate command (`cargo run -- migrate`, `go run . migrate`).
 
 After `lerd link --yes` and `lerd restart`, install dependencies, run `lerd setup`, migrate, then start every worker.
+
+The new Laravel CLI can also scaffold Rust and Go (`laravel new --rust` / `--go`), but it knows nothing about Lerd. Charter keeps using Lerd's `dev_server.create` host-proxy contract so the generated `.lerd.yaml`, services, and workers come from the framework definition, not from the CLI.
 
 ## 5. Review the Lerd service catalogue
 
@@ -152,7 +165,7 @@ When a service is added:
 
 ## 6. Review the package stub
 
-`build-package.sh` runs `laravel package` through the `laravel` shim. Keep the PHP pin in a temporary `.php-version` directory and redirect stdin from `/dev/null`.
+`build-package.sh` runs `laravel package` through the `laravel` shim. Keep the PHP pin in a temporary `.php-version` directory and redirect stdin from `/dev/null`. The new Laravel CLI has no `package` command, so this stays on the legacy installer until it gains one.
 
 Arguments are built with `set --`; each metadata value is escaped by `BuildPackageScriptAction::quote()` for double-quoted shell context. Do not reintroduce a prebuilt `$options` string or `\"` fragments. Features are filtered against `AVAILABLE_PACKAGE_FEATURES`.
 
