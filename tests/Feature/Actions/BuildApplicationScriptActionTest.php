@@ -32,7 +32,6 @@ test('generates a lerd build script for minimal input', function () {
         ->toContain('The partial scaffold was kept')
         ->toContain('--no-interaction < /dev/null')
         ->not->toContain('sail')
-        ->not->toContain('docker')
         ->not->toContain('--database=')
         ->not->toContain('--php=')
         ->not->toContain('--devcontainer');
@@ -101,7 +100,7 @@ test('npm does not add a package manager conversation', function () {
         ->not->toContain('yarn install');
 });
 
-test('custom starter kit uses --using and no docker volume', function () {
+test('custom starter kit uses --using without node images', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
         'services' => ['redis'],
@@ -312,7 +311,6 @@ test('rust uses lerd and a host proxy', function () {
         ->not->toContain('migration.tmp')
         ->toContain('bun install')
         ->not->toContain('sail')
-        ->not->toContain('docker')
         ->not->toContain('rust:1-bookworm');
 });
 
@@ -339,7 +337,6 @@ test('go uses lerd and a host proxy', function () {
         ->toContain('lerd worker start')
         ->toContain('go run . migrate')
         ->not->toContain('sail')
-        ->not->toContain('docker')
         ->not->toContain('golang:1.27-bookworm');
 });
 

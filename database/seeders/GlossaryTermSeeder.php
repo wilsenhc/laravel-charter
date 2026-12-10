@@ -27,5 +27,10 @@ class GlossaryTermSeeder extends Seeder
                 ]
             );
         }
+
+        // The JSON file is the content source, so drop terms removed from it.
+        if ($terms !== []) {
+            GlossaryTerm::whereNotIn('slug', array_column($terms, 'slug'))->delete();
+        }
     }
 }

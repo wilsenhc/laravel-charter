@@ -104,7 +104,7 @@ const opencodeConfig = computed(() =>
                         data-slot="tool-command"
                         class="code-scroll mb-3 overflow-x-auto font-mono text-xs text-foreground"
                     >
-build-application --name my-app --language php --services '["pgsql","redis"]' --frontend vue --php 8.5</pre>
+build-application --name my-app --language php --services '["postgres","redis"]' --frontend vue --php 8.5</pre>
                     <Link
                         :href="`/${locale}/application`"
                         class="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"

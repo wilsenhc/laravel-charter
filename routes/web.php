@@ -15,6 +15,40 @@ use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
+/**
+ * Slugs that changed when the content moved from Laravel Sail to Lerd.
+ */
+$legacySlugs = [
+    'glossary' => [
+        'laravel-sail' => 'lerd',
+        'mongodb' => 'mongo',
+        'pgsql' => 'postgres',
+    ],
+    'guides' => [
+        'laravel-sail-with-livewire' => 'laravel-lerd-with-livewire',
+        'laravel-sail-with-mailpit' => 'laravel-lerd-with-mailpit',
+        'laravel-sail-with-meilisearch' => 'laravel-lerd-with-meilisearch',
+        'laravel-sail-with-mysql' => 'laravel-lerd-with-mysql',
+        'laravel-sail-with-postgresql' => 'laravel-lerd-with-postgresql',
+        'laravel-sail-with-react' => 'laravel-lerd-with-react',
+        'laravel-sail-with-redis' => 'laravel-lerd-with-redis',
+        'laravel-sail-with-vue' => 'laravel-lerd-with-vue',
+    ],
+    'compare' => [
+        'mysql-vs-pgsql' => 'mysql-vs-postgres',
+    ],
+];
+
+foreach ($legacySlugs as $section => $redirects) {
+    foreach ($redirects as $from => $to) {
+        Route::redirect("/{$section}/{$from}", "/{$section}/{$to}", 301);
+
+        foreach (Locale::codes() as $locale) {
+            Route::redirect("/{$locale}/{$section}/{$from}", "/{$locale}/{$section}/{$to}", 301);
+        }
+    }
+}
+
 Route::prefix('{locale}')
     ->whereIn('locale', Locale::codes())
     ->group(function () {

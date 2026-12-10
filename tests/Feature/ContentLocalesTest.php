@@ -16,7 +16,7 @@ function glossaryTranslations(string $locale): array
             'question' => 'What is the English term?',
             'summary' => 'English summary.',
             'definition' => 'English definition.',
-            'sail_integration' => 'English sail integration.',
+            'lerd_integration' => 'English Lerd integration.',
         ];
     }
 
@@ -25,7 +25,7 @@ function glossaryTranslations(string $locale): array
         'question' => '¿Qué es el término español?',
         'summary' => 'Resumen en español.',
         'definition' => 'Definición en español.',
-        'sail_integration' => 'Integración en español.',
+        'lerd_integration' => 'Integración con Lerd en español.',
     ];
 }
 
@@ -42,7 +42,7 @@ it('returns 404 for glossary terms without a full translation in the requested l
                 'question' => '',
                 'summary' => '',
                 'definition' => '',
-                'sail_integration' => '',
+                'lerd_integration' => '',
             ],
         ],
     ]);
@@ -67,7 +67,7 @@ it('excludes untranslated glossary terms from the localized index and sitemap', 
                 'question' => '',
                 'summary' => '',
                 'definition' => '',
-                'sail_integration' => '',
+                'lerd_integration' => '',
             ],
         ],
     ]);

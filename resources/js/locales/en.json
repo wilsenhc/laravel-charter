@@ -26,12 +26,12 @@
     "hero": {
         "application": {
             "title": "Laravel app, one command.",
-            "description": "Pick PHP, Rust, or Go, then choose your stack and tooling. Copy one command; Charter creates the app and sets up its dev environment."
+            "description": "Pick PHP, Rust, or Go, then choose your stack and tooling. Copy one command; Charter creates the app and configures its Lerd environment."
         },
         "package": {
             "title": "Laravel package, one command.",
             "description": "Pick features, add metadata, copy one command; Lerd runs the one-time scaffold.",
-            "lerd_notice": "Lerd runs the one-time scaffold. Packages do not need a Sail or Docker setup."
+            "lerd_notice": "Lerd runs the one-time scaffold. Packages need no site, services, or lerd link."
         }
     },
     "form": {
@@ -126,7 +126,7 @@
         "a2_url": "github.com/tnylea/laravel-new",
         "a2_suffix": ". Heads-up: since community kits are community-maintained, some may not be fully supported and installation can occasionally hit a snag.",
         "q3": "What services does Charter support?",
-        "a3": "Charter supports the Lerd service catalogue: MySQL, PostgreSQL, MariaDB, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, and Gotenberg. Toggle any of them and the generated .lerd.yaml includes only what you need.",
+        "a3": "Charter covers the Lerd service catalogue: MySQL, MariaDB, PostgreSQL (with pgvector and TimescaleDB variants), SQLite, MongoDB, ClickHouse, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, SpamAssassin, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg, mosparo, Umami, and the admin UIs (Adminer, phpMyAdmin, pgAdmin, RedisInsight, Mongo Express, Elasticvue, Kafka UI, OpenSearch Dashboards, Typesense Dashboard). Toggle any of them and the generated .lerd.yaml includes only what you need.",
         "q4": "What additional options does Charter support?",
         "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Livewire class components. Node.js is always handled by Lerd, so there is no skip-Node option.",
         "q5": "Can I modify the generated command?",
@@ -159,7 +159,8 @@
     },
     "footer": {
         "disclaimer": "This project is NOT affiliated with, endorsed by, or sponsored by Laravel or Laravel Holdings Inc.",
-        "acknowledgements_prefix": "Builds upon the ideas and implementations of",
+        "environment": "Charter runs on Lerd, the Podman-powered local development environment, and generates commands for it.",
+        "acknowledgements_prefix": "Originally inspired by",
         "acknowledgements_and": "and",
         "acknowledgements_suffix": "— credit to the original authors.",
         "credit_prefix": "Built by",
@@ -167,7 +168,7 @@
     },
     "stats": {
         "title": "Usage Statistics",
-        "description": "Anonymous aggregate data from generated build commands. No personal or identifying information is collected.",
+        "description": "Anonymous aggregate data from generated Lerd build commands. No personal or identifying information is collected.",
         "total_apps": "Total Apps",
         "total_packages": "Total Packages",
         "applications_section": "Applications",
@@ -228,7 +229,7 @@
         "sections": [
             {
                 "heading": "Information We Collect",
-                "content": "Charter for Laravel collects anonymous configuration options for statistics purposes to understand which features are most popular. No personal or identifying information is ever collected, stored, or transmitted. You can verify this by reviewing the source code on GitHub."
+                "content": "Charter for Laravel is a command builder for Laravel applications and packages on Lerd. It collects anonymous configuration options for statistics purposes to understand which features are most popular. No personal or identifying information is ever collected, stored, or transmitted. You can verify this by reviewing the source code on GitHub."
             },
             {
                 "heading": "How We Use Information",
@@ -269,7 +270,7 @@
             },
             {
                 "heading": "Description of Service",
-                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel application and package commands. The Service is provided \"as is\" without any warranty, express or implied."
+                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel application and package commands that run on Lerd. The Service is provided \"as is\" without any warranty, express or implied."
             },
             {
                 "heading": "Anonymous Usage Statistics",
@@ -326,7 +327,7 @@
     "mcp": {
         "title": "Model Context Protocol (MCP)",
         "meta_description": "Use Charter for Laravel via the Model Context Protocol (MCP). Connect your AI coding assistant to scaffold Laravel applications and packages directly.",
-        "description": "Charter for Laravel exposes an MCP server so your AI coding assistant can scaffold Laravel applications and packages on demand.",
+        "description": "Charter for Laravel exposes an MCP server so your AI coding assistant can scaffold Laravel applications and packages with Lerd on demand.",
         "available_tools": "Available Tools",
         "configuration": "Configuration",
         "configuration_description": "Add the following configuration to your MCP client to connect to the Charter for Laravel server.",

@@ -199,7 +199,7 @@ php artisan db:seed --class=GuideSeeder --force
 
 **Why the seeders.** `GlossaryTermSeeder`, `ComparisonSeeder` and `GuideSeeder` use `updateOrCreate`, so they are idempotent and safe on every deploy. They read `database/data/glossary-terms.json`, `database/data/comparisons.json` and `database/data/guides.json`. Without them `/glossary` renders an empty list, `/guides` renders an empty list, every `/glossary/{term}`, `/compare/{slug}` and `/guides/{guide}` returns 404, the sitemap loses those URLs, and `/llms.txt` returns nothing useful. Each seeder reads its file with a `?: '[]'` fallback, so a missing file fails silently rather than loudly.
 
-The live site currently carries this content because it was seeded once by hand, not on every deploy. That means it survives code deploys but **not a database being recreated**. Adding these two lines makes that self-healing.
+The live site currently carries this content because it was seeded once by hand, not on every deploy. That means it survives code deploys but **not a database being recreated**. Adding these seeder lines makes that self-healing.
 
 Do **not** run `DatabaseSeeder` — it also inserts 300 fake application statistics and 100 fake package statistics, which is demo data.
 
@@ -302,14 +302,14 @@ curl -i https://charter.example.com/
 curl -s https://charter.example.com/application | grep -o 'build/assets/[^"]*\.js' | head -3
 
 # The generated script is produced and is real shell.
-curl -s 'https://charter.example.com/application/build?name=verify&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | head -5
+curl -s 'https://charter.example.com/application/build?name=verify&services=postgres,redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | head -5
 
 # The package builder.
 curl -s 'https://charter.example.com/package/build?name=verify&features=config,routes,migrations,commands&php=8.5' | head -5
 
 # Glossary and comparisons are seeded, not empty.
 curl -s https://charter.example.com/glossary | grep -c 'glossary/'
-curl -s -o /dev/null -w '%{http_code}\n' https://charter.example.com/compare/mysql-vs-pgsql
+curl -s -o /dev/null -w '%{http_code}\n' https://charter.example.com/compare/mysql-vs-postgres
 
 # Sitemap lists the seeded content.
 curl -s https://charter.example.com/sitemap.xml | grep -c '<loc>'
@@ -329,7 +329,7 @@ curl -s -X POST https://charter.example.com/mcp/charter \
 curl -s -X POST https://charter.example.com/mcp/charter \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"build-application","arguments":{"name":"verify","services":["pgsql"],"php":"8.5","testing":"pest","boost":true}}}'
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"build-application","arguments":{"name":"verify","services":["postgres"],"php":"8.5","testing":"pest","boost":true}}}'
 ```
 
 Then confirm, in order:

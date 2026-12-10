@@ -119,7 +119,7 @@ const presetDatabaseService = [...presetServices]
     .reverse()
     .find(isDatabaseService) as AvailableDatabaseDriver | undefined;
 
-// The database is the single control for the primary driver; its Sail service
+// The database is the single control for the primary driver; its Lerd service
 // follows it. Service chips hold everything else.
 const selectedDatabase = ref<AvailableDatabaseDriver | 'none'>(
     preset.database ?? 'none',

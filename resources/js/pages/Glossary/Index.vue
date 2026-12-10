@@ -15,10 +15,11 @@ const categoryOrder: Record<string, number> = {
     Concept: 0,
     Service: 1,
     Database: 2,
-    'Starter Kit': 3,
-    Testing: 4,
-    Auth: 5,
-    Runtime: 6,
+    'Admin UI': 3,
+    'Starter Kit': 4,
+    Testing: 5,
+    Auth: 6,
+    Runtime: 7,
 };
 
 const grouped = computed(() => {

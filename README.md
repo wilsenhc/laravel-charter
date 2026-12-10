@@ -116,7 +116,7 @@ Setup instructions for Claude Code, Claude Desktop, and other MCP clients are on
 ## Learn the options
 
 - **[Glossary](https://laravelcharter.com/glossary)** — what each service, starter kit, and tool actually does.
-- **[Comparisons](https://laravelcharter.com/compare/mysql-vs-pgsql)** — MySQL vs MariaDB vs PostgreSQL, Redis vs Valkey, Pest vs PHPUnit, and more.
+- **[Comparisons](https://laravelcharter.com/compare/mysql-vs-postgres)** — MySQL vs MariaDB vs PostgreSQL, Redis vs Valkey, Pest vs PHPUnit, and more.
 - **[Usage statistics](https://laravelcharter.com/stats)** — anonymous aggregate counts of what the community builds. No personal data is collected.
 
 ## Self-hosting
@@ -128,7 +128,7 @@ The short version:
 1. Provision a **PostgreSQL** database. SQLite does not work in production — its filesystem is ephemeral and resets on every deploy.
 2. Set the **PHP version to 8.5** and turn **Use Octane as runtime** on.
 3. **Replace the build command** so it uses Bun instead of npm — Cloud defaults to npm for Laravel apps, and a `bun.lock` alone will not change that.
-4. Add a deploy command that runs `php artisan migrate --force` and the two content seeders.
+4. Add a deploy command that runs `php artisan migrate --force` and the three content seeders.
 5. Add a **queue worker** background process for the anonymous build-statistics jobs.
 
 Two things worth knowing before you start:
@@ -233,7 +233,7 @@ The MIT License (MIT). Please see [LICENSE.md](LICENSE.md).
 
 ## Acknowledgements
 
-This project is not a fork but builds upon the ideas and implementations of two projects:
+This project is not a fork but was originally inspired by two projects:
 
 - [laravel/sail-server](https://github.com/laravel/sail-server) — the official Laravel Sail server package.
 - [rogerio-pereira/laravel-sailor](https://github.com/rogerio-pereira/laravel-sailor) — a community project for scaffolding Laravel Sail applications.

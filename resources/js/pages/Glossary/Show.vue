@@ -14,7 +14,7 @@ interface GlossaryShowPageProps {
             question: string;
             summary: string;
             definition: string;
-            sail_integration: string;
+            lerd_integration: string;
         };
     };
     related: { slug: string; title: string; summary: string }[];
@@ -59,7 +59,7 @@ defineProps<GlossaryShowPageProps>();
             class="mb-8 max-w-prose space-y-4 text-sm leading-relaxed text-foreground/80"
         >
             <p>{{ entry.translations.definition }}</p>
-            <p>{{ entry.translations.sail_integration }}</p>
+            <p>{{ entry.translations.lerd_integration }}</p>
         </div>
 
         <div class="mb-8 rounded-lg border border-border bg-card p-6">

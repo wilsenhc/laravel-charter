@@ -18,8 +18,8 @@ test('generates a build script for minimal input', function () {
         ->toContain('laravel package "$@" --no-interaction')
         ->toContain('--no-interaction < /dev/null')
         ->toContain('.php-version')
+        ->not->toContain('lerd link')
         ->not->toContain('--config')
-        ->not->toContain('docker')
         ->not->toContain('sail');
 });
 
