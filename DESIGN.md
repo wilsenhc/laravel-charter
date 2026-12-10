@@ -199,7 +199,7 @@ Semantic color is reserved for inline state, chiefly inside the terminal panel a
 - **Display** (700, 30px, 1.2, -0.025em): the page title only ("Lerd app in one command").
 - **Headline** (600, 18px, 1.55, -0.025em): section headings such as "Frequently Asked Questions" and the MCP page's "Available Tools".
 - **Title** (500, 16px, 1.375): card titles ("Application", "Services", "Options"), nav wordmark, and command block headings in prose.
-- **Body** (400, 14px, 1.5): descriptions, hints, labels, and terminal output. Prose is capped at `max-w-prose` (65–75ch).
+- **Body** (400, 14px, 1.5): descriptions, hints, labels, and terminal output. Body prose is capped at `max-w-prose` (65–75ch); the hero description under the page title may span up to `max-w-4xl` so it fills the column.
 - **Label** (500, 14px, 1.4): field labels, buttons, chips, and nav links.
 - **Micro** (400, 12px, 1.5): legends, debug lines, Lerd notices, and the `#` configuration summary.
 - **Status** (500, 11px, 1, 0.05em, uppercase): `[READY]` / `[FIX FIELDS]` only.
