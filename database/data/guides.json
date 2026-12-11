@@ -11,7 +11,8 @@
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-mysql",
@@ -66,7 +67,8 @@
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-postgresql",
@@ -121,7 +123,8 @@
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-postgresql",
@@ -176,7 +179,8 @@
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-redis"
@@ -230,7 +234,8 @@
       "frontend": "none",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-postgresql",
@@ -282,7 +287,8 @@
       "auth": "laravel",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-react",
@@ -334,7 +340,8 @@
       "auth": "laravel",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-vue",
@@ -386,7 +393,8 @@
       "auth": "laravel",
       "testing": "pest",
       "javascript": "bun",
-      "php": "8.5"
+      "php": "8.5",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-vue",
@@ -439,7 +447,8 @@
       "services": [
         "redis"
       ],
-      "database": "postgres"
+      "database": "postgres",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-go",
@@ -492,7 +501,8 @@
       "services": [
         "redis"
       ],
-      "database": "postgres"
+      "database": "postgres",
+      "environment": "lerd"
     },
     "related": [
       "laravel-lerd-with-rust",
@@ -536,50 +546,529 @@
     }
   },
   {
-    "slug": "laravel-package-with-commands-and-migrations",
-    "category": "Package",
-    "app_name": "my-package",
+    "slug": "laravel-sail-with-postgresql",
+    "category": "Application",
+    "app_name": "my-pg-app",
     "builder_params": {
-      "features": [
-        "config",
-        "routes",
-        "migrations",
-        "commands"
+      "services": [
+        "postgres"
       ],
-      "php": "8.5"
+      "database": "postgres",
+      "frontend": "none",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
     },
-    "related": [],
+    "related": [
+      "laravel-sail-with-mysql",
+      "laravel-sail-with-redis"
+    ],
     "translations": {
       "en": {
-        "title": "Laravel Package with Commands & Migrations — Guide",
-        "meta_description": "Bootstrap a Laravel package with config, routes, migrations and Artisan commands using the Charter package builder: what each feature generates and what runs next.",
-        "heading": "Build a Laravel package with commands and migrations",
-        "problem": "Artisan commands and database migrations are what separate a utility script from a real Laravel package. Charter scaffolds the whole package skeleton with those features already wired into the service provider.",
+        "title": "Laravel on Sail with PostgreSQL — Setup Guide",
+        "meta_description": "Scaffold Laravel with Sail and PostgreSQL: the generated compose.yaml, the Docker services, and the first commands.",
+        "heading": "Run Laravel with PostgreSQL on Sail",
+        "problem": "PostgreSQL is the right default for JSONB, window functions, PostGIS, and strict transactions. Sail runs it as a Docker service and wires the connection when you install it.",
         "notes": [
-          "Each selected feature adds a folder and its registration to the package skeleton: config publishes a config file, routes registers a route file, migrations adds a database/migrations folder, and commands generates an Artisan command with its registration.",
-          "Package metadata — composer name (vendor/package), author, vendor namespace, class name — is filled in on the builder form and applied to composer.json and the generated service provider.",
-          "The boost-skill feature is optional: it adds agent guidance files so Laravel Boost knows how to work with your package."
+          "Charter scaffolds the app with the Laravel installer, then runs `php artisan sail:install --with=pgsql` and builds the containers.",
+          "`sail up -d` starts the containers and writes `DB_CONNECTION=pgsql` and `DB_HOST=pgsql` to `.env`.",
+          "`sail psql` opens the database shell."
         ],
         "steps": [
-          "Open the package builder with the preset below and copy the generated command",
-          "Run it — the script creates the package skeleton with the features you selected",
-          "Inside the new package, run the test suite with vendor/bin/pest to confirm the skeleton works"
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Inspect it with `sail psql`.",
+          "Stop everything with `sail down` when you're done."
         ]
       },
       "es": {
-        "title": "Paquete Laravel con comandos y migraciones — Guía",
-        "meta_description": "Arranca un paquete Laravel con config, routes, migraciones y comandos Artisan usando el package builder de Charter: qué genera cada feature y qué va después.",
-        "heading": "Crea un paquete Laravel con comandos y migraciones",
-        "problem": "Los comandos Artisan y las migraciones son lo que separa un script de utilidad de un paquete Laravel real. Charter genera el esqueleto completo del paquete con esas features ya conectadas al service provider.",
+        "title": "Laravel en Sail con PostgreSQL — Guía de configuración",
+        "meta_description": "Crea Laravel con Sail y PostgreSQL: el compose.yaml generado, los servicios Docker y los primeros comandos.",
+        "heading": "Ejecuta Laravel con PostgreSQL en Sail",
+        "problem": "PostgreSQL es la opción correcta para JSONB, window functions, PostGIS y transacciones estrictas. Sail lo ejecuta como servicio Docker y conecta la configuración al instalarlo.",
         "notes": [
-          "Cada feature seleccionada añade una carpeta y su registro al esqueleto: config publica un archivo de configuración, routes registra un archivo de rutas, migrations añade la carpeta database/migrations y commands genera un comando Artisan con su registro.",
-          "Los metadatos del paquete — nombre composer (vendor/package), autor, vendor namespace, nombre de clase — se rellenan en el formulario del builder y se aplican a composer.json y al service provider generado.",
-          "La feature boost-skill es opcional: añade archivos de guías para agentes para que Laravel Boost sepa trabajar con tu paquete."
+          "Charter crea la app con el instalador de Laravel, ejecuta `php artisan sail:install --with=pgsql` y construye los contenedores.",
+          "`sail up -d` arranca los contenedores y escribe `DB_CONNECTION=pgsql` y `DB_HOST=pgsql` en `.env`.",
+          "`sail psql` abre la consola de la base de datos."
         ],
         "steps": [
-          "Abre el package builder con el preset de abajo y copia el comando generado",
-          "Ejecútalo — el script crea el esqueleto del paquete con las features que seleccionaste",
-          "Dentro del paquete nuevo, ejecuta la suite de tests con vendor/bin/pest para confirmar que el esqueleto funciona"
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Inspecciónalo con `sail psql`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-mysql",
+    "category": "Application",
+    "app_name": "my-mysql-app",
+    "builder_params": {
+      "services": [
+        "mysql"
+      ],
+      "database": "mysql",
+      "frontend": "none",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-postgresql",
+      "laravel-sail-with-redis"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel on Sail with MySQL — Setup Guide",
+        "meta_description": "Scaffold Laravel with Sail and MySQL: the generated compose.yaml, the Docker services, and the first commands.",
+        "heading": "Run Laravel with MySQL on Sail",
+        "problem": "MySQL is the most widely deployed relational database and the default Laravel driver. Sail runs it as a Docker service and wires the connection when you install it.",
+        "notes": [
+          "Charter scaffolds the app with the Laravel installer, then runs `php artisan sail:install --with=mysql` and builds the containers.",
+          "`sail up -d` starts the containers and writes `DB_CONNECTION=mysql` and `DB_HOST=mysql` to `.env`.",
+          "`sail mysql` opens the database shell."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Inspect it with `sail mysql`.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel en Sail con MySQL — Guía de configuración",
+        "meta_description": "Crea Laravel con Sail y MySQL: el compose.yaml generado, los servicios Docker y los primeros comandos.",
+        "heading": "Ejecuta Laravel con MySQL en Sail",
+        "problem": "MySQL es la base de datos relacional más desplegada y el driver por defecto de Laravel. Sail lo ejecuta como servicio Docker y conecta la configuración al instalarlo.",
+        "notes": [
+          "Charter crea la app con el instalador de Laravel, ejecuta `php artisan sail:install --with=mysql` y construye los contenedores.",
+          "`sail up -d` arranca los contenedores y escribe `DB_CONNECTION=mysql` y `DB_HOST=mysql` en `.env`.",
+          "`sail mysql` abre la consola de la base de datos."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Inspecciónalo con `sail mysql`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-redis",
+    "category": "Application",
+    "app_name": "my-redis-app",
+    "builder_params": {
+      "services": [
+        "redis"
+      ],
+      "database": "postgres",
+      "frontend": "none",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-postgresql",
+      "laravel-sail-with-mailpit"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel on Sail with Redis — Setup Guide",
+        "meta_description": "Scaffold Laravel with Sail and Redis: the generated compose.yaml, the Docker services, and the first commands.",
+        "heading": "Run Laravel with Redis on Sail",
+        "problem": "Redis backs cache, queues and sessions without touching the database. Sail runs it as a Docker service and wires the connection when you install it.",
+        "notes": [
+          "Charter scaffolds the app with the Laravel installer, then runs `php artisan sail:install --with=redis,pgsql` and builds the containers.",
+          "`sail up -d` starts the containers and writes `REDIS_HOST=redis` to `.env`.",
+          "`sail redis` opens the Redis CLI."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Inspect it with `sail redis`.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel en Sail con Redis — Guía de configuración",
+        "meta_description": "Crea Laravel con Sail y Redis: el compose.yaml generado, los servicios Docker y los primeros comandos.",
+        "heading": "Ejecuta Laravel con Redis en Sail",
+        "problem": "Redis respalda caché, colas y sesiones sin tocar la base de datos. Sail lo ejecuta como servicio Docker y conecta la configuración al instalarlo.",
+        "notes": [
+          "Charter crea la app con el instalador de Laravel, ejecuta `php artisan sail:install --with=redis,pgsql` y construye los contenedores.",
+          "`sail up -d` arranca los contenedores y escribe `REDIS_HOST=redis` en `.env`.",
+          "`sail redis` abre la consola de Redis."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Inspecciónalo con `sail redis`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-mailpit",
+    "category": "Application",
+    "app_name": "my-mail-app",
+    "builder_params": {
+      "services": [
+        "mailpit"
+      ],
+      "database": "postgres",
+      "frontend": "none",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-redis"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel on Sail with Mailpit — Setup Guide",
+        "meta_description": "Scaffold Laravel with Sail and Mailpit: the generated compose.yaml, the Docker services, and the first commands.",
+        "heading": "Run Laravel with Mailpit on Sail",
+        "problem": "Mailpit catches every email your app sends so nothing reaches real people. Sail runs it as a Docker service and wires the connection when you install it.",
+        "notes": [
+          "Charter scaffolds the app with the Laravel installer, then runs `php artisan sail:install --with=mailpit,pgsql` and builds the containers.",
+          "`sail up -d` starts the containers and writes `MAIL_HOST=mailpit` and `MAIL_PORT=1025` to `.env`.",
+          "Mail is caught by Mailpit; open http://localhost:8025 to read it."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Mail is caught by Mailpit; open http://localhost:8025 to read it.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel en Sail con Mailpit — Guía de configuración",
+        "meta_description": "Crea Laravel con Sail y Mailpit: el compose.yaml generado, los servicios Docker y los primeros comandos.",
+        "heading": "Ejecuta Laravel con Mailpit en Sail",
+        "problem": "Mailpit captura cada correo que envía tu app para que nada llegue a personas reales. Sail lo ejecuta como servicio Docker y conecta la configuración al instalarlo.",
+        "notes": [
+          "Charter crea la app con el instalador de Laravel, ejecuta `php artisan sail:install --with=mailpit,pgsql` y construye los contenedores.",
+          "`sail up -d` arranca los contenedores y escribe `MAIL_HOST=mailpit` y `MAIL_PORT=1025` en `.env`.",
+          "Mailpit captura el correo; abre http://localhost:8025 para leerlo."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Mailpit captura el correo; abre http://localhost:8025 para leerlo.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-meilisearch",
+    "category": "Application",
+    "app_name": "my-search-app",
+    "builder_params": {
+      "services": [
+        "meilisearch"
+      ],
+      "database": "postgres",
+      "frontend": "none",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-postgresql",
+      "laravel-sail-with-redis"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel on Sail with Meilisearch — Setup Guide",
+        "meta_description": "Scaffold Laravel with Sail and Meilisearch: the generated compose.yaml, the Docker services, and the first commands.",
+        "heading": "Run Laravel with Meilisearch on Sail",
+        "problem": "Meilisearch gives Laravel Scout fast, typo-tolerant full-text search. Sail runs it as a Docker service and wires the connection when you install it.",
+        "notes": [
+          "Charter scaffolds the app with the Laravel installer, then runs `php artisan sail:install --with=meilisearch,pgsql` and builds the containers.",
+          "`sail up -d` starts the containers and writes `MEILISEARCH_HOST=http://meilisearch:7700` to `.env`.",
+          "The Meilisearch dashboard is at http://localhost:7700."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "The Meilisearch dashboard is at http://localhost:7700.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel en Sail con Meilisearch — Guía de configuración",
+        "meta_description": "Crea Laravel con Sail y Meilisearch: el compose.yaml generado, los servicios Docker y los primeros comandos.",
+        "heading": "Ejecuta Laravel con Meilisearch en Sail",
+        "problem": "Meilisearch le da a Laravel Scout búsqueda de texto rápida y tolerante a errores. Sail lo ejecuta como servicio Docker y conecta la configuración al instalarlo.",
+        "notes": [
+          "Charter crea la app con el instalador de Laravel, ejecuta `php artisan sail:install --with=meilisearch,pgsql` y construye los contenedores.",
+          "`sail up -d` arranca los contenedores y escribe `MEILISEARCH_HOST=http://meilisearch:7700` en `.env`.",
+          "El panel de Meilisearch está en http://localhost:7700."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "El panel de Meilisearch está en http://localhost:7700.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-vue",
+    "category": "Application",
+    "app_name": "my-vue-app",
+    "builder_params": {
+      "frontend": "vue",
+      "auth": "laravel",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-react",
+      "laravel-sail-with-livewire"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel with Vue on Sail — Setup Guide",
+        "meta_description": "Scaffold Laravel with the Vue starter kit and Sail: containers, Node tooling inside the container, and the first commands.",
+        "heading": "Run Laravel with Vue on Sail",
+        "problem": "Starter kits give you authentication, a frontend and common scaffolding out of the box. Sail runs the whole stack in Docker, so the app and its Node tooling share one environment.",
+        "notes": [
+          "Charter scaffolds the Vue starter kit, then runs `php artisan sail:install` and builds the containers.",
+          "`sail up -d` starts the app; `sail npm install` and `sail npm run dev` install and run the frontend inside the container."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Start the frontend with `sail npm run dev`.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel con Vue en Sail — Guía de configuración",
+        "meta_description": "Crea Laravel con el starter kit Vue y Sail: contenedores, tooling de Node dentro del contenedor y los primeros comandos.",
+        "heading": "Ejecuta Laravel con Vue en Sail",
+        "problem": "Los starter kits incluyen autenticación, frontend y scaffolding común. Sail ejecuta todo el stack en Docker, así que la app y el tooling de Node comparten un entorno.",
+        "notes": [
+          "Charter crea el starter kit Vue, ejecuta `php artisan sail:install` y construye los contenedores.",
+          "`sail up -d` arranca la app; `sail npm install` y `sail npm run dev` instalan y ejecutan el frontend dentro del contenedor."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Arranca el frontend con `sail npm run dev`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-react",
+    "category": "Application",
+    "app_name": "my-react-app",
+    "builder_params": {
+      "frontend": "react",
+      "auth": "laravel",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-vue",
+      "laravel-sail-with-livewire"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel with React on Sail — Setup Guide",
+        "meta_description": "Scaffold Laravel with the React starter kit and Sail: containers, Node tooling inside the container, and the first commands.",
+        "heading": "Run Laravel with React on Sail",
+        "problem": "Starter kits give you authentication, a frontend and common scaffolding out of the box. Sail runs the whole stack in Docker, so the app and its Node tooling share one environment.",
+        "notes": [
+          "Charter scaffolds the React starter kit, then runs `php artisan sail:install` and builds the containers.",
+          "`sail up -d` starts the app; `sail npm install` and `sail npm run dev` install and run the frontend inside the container."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Start the frontend with `sail npm run dev`.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel con React en Sail — Guía de configuración",
+        "meta_description": "Crea Laravel con el starter kit React y Sail: contenedores, tooling de Node dentro del contenedor y los primeros comandos.",
+        "heading": "Ejecuta Laravel con React en Sail",
+        "problem": "Los starter kits incluyen autenticación, frontend y scaffolding común. Sail ejecuta todo el stack en Docker, así que la app y el tooling de Node comparten un entorno.",
+        "notes": [
+          "Charter crea el starter kit React, ejecuta `php artisan sail:install` y construye los contenedores.",
+          "`sail up -d` arranca la app; `sail npm install` y `sail npm run dev` instalan y ejecutan el frontend dentro del contenedor."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Arranca el frontend con `sail npm run dev`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-livewire",
+    "category": "Application",
+    "app_name": "my-livewire-app",
+    "builder_params": {
+      "frontend": "livewire",
+      "auth": "laravel",
+      "testing": "pest",
+      "javascript": "bun",
+      "php": "8.5",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-vue",
+      "laravel-sail-with-react"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel with Livewire on Sail — Setup Guide",
+        "meta_description": "Scaffold Laravel with the Livewire starter kit and Sail: containers, Node tooling inside the container, and the first commands.",
+        "heading": "Run Laravel with Livewire on Sail",
+        "problem": "Starter kits give you authentication, a frontend and common scaffolding out of the box. Sail runs the whole stack in Docker, so the app and its Node tooling share one environment.",
+        "notes": [
+          "Charter scaffolds the Livewire starter kit, then runs `php artisan sail:install` and builds the containers.",
+          "`sail up -d` starts the app; `sail npm install` and `sail npm run dev` install and run the frontend inside the container."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the app at http://localhost.",
+          "Start the frontend with `sail npm run dev`.",
+          "Stop everything with `sail down` when you're done."
+        ]
+      },
+      "es": {
+        "title": "Laravel con Livewire en Sail — Guía de configuración",
+        "meta_description": "Crea Laravel con el starter kit Livewire y Sail: contenedores, tooling de Node dentro del contenedor y los primeros comandos.",
+        "heading": "Ejecuta Laravel con Livewire en Sail",
+        "problem": "Los starter kits incluyen autenticación, frontend y scaffolding común. Sail ejecuta todo el stack en Docker, así que la app y el tooling de Node comparten un entorno.",
+        "notes": [
+          "Charter crea el starter kit Livewire, ejecuta `php artisan sail:install` y construye los contenedores.",
+          "`sail up -d` arranca la app; `sail npm install` y `sail npm run dev` instalan y ejecutan el frontend dentro del contenedor."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre la app en http://localhost.",
+          "Arranca el frontend con `sail npm run dev`.",
+          "Detén todo con `sail down` al terminar."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-rust",
+    "category": "Application",
+    "app_name": "rust-app",
+    "builder_params": {
+      "language": "rust",
+      "javascript": "bun",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-go",
+      "laravel-sail-with-postgresql"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel for Rust in Docker — Setup Guide",
+        "meta_description": "Scaffold Laravel for Rust in a Docker container with your JavaScript tooling: the installer image, the build, and the first commands.",
+        "heading": "Run Laravel for Rust in Docker",
+        "problem": "Laravel for Rust runs natively, but its installer is easiest to run in a known-good Rust image. Charter scaffolds it in a Docker container and installs your JavaScript tooling; no Sail compose stack is used for non-PHP apps.",
+        "notes": [
+          "Charter runs the Laravel installer in a `rust:1-bookworm` container and scaffolds the app.",
+          "Your selected JavaScript package manager is installed and the assets are built inside the same container."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the project directory.",
+          "Start the server with `cargo run -- serve`.",
+          "Run the frontend with `npm run dev`."
+        ]
+      },
+      "es": {
+        "title": "Laravel para Rust en Docker — Guía de configuración",
+        "meta_description": "Crea Laravel para Rust en un contenedor Docker con tu tooling de JavaScript: la imagen del instalador, el build y los primeros comandos.",
+        "heading": "Ejecuta Laravel para Rust en Docker",
+        "problem": "Laravel para Rust se ejecuta de forma nativa, pero su instalador es más fácil de correr en una imagen Rust conocida. Charter lo crea en un contenedor Docker e instala tu tooling de JavaScript; las apps que no son PHP no usan un stack compose de Sail.",
+        "notes": [
+          "Charter ejecuta el instalador de Laravel en un contenedor `rust:1-bookworm` y crea la app.",
+          "Tu gestor de paquetes JavaScript se instala y los assets se construyen dentro del mismo contenedor."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre el directorio del proyecto.",
+          "Arranca el servidor con `cargo run -- serve`.",
+          "Ejecuta el frontend con `npm run dev`."
+        ]
+      }
+    }
+  },
+  {
+    "slug": "laravel-sail-with-go",
+    "category": "Application",
+    "app_name": "go-app",
+    "builder_params": {
+      "language": "go",
+      "javascript": "npm",
+      "environment": "sail"
+    },
+    "related": [
+      "laravel-sail-with-rust",
+      "laravel-sail-with-postgresql"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel for Go in Docker — Setup Guide",
+        "meta_description": "Scaffold Laravel for Go in a Docker container with your JavaScript tooling: the installer image, the build, and the first commands.",
+        "heading": "Run Laravel for Go in Docker",
+        "problem": "Laravel for Go runs natively, but its installer is easiest to run in a known-good Go image. Charter scaffolds it in a Docker container and installs your JavaScript tooling; no Sail compose stack is used for non-PHP apps.",
+        "notes": [
+          "Charter runs the Laravel installer in a `golang:1.27-bookworm` container and scaffolds the app.",
+          "Your selected JavaScript package manager is installed and the assets are built inside the same container."
+        ],
+        "steps": [
+          "Run the generated command from the builder.",
+          "Open the project directory.",
+          "Start the server with `go run .`.",
+          "Run the frontend with `npm run dev`."
+        ]
+      },
+      "es": {
+        "title": "Laravel para Go en Docker — Guía de configuración",
+        "meta_description": "Crea Laravel para Go en un contenedor Docker con tu tooling de JavaScript: la imagen del instalador, el build y los primeros comandos.",
+        "heading": "Ejecuta Laravel para Go en Docker",
+        "problem": "Laravel para Go se ejecuta de forma nativa, pero su instalador es más fácil de correr en una imagen Go conocida. Charter lo crea en un contenedor Docker e instala tu tooling de JavaScript; las apps que no son PHP no usan un stack compose de Sail.",
+        "notes": [
+          "Charter ejecuta el instalador de Laravel en un contenedor `golang:1.27-bookworm` y crea la app.",
+          "Tu gestor de paquetes JavaScript se instala y los assets se construyen dentro del mismo contenedor."
+        ],
+        "steps": [
+          "Ejecuta el comando generado desde el builder.",
+          "Abre el directorio del proyecto.",
+          "Arranca el servidor con `go run .`.",
+          "Ejecuta el frontend con `npm run dev`."
         ]
       }
     }

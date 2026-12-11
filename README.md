@@ -6,32 +6,29 @@
   <a href="https://github.com/wilsenhc/laravel-charter">Star on GitHub</a>
 </p>
 
-![](https://banners.beyondco.de/Charter%20for%20Laravel.png?theme=light&pattern=architect&style=style_1&description=A+visual+command+builder+for+Lerd&md=1&showWatermark=0&fontSize=100px&images=https%3A%2F%2Flaravel.com%2Fimg%2Flogomark.min.svg)
+![](https://banners.beyondco.de/Charter%20for%20Laravel.png?theme=light&pattern=architect&style=style_1&description=A+visual+command+builder+for+Lerd+and+Sail&md=1&showWatermark=0&fontSize=100px&images=https%3A%2F%2Flaravel.com%2Fimg%2Flogomark.min.svg)
 
 # Charter for Laravel
 
-**Visually configure a Laravel application in PHP, Rust, or Go, or a Laravel package, then generate a ready-to-run command.**
+**Visually configure a Laravel application in PHP, Rust, or Go, then generate a ready-to-run command.**
 
 [![CI](https://github.com/wilsenhc/laravel-charter/actions/workflows/ci.yml/badge.svg)](https://github.com/wilsenhc/laravel-charter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 [![Hosted at](https://img.shields.io/badge/hosted%20at-laravelcharter.com-ff4154)](https://laravelcharter.com)
 
-Picking the right options for a new Laravel project means holding a long list of CLI flags in your head. Charter turns that list into a form: choose PHP, Rust, or Go, then the services, starter kit, and tooling you want, and copy a single command that scaffolds the project. PHP applications come with [Lerd](https://lerd.sh) already installed and configured.
+Picking the right options for a new Laravel project means holding a long list of CLI flags in your head. Charter turns that list into a form: choose PHP, Rust, or Go, then the services, starter kit, and tooling you want, and copy a single command that scaffolds the project. PHP applications can be set up for [Lerd](https://lerd.sh) or [Laravel Sail](https://laravel.com/docs/sail).
 
 No account, no install, nothing to clean up.
 
 ## What Charter does
 
-Charter is a UI and a thin, transparent layer over Laravel's and Lerd's own tooling. It does not replace the Laravel CLI — it drives `laravel new` through [Lerd](https://lerd.sh), writes a committed `.lerd.yaml`, and shows you the exact script it will run. The package builder still uses the legacy `laravel/installer` because the Laravel CLI does not yet expose a `package` command.
-
-**Two builders, one hosted app:**
+Charter is a UI and a thin, transparent layer over Laravel's own tooling and the environment you pick. It does not replace the Laravel CLI — it drives `laravel new`, writes the environment's config (a committed `.lerd.yaml` for [Lerd](https://lerd.sh), `compose.yaml` for Sail), and shows you the exact script it will run.
 
 | Builder | What it scaffolds |
 | --- | --- |
-| **[Application builder](https://laravelcharter.com/application)** | Scaffold a PHP, Rust, or Go Laravel application with Lerd services, PHP version, database driver, starter kit, auth provider, testing framework, and feature flags. Rust and Go use Lerd's host-proxy setup and can use the same services. |
-| **[Package builder](https://laravelcharter.com/package)** | Bootstrap a Laravel package with the pieces you want — config, routes, views, translations, migrations, assets, commands, facade, and Boost skill — plus author and `vendor/package` metadata. |
+| **[Application builder](https://laravelcharter.com/application)** | Scaffold a PHP, Rust, or Go Laravel application with environment services, PHP version, database driver, starter kit, auth provider, testing framework, and feature flags. Rust and Go use Lerd's host-proxy setup on Lerd and Docker on Sail. |
 
-Every option the builders expose comes from Laravel's own CLI tooling, so the list stays honest as Laravel grows.
+Every option the builder exposes comes from Laravel's own CLI tooling, so the list stays honest as Laravel grows.
 
 <details>
 <summary><strong>Supported options today</strong></summary>
@@ -41,12 +38,12 @@ Every option the builders expose comes from Laravel's own CLI tooling, so the li
 | Language | PHP, Rust, Go |
 | PHP | 8.5, 8.4, 8.3 (PHP only) |
 | Database driver | MySQL, MariaDB, PostgreSQL, SQLite, or none |
-| Services | MongoDB, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg |
+| Services (Lerd) | MongoDB, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg |
+| Services (Sail) | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, RustFS, Mailpit, Mailtrap, RabbitMQ, Selenium, Soketi |
 | Starter kits | None, Livewire, Vue, React, Svelte, or a custom starter kit URL |
 | Authentication | None, Laravel, or WorkOS |
 | Testing | Pest or PHPUnit |
 | JavaScript runtime | npm, pnpm, Bun, or Yarn |
-| Package features | Config, routes, views, translations, migrations, assets, commands, facade, Boost skill |
 
 </details>
 
@@ -60,7 +57,7 @@ curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=ph
 
 **→ [laravelcharter.com/application](https://laravelcharter.com/application)**
 
-The script installs the Laravel CLI through Lerd's container. For PHP it scaffolds the application, writes `.lerd.yaml` with your services, and runs Lerd's link and setup steps; for Rust and Go it scaffolds the application, writes a host-proxy `.lerd.yaml`, and starts it through Lerd. It prints the next steps and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/privacy).
+The script sets up the environment you picked. On Lerd it installs the Laravel CLI through Lerd's container: for PHP it scaffolds the application, writes `.lerd.yaml` with your services, and runs Lerd's link and setup steps; for Rust and Go it scaffolds the application, writes a host-proxy `.lerd.yaml`, and starts it through Lerd. On Sail it scaffolds the application, installs Laravel Sail, writes `compose.yaml`, and builds the Docker containers. It prints the next steps and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/privacy).
 
 ## Examples
 
@@ -96,11 +93,7 @@ curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=ru
 curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=go&javascript=npm&database=postgres' | bash
 ```
 
-**A package with commands, migrations, routes, and config** — PHP 8.5
-
-```bash
-curl -fsSL 'https://laravelcharter.com/package/build?name=my-package&features=config,routes,migrations,commands&php=8.5' | bash
-```
+**→ [laravelcharter.com/application](https://laravelcharter.com/application)**
 
 > **Review before you pipe.** The generated output is a `bash` script served over HTTPS. Read it, or swap `| bash` for `curl -o build.sh && less build.sh`, if that is your habit.
 
@@ -109,7 +102,7 @@ curl -fsSL 'https://laravelcharter.com/package/build?name=my-package&features=co
 Charter ships a [Model Context Protocol](https://modelcontextprotocol.io) server so an agent can scaffold projects through the same code path as the web UI.
 
 - **Endpoint:** `https://laravelcharter.com/mcp/charter`
-- **Tools:** `build-application`, `build-package`
+- **Tools:** `build-application`
 
 Setup instructions for Claude Code, Claude Desktop, and other MCP clients are on the [MCP page](https://laravelcharter.com/mcp). The server is also part of this codebase — see [`app/Mcp`](app/Mcp) — so you can self-host it alongside Charter.
 
@@ -219,7 +212,7 @@ Contributions are welcome — translations, new services and starter kits, docum
 
 ## Project status
 
-Charter is actively maintained and in use in production at [laravelcharter.com](https://laravelcharter.com). The application builder, package builder, and MCP server are stable and covered by tests. Self-hosting is documented in [deployment.md](docs/deployment.md). For anything not covered here, [open an issue](https://github.com/wilsenhc/laravel-charter/issues).
+Charter is actively maintained and in use in production at [laravelcharter.com](https://laravelcharter.com). The application builder and MCP server are stable and covered by tests. Self-hosting is documented in [deployment.md](docs/deployment.md). For anything not covered here, [open an issue](https://github.com/wilsenhc/laravel-charter/issues).
 
 ## Support
 

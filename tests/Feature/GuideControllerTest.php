@@ -75,18 +75,19 @@ it('preselects the builder with the curated options', function () {
     get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-lerd-with-postgresql']))->assertSuccessful()->assertSeeHtml('"cta":{"type":"application","href":"\/en\/application?name=my-pg-app');
 });
 
-it('builds a package builder link for package guides', function () {
+it('pins the guide environment in the CTA link', function () {
     createGuide([
-        'slug' => 'laravel-package-with-commands-and-migrations',
-        'category' => 'Package',
-        'app_name' => 'my-package',
+        'slug' => 'laravel-sail-with-postgresql',
         'builder_params' => [
-            'features' => ['config', 'routes', 'migrations', 'commands'],
-            'php' => '8.5',
+            'environment' => 'sail',
+            'services' => ['redis'],
+            'database' => 'postgres',
         ],
     ]);
 
-    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-package-with-commands-and-migrations']))->assertSuccessful()->assertSeeHtml('"cta":{"type":"package","href":"\/en\/package?name=my-package');
+    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-sail-with-postgresql']))
+        ->assertSuccessful()
+        ->assertSeeHtml('environment=sail');
 });
 
 it('drops unsupported builder params from the CTA link', function () {

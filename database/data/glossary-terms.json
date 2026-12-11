@@ -1877,5 +1877,29 @@
         "lerd_integration": "Charter instala con Yarn después de `lerd link`; `lerd setup` construye los assets."
       }
     }
+  },
+  {
+    "slug": "sail",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "laravel-octane"
+    ],
+    "translations": {
+      "en": {
+        "title": "Sail",
+        "question": "What is Laravel Sail?",
+        "summary": "Sail is Laravel's official Docker development environment, shipped as a compose.yaml file and a sail CLI inside your project.",
+        "definition": "`composer require laravel/sail --dev` installs it, `php artisan sail:install --with=...` publishes `compose.yaml` and wires `.env`, and `sail up -d` starts the containers. Every service is a Docker container.",
+        "lerd_integration": "Charter generates a Sail command: it scaffolds the app, installs Sail with the selected services and PHP version, builds the containers, and prints the next steps."
+      },
+      "es": {
+        "title": "Sail",
+        "question": "¿Qué es Laravel Sail?",
+        "summary": "Sail es el entorno de desarrollo Docker oficial de Laravel: un archivo compose.yaml y una CLI sail dentro de tu proyecto.",
+        "definition": "`composer require laravel/sail --dev` lo instala, `php artisan sail:install --with=...` publica `compose.yaml` y configura `.env`, y `sail up -d` arranca los contenedores. Cada servicio es un contenedor Docker.",
+        "lerd_integration": "Charter genera un comando de Sail: crea la app, instala Sail con los servicios y la versión de PHP elegidos, construye los contenedores e imprime los siguientes pasos."
+      }
+    }
   }
 ]
