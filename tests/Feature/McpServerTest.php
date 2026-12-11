@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 use App\Jobs\RecordApplicationBuildStatJob;
-use App\Jobs\RecordPackageBuildStatJob;
 use App\Mcp\Servers\CharterServer;
 use App\Mcp\Tools\BuildApplicationTool;
-use App\Mcp\Tools\BuildPackageTool;
 use Illuminate\Support\Facades\Queue;
 
 describe('build-application tool', function () {
@@ -20,13 +18,13 @@ describe('build-application tool', function () {
             $response->assertHasErrors(['An application name is required']);
         });
 
-        test('services is required', function () {
+        test('services default to none', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
             ]);
 
-            $response->assertHasErrors();
-            $response->assertHasErrors(['At least one service must be specified']);
+            $response->assertOk();
+            $response->assertSee('services:');
         });
 
         test('rejects invalid name', function () {
@@ -130,15 +128,15 @@ describe('build-application tool', function () {
             $response->assertHasErrors(['only supported for PHP applications']);
         });
 
-        test('rejects sail services for rust and go', function () {
+        test('accepts lerd services for rust and go', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
                 'language' => 'go',
                 'services' => ['redis'],
             ]);
 
-            $response->assertHasErrors();
-            $response->assertHasErrors(['do not support Sail services']);
+            $response->assertOk();
+            $response->assertSee('- redis');
         });
 
         test('rejects invalid database driver', function () {
@@ -187,11 +185,11 @@ describe('build-application tool', function () {
 
         $response = CharterServer::tool(BuildApplicationTool::class, [
             'name' => 'my-app',
-            'services' => ['pgsql', 'redis'],
+            'services' => ['postgres', 'redis'],
         ]);
 
         $response->assertOk();
-        $response->assertSee('laravel new my-app');
+        $response->assertSee('laravel new "my-app"');
     });
 
     test('builds rust without requiring services', function () {
@@ -204,8 +202,8 @@ describe('build-application tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('--rust');
-        $response->assertSee('bun run dev');
+        $response->assertSee('npx --yes giget@2 gh:laravel/rust#0.x');
+        $response->assertSee('bun install');
         $response->assertDontSee('sail:install');
     });
 
@@ -218,29 +216,9 @@ describe('build-application tool', function () {
         ]);
 
         $response->assertOk();
-        $response->assertSee('--go');
-        $response->assertSee('npm run dev');
+        $response->assertSee('npx --yes giget@2 gh:laravel/go#0.x');
+        $response->assertSee('go run .');
     });
-
-    test('installs the GD extension for all starter kits', function (array $data) {
-        Queue::fake();
-
-        $response = CharterServer::tool(BuildApplicationTool::class, [
-            'name' => 'my-app',
-            'services' => ['redis'],
-            ...$data,
-        ]);
-
-        $response->assertOk();
-        $response->assertSee('install-php-extensions gd');
-    })->with([
-        'none' => [[]],
-        'livewire' => [['frontend' => 'livewire']],
-        'vue' => [['frontend' => 'vue']],
-        'react' => [['frontend' => 'react']],
-        'svelte' => [['frontend' => 'svelte']],
-        'custom' => [['frontend' => 'custom', 'using' => 'https://example.com/kit']],
-    ]);
 
     describe('stats', function () {
         test('records stats with all options', function () {
@@ -248,17 +226,15 @@ describe('build-application tool', function () {
 
             CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
-                'services' => ['pgsql', 'redis'],
+                'services' => ['postgres', 'redis'],
                 'frontend' => 'react',
                 'auth' => 'laravel',
                 'testing' => 'pest',
                 'javascript' => 'bun',
                 'php' => '8.5',
-                'database' => 'pgsql',
+                'database' => 'postgres',
                 'teams' => true,
                 'boost' => true,
-                'devcontainer' => true,
-                'no-node' => true,
             ]);
 
             Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
@@ -270,12 +246,12 @@ describe('build-application tool', function () {
                 && $job->data['testing_framework'] === 'pest'
                 && $job->data['teams'] === true
                 && $job->data['boost'] === true
-                && $job->data['devcontainer'] === true
-                && $job->data['no_node'] === true
+                && $job->data['devcontainer'] === false
+                && $job->data['no_node'] === false
                 && $job->data['livewire_class_components'] === false
-                && $job->data['database_driver'] === 'pgsql'
+                && $job->data['database_driver'] === 'postgres'
                 && $job->data['mcp_source'] === 'mcp'
-                && $job->services === ['pgsql', 'redis']);
+                && $job->services === ['postgres', 'redis']);
         });
 
         test('records defaults when no options provided', function () {
@@ -335,144 +311,6 @@ describe('build-application tool', function () {
                 && $job->data['javascript_runtime'] === 'bun'
                 && $job->data['mcp_source'] === 'mcp'
                 && $job->services === ['none']);
-        });
-    });
-});
-
-describe('build-package tool', function () {
-    describe('validation', function () {
-        test('name is required', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, []);
-
-            $response->assertHasErrors();
-            $response->assertHasErrors(['A package name is required']);
-        });
-
-        test('rejects invalid name', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'invalid name!',
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects invalid php version', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'php' => '7.4',
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects invalid feature', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'features' => ['invalid-feature'],
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects invalid package name format', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'package_name' => 'invalid',
-            ]);
-
-            $response->assertHasErrors();
-            $response->assertHasErrors(['vendor/package']);
-        });
-
-        test('rejects invalid author email', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'author_email' => 'not-an-email',
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects invalid vendor namespace', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'vendor_namespace' => 'invalid namespace!',
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects invalid class name', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'class_name' => 'invalid class!',
-            ]);
-
-            $response->assertHasErrors();
-        });
-
-        test('rejects too long description', function () {
-            $response = CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'package_description' => str_repeat('a', 501),
-            ]);
-
-            $response->assertHasErrors();
-        });
-    });
-
-    test('generates a build script for a valid request', function () {
-        Queue::fake();
-
-        $response = CharterServer::tool(BuildPackageTool::class, [
-            'name' => 'my-package',
-        ]);
-
-        $response->assertOk();
-        $response->assertSee('laravel package my-package');
-    });
-
-    describe('stats', function () {
-        test('records stats with all features', function () {
-            Queue::fake();
-
-            CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-                'features' => ['config', 'routes', 'views', 'translations', 'migrations', 'assets', 'commands', 'facade', 'boost-skill'],
-                'php' => '8.5',
-            ]);
-
-            Queue::assertPushed(RecordPackageBuildStatJob::class, fn (RecordPackageBuildStatJob $job) => $job->data['php_version'] === '8.5'
-                && $job->data['config'] === true
-                && $job->data['routes'] === true
-                && $job->data['views'] === true
-                && $job->data['translations'] === true
-                && $job->data['migrations'] === true
-                && $job->data['assets'] === true
-                && $job->data['commands'] === true
-                && $job->data['facade'] === true
-                && $job->data['boost_skill'] === true
-                && $job->data['mcp_source'] === 'mcp');
-        });
-
-        test('records no features when none selected', function () {
-            Queue::fake();
-
-            CharterServer::tool(BuildPackageTool::class, [
-                'name' => 'my-package',
-            ]);
-
-            Queue::assertPushed(RecordPackageBuildStatJob::class, fn (RecordPackageBuildStatJob $job) => $job->data['php_version'] === '8.5'
-                && $job->data['config'] === false
-                && $job->data['routes'] === false
-                && $job->data['views'] === false
-                && $job->data['translations'] === false
-                && $job->data['migrations'] === false
-                && $job->data['assets'] === false
-                && $job->data['commands'] === false
-                && $job->data['facade'] === false
-                && $job->data['boost_skill'] === false
-                && $job->data['mcp_source'] === 'mcp');
         });
     });
 });

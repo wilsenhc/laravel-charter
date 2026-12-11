@@ -4,7 +4,7 @@ This is the canonical, supported way to run Charter for Laravel in production. I
 
 If you deploy somewhere else — a VPS, Forge, a container platform — the [runtime requirements](#runtime-requirements) section still applies. Everything else in this document is Cloud-specific.
 
-> **Looking at `compose.yaml` instead?** That file is the local development environment: it bind-mounts your working tree and runs Octane with `--watch`. It is not a production recipe, and deploying it will not give you a working site.
+> **Looking at `.lerd.yaml` instead?** That file is the local development environment: it runs the site through Lerd and provisions its services. It is not a production recipe, and deploying it will not give you a working site.
 
 ---
 
@@ -188,17 +188,18 @@ Deploy commands run immediately before a deployment goes live. They must be non-
 
 ```sh
 php artisan migrate --force
+php artisan operations:run --force
 php artisan llms:clear
 php artisan db:seed --class=GlossaryTermSeeder --force
 php artisan db:seed --class=ComparisonSeeder --force
 php artisan db:seed --class=GuideSeeder --force
 ```
 
-The first two lines match the canonical deployment. `llms:clear` drops the cached `/llms.txt` output, which is regenerated per request from the glossary, comparison, and guide tables — it is the app-specific example of a deploy-time cache clear.
+`migrate` and `operations:run` match the canonical deployment. `operations:run` executes the one-time data operations in `operations/` and records completion in the `operations` table, so later deploys skip files that already ran. It must run after migrations and before any seeder that depends on the corrected data. `llms:clear` drops the cached `/llms.txt` output, which is regenerated per request from the glossary, comparison, and guide tables — it is the app-specific example of a deploy-time cache clear.
 
 **Why the seeders.** `GlossaryTermSeeder`, `ComparisonSeeder` and `GuideSeeder` use `updateOrCreate`, so they are idempotent and safe on every deploy. They read `database/data/glossary-terms.json`, `database/data/comparisons.json` and `database/data/guides.json`. Without them `/glossary` renders an empty list, `/guides` renders an empty list, every `/glossary/{term}`, `/compare/{slug}` and `/guides/{guide}` returns 404, the sitemap loses those URLs, and `/llms.txt` returns nothing useful. Each seeder reads its file with a `?: '[]'` fallback, so a missing file fails silently rather than loudly.
 
-The live site currently carries this content because it was seeded once by hand, not on every deploy. That means it survives code deploys but **not a database being recreated**. Adding these two lines makes that self-healing.
+The live site currently carries this content because it was seeded once by hand, not on every deploy. That means it survives code deploys but **not a database being recreated**. Adding these seeder lines makes that self-healing.
 
 Do **not** run `DatabaseSeeder` — it also inserts 300 fake application statistics and 100 fake package statistics, which is demo data.
 
@@ -301,14 +302,14 @@ curl -i https://charter.example.com/
 curl -s https://charter.example.com/application | grep -o 'build/assets/[^"]*\.js' | head -3
 
 # The generated script is produced and is real shell.
-curl -s 'https://charter.example.com/application/build?name=verify&services=pgsql,redis&frontend=none&database=pgsql&testing=pest&auth=laravel&boost&php=8.5' | head -5
+curl -s 'https://charter.example.com/application/build?name=verify&services=postgres,redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | head -5
 
 # The package builder.
 curl -s 'https://charter.example.com/package/build?name=verify&features=config,routes,migrations,commands&php=8.5' | head -5
 
 # Glossary and comparisons are seeded, not empty.
 curl -s https://charter.example.com/glossary | grep -c 'glossary/'
-curl -s -o /dev/null -w '%{http_code}\n' https://charter.example.com/compare/mysql-vs-pgsql
+curl -s -o /dev/null -w '%{http_code}\n' https://charter.example.com/compare/mysql-vs-postgres
 
 # Sitemap lists the seeded content.
 curl -s https://charter.example.com/sitemap.xml | grep -c '<loc>'
@@ -328,7 +329,7 @@ curl -s -X POST https://charter.example.com/mcp/charter \
 curl -s -X POST https://charter.example.com/mcp/charter \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"build-application","arguments":{"name":"verify","services":["pgsql"],"php":"8.5","testing":"pest","boost":true}}}'
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"build-application","arguments":{"name":"verify","services":["postgres"],"php":"8.5","testing":"pest","boost":true}}}'
 ```
 
 Then confirm, in order:

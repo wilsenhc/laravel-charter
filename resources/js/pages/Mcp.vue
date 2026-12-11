@@ -84,7 +84,7 @@ const opencodeConfig = computed(() =>
                 {{ t('mcp.title') }}
             </h1>
             <p
-                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+                class="mt-2.5 max-w-4xl text-sm leading-normal text-muted-foreground"
             >
                 {{ t('mcp.description') }}
             </p>
@@ -104,29 +104,12 @@ const opencodeConfig = computed(() =>
                         data-slot="tool-command"
                         class="code-scroll mb-3 overflow-x-auto font-mono text-xs text-foreground"
                     >
-build-application --name my-app --language php --services '["pgsql","redis"]' --frontend vue --php 8.5</pre>
+build-application --name my-app --language php --services '["postgres","redis"]' --frontend vue --php 8.5</pre>
                     <Link
                         :href="`/${locale}/application`"
                         class="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                     >
                         {{ t('nav.build_application') }}
-                    </Link>
-                </div>
-                <div class="rounded-lg border border-border bg-card p-4">
-                    <h3 class="mb-1 font-semibold">build-package</h3>
-                    <p class="mb-2 max-w-prose text-sm text-muted-foreground">
-                        {{ t('mcp.tool_package_desc') }}
-                    </p>
-                    <pre
-                        data-slot="tool-command"
-                        class="code-scroll mb-3 overflow-x-auto font-mono text-xs text-foreground"
-                    >
-build-package --name my-package --features '["config","routes"]' --author_name "Your Name"</pre>
-                    <Link
-                        :href="`/${locale}/package`"
-                        class="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                    >
-                        {{ t('nav.build_package') }}
                     </Link>
                 </div>
             </div>
@@ -256,10 +239,6 @@ build-package --name my-package --features '["config","routes"]' --author_name "
                 {{ t('mcp.how_to_use_prefix') }}
                 <code class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
                     >build-application</code
-                >
-                {{ t('mcp.how_to_use_or') }}
-                <code class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
-                    >build-package</code
                 >
                 {{ t('mcp.how_to_use_suffix') }}
             </p>

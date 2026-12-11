@@ -1,5 +1,5 @@
 const MCP_ENDPOINT = '/mcp/charter';
-const CHARTER_TOOL_NAMES = ['build-application', 'build-package'];
+const CHARTER_TOOL_NAMES = ['build-application'];
 
 interface ModelContextTool {
     name: string;

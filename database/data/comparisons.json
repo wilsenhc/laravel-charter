@@ -4,11 +4,13 @@
         "first_term_slug": "mysql",
         "second_term_slug": "mariadb",
         "category": "Database",
-        "related": ["mysql-vs-pgsql"],
+        "related": [
+            "mysql-vs-postgres"
+        ],
         "translations": {
             "en": {
                 "page_title": "MySQL vs MariaDB for Laravel",
-                "meta_description": "Compare MySQL vs MariaDB for your Laravel Sail project. Performance, compatibility, and ecosystem differences explained.",
+                "meta_description": "Compare MySQL vs MariaDB for your Laravel project with Lerd or Sail. Performance, compatibility, and ecosystem differences explained.",
                 "overview": {
                     "first": "MySQL is the most widely deployed relational database for Laravel, developed by Oracle. It's battle-tested and has the largest community support.",
                     "second": "MariaDB is a MySQL fork by the original MySQL developers, maintaining full compatibility while adding extra storage engines and optimizations."
@@ -18,7 +20,7 @@
                     "second": "MariaDB shows better performance in concurrent read/write workloads and complex queries with its Aria and MyRocks storage engines."
                 },
                 "ease_of_use": {
-                    "first": "MySQL is supported everywhere and has the most extensive documentation and tooling. Laravel defaults to MySQL settings.",
+                    "first": "MySQL is supported everywhere and has the most extensive documentation and tooling. Laravel supports MySQL out of the box.",
                     "second": "MariaDB is a drop-in replacement — Laravel connects to it using the same mysql driver with identical configuration."
                 },
                 "ecosystem": {
@@ -33,7 +35,7 @@
             },
             "es": {
                 "page_title": "MySQL vs MariaDB para Laravel",
-                "meta_description": "Compara MySQL vs MariaDB para tu proyecto Laravel Sail. Diferencias de rendimiento, compatibilidad y ecosistema.",
+                "meta_description": "Compara MySQL vs MariaDB para tu proyecto Laravel con Lerd o Sail. Diferencias de rendimiento, compatibilidad y ecosistema.",
                 "overview": {
                     "first": "MySQL es la base de datos relacional más usada para Laravel, desarrollada por Oracle. Es la opción más probada con el mayor soporte comunitario.",
                     "second": "MariaDB es un fork de MySQL por los desarrolladores originales, manteniendo compatibilidad total y añadiendo motores de almacenamiento adicionales."
@@ -43,7 +45,7 @@
                     "second": "MariaDB muestra mejor rendimiento en cargas de trabajo de lectura/escritura concurrentes y consultas complejas."
                 },
                 "ease_of_use": {
-                    "first": "MySQL está soportado en todas partes con la documentación y herramientas más extensas. Laravel usa configuración MySQL por defecto.",
+                    "first": "MySQL está soportado en todas partes con la documentación y herramientas más extensas. Laravel soporta MySQL de serie.",
                     "second": "MariaDB es un reemplazo directo — Laravel se conecta usando el mismo driver mysql con configuración idéntica."
                 },
                 "ecosystem": {
@@ -59,17 +61,19 @@
         }
     },
     {
-        "slug": "mysql-vs-pgsql",
+        "slug": "mysql-vs-postgres",
         "first_term_slug": "mysql",
-        "second_term_slug": "pgsql",
+        "second_term_slug": "postgres",
         "category": "Database",
-        "related": ["mysql-vs-mariadb"],
+        "related": [
+            "mysql-vs-mariadb"
+        ],
         "translations": {
             "en": {
                 "page_title": "MySQL vs PostgreSQL for Laravel",
-                "meta_description": "Compare MySQL vs PostgreSQL for your Laravel Sail project. Performance, feature set, and use case differences explained.",
+                "meta_description": "Compare MySQL vs PostgreSQL for your Laravel project with Lerd or Sail. Performance, feature set, and use case differences explained.",
                 "overview": {
-                    "first": "MySQL is a mature relational database with a focus on ease of use, speed, and reliability. It's the default choice for most Laravel applications.",
+                    "first": "MySQL is a mature relational database with a focus on ease of use, speed, and reliability. It's a common choice for Laravel applications.",
                     "second": "PostgreSQL is an advanced relational database with rich feature support, ACID compliance, and excellent concurrency handling."
                 },
                 "performance": {
@@ -77,7 +81,7 @@
                     "second": "PostgreSQL handles complex queries, concurrent writes, and large datasets more efficiently with its MVCC architecture and advanced query optimizer."
                 },
                 "ease_of_use": {
-                    "first": "Very straightforward. Laravel's default configuration targets MySQL, and most hosting platforms support it with one-click setup.",
+                    "first": "Very straightforward. Laravel supports MySQL out of the box, and the selected environment creates the database and writes the connection values.",
                     "second": "Slightly more configuration required. PostgreSQL uses different syntax for some operations (e.g., JSONB vs JSON). Laravel's Eloquent abstracts most differences."
                 },
                 "ecosystem": {
@@ -92,9 +96,9 @@
             },
             "es": {
                 "page_title": "MySQL vs PostgreSQL para Laravel",
-                "meta_description": "Compara MySQL vs PostgreSQL para tu proyecto Laravel Sail. Diferencias de rendimiento, funcionalidades y usos.",
+                "meta_description": "Compara MySQL vs PostgreSQL para tu proyecto Laravel con Lerd o Sail. Diferencias de rendimiento, funcionalidades y usos.",
                 "overview": {
-                    "first": "MySQL es una base de datos relacional madura centrada en facilidad de uso y velocidad. Es la opción por defecto para Laravel.",
+                    "first": "MySQL es una base de datos relacional madura centrada en facilidad de uso y velocidad. Es una opción habitual para Laravel.",
                     "second": "PostgreSQL es una base de datos relacional avanzada con rico soporte de funcionalidades y excelente concurrencia."
                 },
                 "performance": {
@@ -102,7 +106,7 @@
                     "second": "PostgreSQL maneja consultas complejas, escrituras concurrentes y grandes conjuntos de datos más eficientemente."
                 },
                 "ease_of_use": {
-                    "first": "Muy directa. Laravel configura MySQL por defecto y la mayoría del hosting lo soporta con instalación en un clic.",
+                    "first": "Muy directa. Laravel soporta MySQL de serie y el entorno seleccionado crea la base y escribe los valores de conexión.",
                     "second": "Configuración ligeramente más compleja. PostgreSQL usa sintaxis diferente para algunas operaciones."
                 },
                 "ecosystem": {
@@ -122,11 +126,13 @@
         "first_term_slug": "redis",
         "second_term_slug": "valkey",
         "category": "Service",
-        "related": ["meilisearch-vs-typesense"],
+        "related": [
+            "meilisearch-vs-typesense"
+        ],
         "translations": {
             "en": {
                 "page_title": "Redis vs Valkey for Laravel",
-                "meta_description": "Compare Redis vs Valkey for caching, sessions, and queues in your Laravel Sail project.",
+                "meta_description": "Compare Redis vs Valkey for caching, sessions, and queues in your Laravel project with Lerd or Sail.",
                 "overview": {
                     "first": "Redis is the industry-standard in-memory data store, used by Laravel for caching, sessions, queues, and broadcasting. It changed to a non-open-source license in 2024.",
                     "second": "Valkey is a fully Redis-compatible fork created after Redis's license change, backed by the Linux Foundation with full open-source licensing."
@@ -151,7 +157,7 @@
             },
             "es": {
                 "page_title": "Redis vs Valkey para Laravel",
-                "meta_description": "Compara Redis vs Valkey para caché, sesiones y colas en tu proyecto Laravel Sail.",
+                "meta_description": "Compara Redis vs Valkey para caché, sesiones y colas en tu proyecto Laravel con Lerd o Sail.",
                 "overview": {
                     "first": "Redis es el estándar de la industria en almacenes de datos en memoria. Cambió a una licencia no open-source en 2024.",
                     "second": "Valkey es un fork totalmente compatible con Redis creado tras el cambio de licencia, respaldado por la Linux Foundation."
@@ -181,11 +187,13 @@
         "first_term_slug": "meilisearch",
         "second_term_slug": "typesense",
         "category": "Service",
-        "related": ["redis-vs-valkey"],
+        "related": [
+            "redis-vs-valkey"
+        ],
         "translations": {
             "en": {
                 "page_title": "Meilisearch vs Typesense for Laravel",
-                "meta_description": "Compare Meilisearch vs Typesense for full-text search in your Laravel Sail application.",
+                "meta_description": "Compare Meilisearch vs Typesense for full-text search in your Laravel application with Lerd or Sail.",
                 "overview": {
                     "first": "Meilisearch is an open-source search engine focused on developer experience and instant search. It provides typo-tolerant search and automatic ranking.",
                     "second": "Typesense is an open-source search engine offering similar features with a focus on performance, vector search, and AI-powered recommendations."
@@ -210,7 +218,7 @@
             },
             "es": {
                 "page_title": "Meilisearch vs Typesense para Laravel",
-                "meta_description": "Compara Meilisearch vs Typesense para búsqueda de texto completo en tu aplicación Laravel Sail.",
+                "meta_description": "Compara Meilisearch vs Typesense para búsqueda de texto completo en tu aplicación Laravel con Lerd o Sail.",
                 "overview": {
                     "first": "Meilisearch es un motor de búsqueda centrado en la experiencia del desarrollador y búsqueda instantánea.",
                     "second": "Typesense ofrece funcionalidades similares con enfoque en rendimiento y búsqueda vectorial."
@@ -240,11 +248,14 @@
         "first_term_slug": "react",
         "second_term_slug": "vue",
         "category": "Starter Kit",
-        "related": ["livewire-vs-vue", "react-vs-svelte"],
+        "related": [
+            "livewire-vs-vue",
+            "react-vs-svelte"
+        ],
         "translations": {
             "en": {
                 "page_title": "React vs Vue for Laravel",
-                "meta_description": "Compare React vs Vue for your Laravel starter kit. Learn which frontend framework pairs best with your Laravel Sail project.",
+                "meta_description": "Compare React vs Vue for your Laravel starter kit. Learn which frontend framework pairs best with your Laravel project on Lerd or Sail.",
                 "overview": {
                     "first": "React is Meta's UI library with a component-based architecture, virtual DOM, and the largest JavaScript ecosystem.",
                     "second": "Vue.js is a progressive framework with reactive data binding and is the most popular frontend choice in the Laravel community."
@@ -299,7 +310,10 @@
         "first_term_slug": "livewire",
         "second_term_slug": "vue",
         "category": "Starter Kit",
-        "related": ["react-vs-vue", "react-vs-svelte"],
+        "related": [
+            "react-vs-vue",
+            "react-vs-svelte"
+        ],
         "translations": {
             "en": {
                 "page_title": "Livewire vs Vue for Laravel",
@@ -358,7 +372,10 @@
         "first_term_slug": "react",
         "second_term_slug": "svelte",
         "category": "Starter Kit",
-        "related": ["react-vs-vue", "livewire-vs-vue"],
+        "related": [
+            "react-vs-vue",
+            "livewire-vs-vue"
+        ],
         "translations": {
             "en": {
                 "page_title": "React vs Svelte for Laravel",
@@ -421,7 +438,7 @@
         "translations": {
             "en": {
                 "page_title": "Pest vs PHPUnit for Laravel",
-                "meta_description": "Compare Pest vs PHPUnit testing frameworks for Laravel. Which testing framework is right for your Sail project?",
+                "meta_description": "Compare Pest vs PHPUnit testing frameworks for Laravel. Which testing framework is right for your Lerd project?",
                 "overview": {
                     "first": "Pest is a modern PHP testing framework built on top of PHPUnit with expressive syntax, test datasets, and arch testing.",
                     "second": "PHPUnit is the classic xUnit testing framework for PHP with mature tooling and extensive assertion library."
@@ -476,11 +493,13 @@
         "first_term_slug": "bun",
         "second_term_slug": "npm",
         "category": "Runtime",
-        "related": ["npm-vs-pnpm"],
+        "related": [
+            "npm-vs-pnpm"
+        ],
         "translations": {
             "en": {
                 "page_title": "Bun vs npm for Laravel",
-                "meta_description": "Compare Bun vs npm for JavaScript runtime in your Laravel Sail project. Speed, compatibility, and features compared.",
+                "meta_description": "Compare Bun vs npm for JavaScript runtime in your Laravel project with Lerd or Sail. Speed, compatibility, and features compared.",
                 "overview": {
                     "first": "Bun is a fast, all-in-one JavaScript runtime, bundler, and package manager designed as a Node.js drop-in replacement using JavaScriptCore.",
                     "second": "npm is the default Node.js package manager, bundled with Node.js, and the traditional choice for Laravel asset management."
@@ -505,7 +524,7 @@
             },
             "es": {
                 "page_title": "Bun vs npm para Laravel",
-                "meta_description": "Compara Bun vs npm para tu proyecto Laravel Sail. Velocidad, compatibilidad y características.",
+                "meta_description": "Compara Bun vs npm para tu proyecto Laravel con Lerd o Sail. Velocidad, compatibilidad y características.",
                 "overview": {
                     "first": "Bun es un runtime JavaScript rápido, todo-en-uno, diseñado como reemplazo de Node.js usando JavaScriptCore.",
                     "second": "npm es el gestor de paquetes por defecto de Node.js y la opción tradicional para Laravel."
@@ -535,11 +554,13 @@
         "first_term_slug": "npm",
         "second_term_slug": "pnpm",
         "category": "Runtime",
-        "related": ["bun-vs-npm"],
+        "related": [
+            "bun-vs-npm"
+        ],
         "translations": {
             "en": {
                 "page_title": "npm vs pnpm for Laravel",
-                "meta_description": "Compare npm vs pnpm for JavaScript package management in your Laravel Sail project. Speed and disk usage compared.",
+                "meta_description": "Compare npm vs pnpm for JavaScript package management in your Laravel project with Lerd or Sail. Speed and disk usage compared.",
                 "overview": {
                     "first": "npm is the default Node.js package manager with flat dependency resolution and broadest ecosystem support.",
                     "second": "pnpm uses hard links and symlinks for efficient disk usage with strict dependency isolation and faster installs."
@@ -564,7 +585,7 @@
             },
             "es": {
                 "page_title": "npm vs pnpm para Laravel",
-                "meta_description": "Compara npm vs pnpm para gestión de paquetes JavaScript en Laravel Sail. Velocidad y uso de disco.",
+                "meta_description": "Compara npm vs pnpm para gestión de paquetes JavaScript en Lerd. Velocidad y uso de disco.",
                 "overview": {
                     "first": "npm es el gestor de paquetes por defecto de Node.js con resolución de dependencias plana.",
                     "second": "pnpm usa enlaces duros y simbólicos para eficiencia de disco con instalaciones más rápidas."

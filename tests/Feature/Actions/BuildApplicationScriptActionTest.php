@@ -6,44 +6,73 @@ use App\Actions\BuildApplicationScriptAction;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
-test('generates a build script for minimal input', function () {
+test('generates a lerd build script for minimal input', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'redis'],
+        'services' => ['postgres', 'redis'],
     ]);
 
     expect($script)
-        ->toContain('laravel new my-app')
-        ->toContain('sail:install --with=pgsql,redis')
-        ->toContain('--php=8.5')
-        ->toContain('--no-boost');
+        ->toContain('lerd --version')
+        ->toContain('lerd composer global require laravel/installer')
+        ->toContain('laravel new "my-app"')
+        ->toContain('--pest')
+        ->toContain('--no-boost')
+        ->toContain('--no-node')
+        ->toContain('--no-interaction')
+        ->toContain('php_version: "8.5"')
+        ->toContain('- postgres')
+        ->toContain('- redis')
+        ->toContain('lerd link')
+        ->toContain('lerd restart')
+        ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker list')
+        ->toContain('lerd worker start')
+        ->toContain('scaffold_status')
+        ->toContain('The partial scaffold was kept')
+        ->toContain('--no-interaction < /dev/null')
+        ->not->toContain('sail')
+        ->not->toContain('--database=')
+        ->not->toContain('--php=')
+        ->not->toContain('--devcontainer');
+});
+
+test('pins the scaffold php version in a temporary directory', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['none'],
+        'php' => '8.4',
+    ]);
+
+    expect($script)
+        ->toContain('mktemp -d')
+        ->toContain('.php-version')
+        ->toContain('printf \'%s\\n\' "8.4"')
+        ->toContain('php_version: "8.4"');
 });
 
 test('includes all flags when all options provided', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'redis'],
+        'services' => ['redis'],
+        'database' => 'postgres',
         'frontend' => 'vue',
         'php' => '8.5',
         'testing' => 'pest',
         'javascript' => 'bun',
         'boost' => true,
         'teams' => true,
-        'database' => 'pgsql',
-        'devcontainer' => true,
-        'no-node' => true,
+        'livewire-class-components' => true,
     ]);
 
     expect($script)
         ->toContain('--vue')
-        ->toContain('--php=8.5')
         ->toContain('--pest')
-        ->toContain('sail bun install')
         ->toContain('--boost')
         ->toContain('--teams')
-        ->toContain('--database=pgsql')
-        ->toContain('--devcontainer')
-        ->toContain('--no-node');
+        ->toContain('js_runtime: bun')
+        ->toContain('bun install')
+        ->toContain('rm -f package-lock.json');
 });
 
 test('defaults to no-boost', function () {
@@ -57,7 +86,21 @@ test('defaults to no-boost', function () {
         ->not->toContain(' --boost');
 });
 
-test('custom starter kit includes node volume', function () {
+test('npm does not add a package manager conversation', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['redis'],
+        'javascript' => 'npm',
+    ]);
+
+    expect($script)
+        ->not->toContain('js_runtime:')
+        ->not->toContain('bun install')
+        ->not->toContain('pnpm install')
+        ->not->toContain('yarn install');
+});
+
+test('custom starter kit uses --using without node images', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
         'services' => ['redis'],
@@ -66,32 +109,8 @@ test('custom starter kit includes node volume', function () {
     ]);
 
     expect($script)
-        ->toContain('docker volume create node-binaries')
-        ->toContain('node:24-slim')
-        ->toContain('-v node-binaries:/usr/local/node:ro')
-        ->toContain('export PATH=/usr/local/node/bin')
-        ->toContain('docker volume rm node-binaries');
-});
-
-test('standard starter kit does not include node volume', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'frontend' => 'vue',
-    ]);
-
-    expect($script)
-        ->not->toContain('node-binaries')
-        ->not->toContain('node:24-slim');
-});
-
-test('default build does not include node volume', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-    ]);
-
-    expect($script)
+        ->toContain('--using="https://example.com/kit"')
+        ->not->toContain('--custom')
         ->not->toContain('node-binaries')
         ->not->toContain('node:24-slim');
 });
@@ -119,7 +138,7 @@ test('livewire without class components does not add modifier', function () {
         ->not->toContain('--livewire-class-components');
 });
 
-test('no-node flag is always passed when the build container has no node', function (array $extra) {
+test('no-node is always passed to the laravel cli', function (array $extra) {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
         'services' => ['redis'],
@@ -131,57 +150,66 @@ test('no-node flag is always passed when the build container has no node', funct
     'default' => [[]],
     'frontend none' => [['frontend' => 'none']],
     'starter kit' => [['frontend' => 'vue', 'javascript' => 'bun']],
-    'no-node requested' => [['no-node' => true]],
+    'custom kit' => [['frontend' => 'custom', 'using' => 'https://example.com/kit']],
 ]);
 
-test('custom starter kit only passes no-node when specified', function () {
-    $with = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'frontend' => 'custom',
-        'using' => 'https://example.com/kit',
-        'no-node' => true,
-    ]);
-
-    $without = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'frontend' => 'custom',
-        'using' => 'https://example.com/kit',
-    ]);
-
-    expect($with)->toContain('--no-node')
-        ->and($without)->not->toContain('--no-node');
-});
-
-test('database flag is omitted when none', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'database' => 'none',
-    ]);
-
-    expect($script)->not->toContain('--database=');
-});
-
-test('database flag is omitted by default', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-    ]);
-
-    expect($script)->not->toContain('--database=');
-});
-
-test('database flag is added when specified', function (string $driver) {
+test('database is written as a lerd service and not a laravel flag', function (string $driver, string $service) {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
         'services' => ['redis'],
         'database' => $driver,
     ]);
 
-    expect($script)->toContain("--database={$driver}");
-})->with(['mysql', 'mariadb', 'pgsql', 'sqlite', 'sqlsrv']);
+    expect($script)
+        ->toContain('- '.$service)
+        ->not->toContain('--database=');
+})->with([
+    ['mysql', 'mysql'],
+    ['mariadb', 'mariadb'],
+    ['postgres', 'postgres'],
+    ['postgres-pgvector', 'postgres-pgvector'],
+    ['postgres-timescaledb', 'postgres-timescaledb'],
+]);
+
+test('sqlite adds no service', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['redis'],
+        'database' => 'sqlite',
+    ]);
+
+    expect($script)
+        ->toContain('- redis')
+        ->not->toContain('- sqlite');
+});
+
+test('resolves legacy service aliases and drops unknown names', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['pgsql', 'mongo', 'oracle', 'redis'],
+    ]);
+
+    expect($script)
+        ->toContain('- redis')
+        ->toContain('- postgres')
+        ->toContain('- mongo')
+        ->not->toContain('- pgsql')
+        ->not->toContain('- mongodb')
+        ->not->toContain('- oracle');
+});
+
+test('none as only service writes an empty service list', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'services' => ['none'],
+    ]);
+
+    expect($script)
+        ->toContain('services:')
+        ->not->toContain('- none')
+        ->not->toContain('- mysql')
+        ->not->toContain('- postgres');
+});
 
 test('teams flag is added when true', function () {
     $script = app(BuildApplicationScriptAction::class)([
@@ -225,48 +253,6 @@ test('testing flags are added correctly', function (string $testing) {
     expect($script)->toContain("--{$testing}");
 })->with(['pest', 'phpunit']);
 
-test('devcontainer flag is added when specified', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'devcontainer' => true,
-    ]);
-
-    expect($script)->toContain('--devcontainer');
-});
-
-test('none as only service uses --with=none', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['none'],
-    ]);
-
-    expect($script)->toContain('--with=none');
-});
-
-test('frontend=none produces no frontend flag', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'frontend' => 'none',
-    ]);
-
-    expect($script)
-        ->not->toContain('--none')
-        ->not->toContain('--custom');
-});
-
-test('custom starter kit uses --using flag', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'frontend' => 'custom',
-        'using' => 'https://example.com/starter-kit',
-    ]);
-
-    expect($script)->toContain('--using="https://example.com/starter-kit"');
-});
-
 test('starter kits produce correct flags', function (string $kit, string $flag) {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
@@ -282,132 +268,79 @@ test('starter kits produce correct flags', function (string $kit, string $flag) 
     ['livewire', 'livewire'],
 ]);
 
-test('javascript runtime sets correct install and dev commands', function (string $runtime, string $installCmd, string $devCmd) {
+test('javascript runtime sets the install command', function (string $runtime, string $installCmd) {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
         'services' => ['redis'],
         'javascript' => $runtime,
     ]);
 
-    expect($script)
-        ->toContain("sail {$installCmd}")
-        ->toContain("sail {$devCmd}");
+    if ($runtime === 'npm') {
+        expect($script)->not->toContain('npm install');
+    } else {
+        expect($script)->toContain($installCmd);
+    }
 })->with([
-    ['npm', 'npm install', 'npm run dev'],
-    ['pnpm', 'pnpm install', 'pnpm run dev'],
-    ['bun', 'bun install', 'bun run dev'],
-    ['yarn', 'yarn install', 'yarn dev'],
+    ['npm', 'npm install'],
+    ['pnpm', 'pnpm install'],
+    ['bun', 'bun install'],
+    ['yarn', 'yarn install'],
 ]);
 
-test('javascript runtime defaults to npm when not set', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-    ]);
-
-    expect($script)
-        ->toContain('sail npm install')
-        ->toContain('sail npm run dev');
-});
-
-test('php versions produce correct flag', function (string $php) {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'php' => $php,
-    ]);
-
-    expect($script)->toContain("--php={$php}");
-})->with(['8.5', '8.4', '8.3']);
-
-test('all options work together', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['pgsql', 'redis'],
-        'frontend' => 'svelte',
-        'javascript' => 'bun',
-        'boost' => true,
-        'teams' => true,
-        'auth' => 'no-authentication',
-        'testing' => 'pest',
-    ]);
-
-    expect($script)
-        ->toContain('--svelte')
-        ->toContain('sail bun install')
-        ->toContain('--boost')
-        ->toContain('--teams')
-        ->toContain('--no-authentication')
-        ->toContain('--pest')
-        ->not->toContain('--no-boost');
-});
-
-test('php uses the laravel cli installer instead of the composer installer', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'my-app',
-        'services' => ['redis'],
-        'language' => 'php',
-    ]);
-
-    expect($script)
-        ->toContain('curl -fsSL https://laravel.com/install.sh | sh')
-        ->toContain('$HOME/.laravel/bin/laravel new my-app')
-        ->toContain('--php')
-        ->not->toContain('composer global require laravel/installer');
-});
-
-test('rust uses the laravel cli and converts the package manager', function () {
+test('rust uses lerd and a host proxy', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'rust-app',
         'language' => 'rust',
+        'services' => ['redis'],
+        'database' => 'postgres',
         'javascript' => 'bun',
     ]);
 
     expect($script)
-        ->toContain('rust:1-bookworm')
-        ->not->toContain('https://sh.rustup.rs')
-        ->toContain('rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs')
-        ->toContain('curl -fsSL https://laravel.com/install.sh | sh')
-        ->toContain('$HOME/.laravel/bin/laravel new rust-app --rust')
-        ->toContain('rm -rf node_modules package-lock.json')
+        ->toContain('npx --yes giget@2 gh:laravel/rust#0.x "rust-app" < /dev/null')
+        ->toContain('framework: laravel-rust')
+        ->toContain('proxy:')
+        ->toContain('command: cargo run -- serve')
+        ->toContain('port: 8000')
+        ->toContain('- redis')
+        ->toContain('- postgres')
+        ->toContain('lerd link --yes')
+        ->toContain('lerd restart')
+        ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker start')
+        ->toContain('cargo run -- migrate')
+        ->not->toContain('AnyTransaction')
+        ->not->toContain('laravel_rust_version')
+        ->not->toContain('migration.tmp')
         ->toContain('bun install')
-        ->toContain('bun run build')
-        ->toContain('cd rust-app && bun run dev')
-        ->toContain('Rust 1.99+ and Bun are required on your machine.')
-        ->toContain('Cargo.toml');
+        ->not->toContain('sail')
+        ->not->toContain('rust:1-bookworm');
 });
 
-test('go uses the laravel cli and keeps npm when selected', function () {
+test('go uses lerd and a host proxy', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'go-app',
         'language' => 'go',
+        'services' => ['meilisearch'],
+        'database' => 'mysql',
         'javascript' => 'npm',
     ]);
 
     expect($script)
-        ->toContain('golang:1.27-bookworm')
-        ->toContain('$HOME/.laravel/bin/laravel new go-app --go')
-        ->toContain('go.mod')
-        ->toContain('cd go-app && npm run dev')
-        ->toContain('Go 1.27+ and Node.js 24+ (with npm) are required on your machine.')
-        ->not->toContain('pnpm install')
-        ->not->toContain('bun install')
-        ->not->toContain('yarn install');
-});
-
-test('go converts to yarn and repairs the node tool volume', function () {
-    $script = app(BuildApplicationScriptAction::class)([
-        'name' => 'go-app',
-        'language' => 'go',
-        'javascript' => 'yarn',
-    ]);
-
-    expect($script)
-        ->toContain('rm -f /out/bin/yarn /out/bin/yarnpkg /out/bin/nodejs')
-        ->toContain('yarn install')
-        ->toContain('yarn build')
-        ->toContain('cd go-app && yarn dev')
-        ->toContain('Go 1.27+ and Node.js 24+ (with yarn) are required on your machine.');
+        ->toContain('npx --yes giget@2 gh:laravel/go#0.x "go-app" < /dev/null')
+        ->toContain('framework: laravel-go')
+        ->toContain('proxy:')
+        ->toContain('command: go run .')
+        ->toContain('port: 8000')
+        ->toContain('- meilisearch')
+        ->toContain('- mysql')
+        ->toContain('lerd link --yes')
+        ->toContain('lerd restart')
+        ->toContain('lerd setup --skip-open')
+        ->toContain('lerd worker start')
+        ->toContain('go run . migrate')
+        ->not->toContain('sail')
+        ->not->toContain('golang:1.27-bookworm');
 });
 
 test('rendered application scripts are valid shell', function (array $data) {
@@ -430,4 +363,49 @@ test('rendered application scripts are valid shell', function (array $data) {
     'php' => [['language' => 'php']],
     'rust' => [['language' => 'rust', 'javascript' => 'pnpm']],
     'go' => [['language' => 'go', 'javascript' => 'yarn']],
+    'sail php' => [['environment' => 'sail']],
+    'sail rust' => [['environment' => 'sail', 'language' => 'rust', 'javascript' => 'pnpm']],
+    'sail go' => [['environment' => 'sail', 'language' => 'go', 'javascript' => 'bun']],
+    'sail custom starter kit' => [['environment' => 'sail', 'frontend' => 'custom', 'using' => 'https://example.com/kit']],
+]);
+
+test('generates a sail build script for php', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'environment' => 'sail',
+        'services' => ['redis', 'mailpit'],
+        'database' => 'postgres',
+        'php' => '8.4',
+        'devcontainer' => true,
+    ]);
+
+    expect($script)
+        ->toContain('Docker is not running.')
+        ->toContain('laravel new my-app')
+        ->toContain('sail:install --with=redis,mailpit,pgsql --php=8.4 --devcontainer')
+        ->toContain('--database=pgsql')
+        ->toContain('sail build')
+        ->toContain('laravel new my-app --pest --no-boost --no-node --database=pgsql ;')
+        ->toContain('./vendor/bin/sail npm install')
+        ->toContain('./vendor/bin/sail npm run dev')
+        ->not->toContain('lerd ');
+});
+
+test('generates sail scripts for rust and go', function (string $language, string $marker) {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'environment' => 'sail',
+        'language' => $language,
+        'javascript' => 'bun',
+    ]);
+
+    expect($script)
+        ->toContain($marker)
+        ->toContain('Docker is not running.')
+        ->toContain('bun install')
+        ->toContain('bun run build')
+        ->not->toContain('lerd ');
+})->with([
+    ['rust', 'rust:1-bookworm'],
+    ['go', 'golang:1.27-bookworm'],
 ]);

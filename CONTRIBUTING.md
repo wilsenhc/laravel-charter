@@ -23,10 +23,11 @@ If you are unsure where to start, comment on an issue before you begin. A short 
 
 ### Requirements
 
+- [Lerd](https://lerd.sh) 2.0+ — the committed `.lerd.yaml` is the development environment
 - **PHP 8.5** — pinned in `.php-version`; CI runs the suite on both 8.5 and 8.6
 - [Composer 2](https://getcomposer.org)
 - [Bun](https://bun.sh) — this project uses Bun, not npm
-- A database. Tests run against the `laravel_charter_testing` database configured in `.env.testing`.
+- A database. Lerd provisions the site database and the `laravel_charter_testing` database configured in `.env.testing`.
 
 ### Install
 
@@ -34,18 +35,10 @@ If you are unsure where to start, comment on an issue before you begin. A short 
 git clone https://github.com/wilsenhc/laravel-charter.git
 cd laravel-charter
 
-composer install
-cp .env.example .env
-php artisan key:generate
-
-touch database/database.sqlite   # .env.example defaults to SQLite; Laravel will not create it for you
-php artisan migrate
-
-bun install
-bun run build
+lerd link          # registers the site and provisions the services in .lerd.yaml
+lerd env           # writes the Lerd connection values into .env
+composer setup     # composer install, key:generate, migrate, bun install, bun build
 ```
-
-`composer setup` performs the same steps in one command, except the `touch`.
 
 ### Tests need their own database
 
@@ -66,20 +59,16 @@ Run the suite against SQLite instead by setting `DB_CONNECTION=sqlite` and creat
 touch database/testing.sqlite
 ```
 
-### Prefer PostgreSQL for the app itself?
+### Prefer a different database for the app itself?
 
-Point `.env` at a PostgreSQL instance to match CI:
+The committed `.lerd.yaml` uses PostgreSQL. Change the `services` list (for example `mysql`, `mariadb`, or `sqlite`) and re-run:
 
-```dotenv
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=charter
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
+```bash
+lerd link
+lerd env
 ```
 
-The repository also ships a Sail-based stack for running the app itself in containers — see [`compose.yaml`](compose.yaml), which builds on Sail's vendored PHP 8.5 runtime. It is a **development** environment, not a production deployment recipe.
+Lerd creates both the site database and the testing database on link.
 
 ### Run it
 

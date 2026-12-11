@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\ApplicationStat;
-use App\Models\PackageStat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -28,17 +27,14 @@ class StatsController extends Controller
             __('stats.title') => url($locale.'/stats'),
         ]));
         $appQuery = ApplicationStat::query();
-        $packageQuery = PackageStat::query();
 
         $from = $request->query('from', now()->subDays(30)->format('Y-m-d'));
         $to = $request->query('to', now()->format('Y-m-d'));
 
         $appQuery->whereDate('application_stats.created_at', '>=', $from);
-        $packageQuery->whereDate('package_stats.created_at', '>=', $from);
 
         if ($to) {
             $appQuery->whereDate('application_stats.created_at', '<=', $to);
-            $packageQuery->whereDate('package_stats.created_at', '<=', $to);
         }
 
         // App stats...
@@ -48,6 +44,12 @@ class StatsController extends Controller
             ->orderByDesc('count')
             ->pluck('count', 'language');
 
+        $environments = (clone $appQuery)
+            ->selectRaw('environment, count(*) as count')
+            ->groupBy('environment')
+            ->orderByDesc('count')
+            ->pluck('count', 'environment');
+
         $phpVersions = (clone $appQuery)
             ->where('language', 'php')
             ->selectRaw('php_version, count(*) as count')
@@ -56,7 +58,6 @@ class StatsController extends Controller
             ->pluck('count', 'php_version');
 
         $services = (clone $appQuery)
-            ->where('application_stats.language', 'php')
             ->join('application_stat_services', 'application_stats.id', '=', 'application_stat_services.stat_id')
             ->join('application_services', 'application_stat_services.service_id', '=', 'application_services.id')
             ->selectRaw('application_services.name, count(*) as count')
@@ -94,7 +95,6 @@ class StatsController extends Controller
             ->pluck('count', 'testing_framework');
 
         $databaseDrivers = (clone $appQuery)
-            ->where('language', 'php')
             ->whereNotNull('database_driver')
             ->selectRaw('database_driver, count(*) as count')
             ->groupBy('database_driver')
@@ -119,36 +119,12 @@ class StatsController extends Controller
             ->orderByDesc('count')
             ->pluck('count', 'mcp_source');
 
-        // Package stats...
-        $packagePhpVersions = (clone $packageQuery)
-            ->selectRaw('php_version, count(*) as count')
-            ->groupBy('php_version')
-            ->orderByDesc('count')
-            ->pluck('count', 'php_version');
-
-        $packageFeatureOptions = (clone $packageQuery)->toBase()->select(
-            DB::raw('SUM(CASE WHEN config THEN 1 ELSE 0 END) as config'),
-            DB::raw('SUM(CASE WHEN routes THEN 1 ELSE 0 END) as routes'),
-            DB::raw('SUM(CASE WHEN views THEN 1 ELSE 0 END) as views'),
-            DB::raw('SUM(CASE WHEN translations THEN 1 ELSE 0 END) as translations'),
-            DB::raw('SUM(CASE WHEN migrations THEN 1 ELSE 0 END) as migrations'),
-            DB::raw('SUM(CASE WHEN assets THEN 1 ELSE 0 END) as assets'),
-            DB::raw('SUM(CASE WHEN commands THEN 1 ELSE 0 END) as commands'),
-            DB::raw('SUM(CASE WHEN facade THEN 1 ELSE 0 END) as facade'),
-            DB::raw('SUM(CASE WHEN boost_skill THEN 1 ELSE 0 END) as boost_skill'),
-        )->first();
-
-        $totalPackages = $packageQuery->count();
-
-        $packageMcpSources = (clone $packageQuery)
-            ->where('mcp_source', '!=', 'web')
-            ->selectRaw('mcp_source, count(*) as count')
-            ->groupBy('mcp_source')
-            ->orderByDesc('count')
-            ->pluck('count', 'mcp_source');
+        // Package stats were removed with the package builder; the table and
+        // its historical rows are kept in the database.
 
         return Inertia::render('Stats/Index', [
             'languages' => $languages,
+            'environments' => $environments,
             'phpVersions' => $phpVersions,
             'services' => $services,
             'starterKits' => $starterKits,
@@ -159,11 +135,7 @@ class StatsController extends Controller
             'booleanOptions' => $booleanOptions,
             'totalApps' => $totalApps,
             'appMcpSources' => $appMcpSources,
-            'totalPackages' => $totalPackages,
-            'packageMcpSources' => $packageMcpSources,
-            'total' => $totalApps + $totalPackages,
-            'packagePhpVersions' => $packagePhpVersions,
-            'packageFeatureOptions' => $packageFeatureOptions,
+            'total' => $totalApps,
             'filters' => ['from' => $from, 'to' => $to],
         ]);
     }
