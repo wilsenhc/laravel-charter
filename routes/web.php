@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Enums\Locale;
 use App\Http\Controllers\BuildApplicationController;
-use App\Http\Controllers\BuildPackageController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GuideController;
@@ -17,22 +16,14 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Slugs that changed when the content moved from Laravel Sail to Lerd.
+ * Guide slugs are NOT redirected: the Sail twins live at the original
+ * laravel-sail-with-* slugs.
  */
 $legacySlugs = [
     'glossary' => [
-        'laravel-sail' => 'lerd',
+        'laravel-sail' => 'sail',
         'mongodb' => 'mongo',
         'pgsql' => 'postgres',
-    ],
-    'guides' => [
-        'laravel-sail-with-livewire' => 'laravel-lerd-with-livewire',
-        'laravel-sail-with-mailpit' => 'laravel-lerd-with-mailpit',
-        'laravel-sail-with-meilisearch' => 'laravel-lerd-with-meilisearch',
-        'laravel-sail-with-mysql' => 'laravel-lerd-with-mysql',
-        'laravel-sail-with-postgresql' => 'laravel-lerd-with-postgresql',
-        'laravel-sail-with-react' => 'laravel-lerd-with-react',
-        'laravel-sail-with-redis' => 'laravel-lerd-with-redis',
-        'laravel-sail-with-vue' => 'laravel-lerd-with-vue',
     ],
     'compare' => [
         'mysql-vs-pgsql' => 'mysql-vs-postgres',
@@ -41,10 +32,10 @@ $legacySlugs = [
 
 foreach ($legacySlugs as $section => $redirects) {
     foreach ($redirects as $from => $to) {
-        Route::redirect("/{$section}/{$from}", "/{$section}/{$to}", 301);
+        Route::permanentRedirect("/{$section}/{$from}", "/{$section}/{$to}");
 
         foreach (Locale::codes() as $locale) {
-            Route::redirect("/{$locale}/{$section}/{$from}", "/{$locale}/{$section}/{$to}", 301);
+            Route::permanentRedirect("/{$locale}/{$section}/{$from}", "/{$locale}/{$section}/{$to}");
         }
     }
 }
@@ -53,7 +44,6 @@ Route::prefix('{locale}')
     ->whereIn('locale', Locale::codes())
     ->group(function () {
         Route::get('/application', [BuildApplicationController::class, 'index'])->name('build.application.index');
-        Route::get('/package', [BuildPackageController::class, 'index'])->name('build.package.index');
         Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
         Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
         Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
@@ -69,8 +59,6 @@ Route::get('/', [HomepageController::class, 'index']);
 Route::get('/{locale}', [HomepageController::class, 'index'])->where('locale', implode('|', Locale::codes()));
 Route::get('/application', [BuildApplicationController::class, 'index']);
 Route::get('/application/build', [BuildApplicationController::class, 'show'])->name('build.application.show');
-Route::get('/package', [BuildPackageController::class, 'index']);
-Route::get('/package/build', [BuildPackageController::class, 'show'])->name('build.package.show');
 Route::get('/stats', [StatsController::class, 'index']);
 Route::get('/privacy', [StaticPageController::class, 'privacy']);
 Route::get('/terms', [StaticPageController::class, 'terms']);

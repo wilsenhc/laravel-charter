@@ -53,9 +53,7 @@ it('generates the llms.txt document', function () {
         ->toContain('/en/compare/mysql-vs-mariadb')
         ->toContain('/mcp/charter')
         ->toContain('/application/build?')
-        ->toContain('/package/build?')
         ->toContain('database (mysql, mariadb, postgres, postgres-pgvector, postgres-timescaledb, sqlite')
-        ->toContain('features (comma-separated: config, routes')
         ->toContain('boolean flags: teams, boost')
         ->toContain('Lerd')
         ->toContain('MySQL vs MariaDB for Laravel');

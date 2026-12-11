@@ -58,7 +58,7 @@ it('serves the full JSON-RPC handshake with both Charter tools', function () {
 
     $tools = collect($response->json('result.tools'));
 
-    expect($tools->pluck('name'))->toContain('build-application', 'build-package');
+    expect($tools->pluck('name'))->toContain('build-application');
 
     $applicationTool = $tools->firstWhere('name', 'build-application');
 
