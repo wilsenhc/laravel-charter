@@ -19,6 +19,7 @@ class ApplicationStatFactory extends Factory
     public function definition(): array
     {
         return [
+            'environment' => 'lerd',
             'language' => 'php',
             'php_version' => '8.5',
             'starter_kit' => 'react',

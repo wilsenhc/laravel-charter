@@ -173,6 +173,36 @@ describe('show', function () {
         $response->assertSee('Invalid PHP version', false);
     });
 
+    test('does not accept an invalid environment', function () {
+        $response = $this->get('/application/build?name=my-app&environment=bogus');
+
+        $response->assertStatus(400);
+        $response->assertSee('Invalid environment', false);
+    });
+
+    test('does not accept sql server on lerd', function () {
+        $response = $this->get('/application/build?name=my-app&database=sqlsrv');
+
+        $response->assertStatus(400);
+        $response->assertSee('SQL Server is not a Lerd service', false);
+    });
+
+    test('does not accept devcontainer outside sail', function () {
+        $response = $this->get('/application/build?name=my-app&devcontainer=1');
+
+        $response->assertStatus(400);
+        $response->assertSee('devcontainer option is only supported for Sail', false);
+    });
+
+    test('accepts sql server and devcontainer on sail', function () {
+        $response = $this->get('/application/build?name=my-app&environment=sail&database=sqlsrv&devcontainer=1');
+
+        $response->assertOk();
+        $response->assertSee('sail:install', false);
+        $response->assertSee('--devcontainer', false);
+        $response->assertSee('--database=sqlsrv', false);
+    });
+
     test('does not accept invalid database driver', function () {
         $response = $this->get('/application/build?name=my-app&database=invalid-db');
 
@@ -221,7 +251,8 @@ describe('show', function () {
         $this->withHeader('User-Agent', 'curl/8.5')
             ->get('/application/build?name=my-app&services=redis,postgres&frontend=react&javascript=bun&auth=laravel&testing=pest&php=8.5&boost&database=postgres');
 
-        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+        Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['environment'] === 'lerd'
+            && $job->data['language'] === 'php'
             && $job->data['php_version'] === '8.5'
             && $job->data['starter_kit'] === 'react'
             && $job->data['custom_starter_kit'] === false

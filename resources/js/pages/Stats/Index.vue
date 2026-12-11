@@ -9,6 +9,7 @@ import { databaseLabels, serviceLabel } from '@/build';
 interface StatsIndexPageProps {
     locale: string;
     languages: Record<string, number>;
+    environments: Record<string, number>;
     phpVersions: Record<string, number>;
     services: Record<string, number>;
     starterKits: Record<string, number>;
@@ -26,21 +27,7 @@ interface StatsIndexPageProps {
     };
     totalApps: number;
     appMcpSources: Record<string, number>;
-    totalPackages: number;
-    packageMcpSources: Record<string, number>;
     total: number;
-    packagePhpVersions: Record<string, number>;
-    packageFeatureOptions: {
-        config: number;
-        routes: number;
-        views: number;
-        translations: number;
-        migrations: number;
-        assets: number;
-        commands: number;
-        facade: number;
-        boost_skill: number;
-    };
     filters: {
         from?: string;
         to?: string;
@@ -285,26 +272,6 @@ const appMcpCount = computed(() =>
     Object.values(props.appMcpSources).reduce((sum, c) => sum + c, 0),
 );
 
-const packageMcpCount = computed(() =>
-    Object.values(props.packageMcpSources).reduce((sum, c) => sum + c, 0),
-);
-
-const packageFeatureData = computed<Record<string, number>>(() => {
-    const raw = props.packageFeatureOptions;
-
-    return {
-        [t('stats.package_feature_config')]: raw.config,
-        [t('stats.package_feature_routes')]: raw.routes,
-        [t('stats.package_feature_views')]: raw.views,
-        [t('stats.package_feature_translations')]: raw.translations,
-        [t('stats.package_feature_migrations')]: raw.migrations,
-        [t('stats.package_feature_assets')]: raw.assets,
-        [t('stats.package_feature_commands')]: raw.commands,
-        [t('stats.package_feature_facade')]: raw.facade,
-        [t('stats.package_feature_boost_skill')]: raw.boost_skill,
-    };
-});
-
 onMounted(async () => {
     const {
         Chart: ChartJS,
@@ -474,25 +441,6 @@ onMounted(async () => {
                     {{ t('stats.mcp') }}
                 </p>
             </div>
-            <div
-                class="rounded-sm border border-border bg-card p-4 text-center"
-            >
-                <p class="text-xs text-muted-foreground">
-                    {{ t('stats.total_packages') }}
-                </p>
-                <p class="mt-1 text-3xl font-bold tracking-tight">
-                    {{ totalPackages }}
-                </p>
-                <p class="mt-1 text-xs text-muted-foreground">
-                    <span class="text-foreground">{{
-                        totalPackages - packageMcpCount
-                    }}</span>
-                    {{ t('stats.web') }}
-                    &middot;
-                    <span class="text-foreground">{{ packageMcpCount }}</span>
-                    {{ t('stats.mcp') }}
-                </p>
-            </div>
         </div>
 
         <div
@@ -531,6 +479,28 @@ onMounted(async () => {
                                 makeBarData(
                                     t('stats.label_languages'),
                                     languages,
+                                    chartPalette,
+                                )
+                            "
+                            :options="chartOptions"
+                        />
+                    </div>
+                </section>
+
+                <section
+                    v-if="Object.keys(environments).length"
+                    class="rounded-sm border border-border bg-card p-4 md:col-span-3"
+                >
+                    <h3 class="mb-4 text-sm font-semibold tracking-tight">
+                        {{ t('stats.chart_environments') }}
+                    </h3>
+                    <div class="h-48">
+                        <component
+                            :is="BarChart"
+                            :data="
+                                makeBarData(
+                                    t('stats.label_environments'),
+                                    environments,
                                     chartPalette,
                                 )
                             "
@@ -700,55 +670,6 @@ onMounted(async () => {
                                 makeBarData(
                                     t('stats.label_options'),
                                     appOptionsData,
-                                    chartPalette,
-                                )
-                            "
-                            :options="chartOptions"
-                        />
-                    </div>
-                </section>
-            </div>
-
-            <h2 class="mb-4 text-lg font-semibold tracking-tight">
-                {{ t('stats.packages_section') }}
-            </h2>
-
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-                <section
-                    v-if="Object.keys(packagePhpVersions).length"
-                    class="rounded-sm border border-border bg-card p-4"
-                >
-                    <h3 class="mb-4 text-sm font-semibold tracking-tight">
-                        {{ t('stats.chart_php_versions') }}
-                    </h3>
-                    <div class="h-48">
-                        <component
-                            :is="BarChart"
-                            :data="
-                                makeBarData(
-                                    t('stats.label_php_versions'),
-                                    packagePhpVersions,
-                                    chartPalette,
-                                )
-                            "
-                            :options="chartOptions"
-                        />
-                    </div>
-                </section>
-
-                <section
-                    class="rounded-sm border border-border bg-card p-4 md:col-span-3"
-                >
-                    <h3 class="mb-4 text-sm font-semibold tracking-tight">
-                        {{ t('stats.chart_package_features') }}
-                    </h3>
-                    <div class="h-48">
-                        <component
-                            :is="BarChart"
-                            :data="
-                                makeBarData(
-                                    t('stats.label_package_features'),
-                                    packageFeatureData,
                                     chartPalette,
                                 )
                             "

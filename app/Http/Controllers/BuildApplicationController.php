@@ -45,6 +45,7 @@ class BuildApplicationController extends Controller
 
         $data = [
             'name' => $validated['name'],
+            'environment' => $validated['environment'],
             'language' => $language,
             'javascript' => $validated['javascript'] ?? null,
             'services' => $validated['services'],
@@ -61,6 +62,7 @@ class BuildApplicationController extends Controller
                 'teams' => $validated['teams'] ?? false,
                 'livewire-class-components' => $validated['livewire-class-components'] ?? false,
                 'boost' => $request->has('boost'),
+                'devcontainer' => $validated['devcontainer'] ?? false,
             ];
         }
 
@@ -69,6 +71,7 @@ class BuildApplicationController extends Controller
         if (! Str::contains($request->userAgent() ?? '', 'Mozilla')) {
             $statData = $isPhp
                 ? [
+                    'environment' => $validated['environment'],
                     'language' => $language,
                     'php_version' => $data['php'],
                     'starter_kit' => $data['frontend'],
@@ -78,13 +81,14 @@ class BuildApplicationController extends Controller
                     'testing_framework' => $data['testing'],
                     'teams' => $data['teams'],
                     'boost' => $data['boost'],
-                    'devcontainer' => false,
+                    'devcontainer' => $data['devcontainer'],
                     'no_node' => false,
                     'livewire_class_components' => $data['livewire-class-components'],
                     'database_driver' => $data['database'] !== 'none' ? $data['database'] : null,
                     'mcp_source' => 'web',
                 ]
                 : [
+                    'environment' => $validated['environment'],
                     'language' => $language,
                     'php_version' => null,
                     'starter_kit' => null,

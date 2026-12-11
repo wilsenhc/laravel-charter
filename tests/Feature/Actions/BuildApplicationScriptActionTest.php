@@ -183,16 +183,19 @@ test('sqlite adds no service', function () {
         ->not->toContain('- sqlite');
 });
 
-test('drops unknown service names', function () {
+test('resolves legacy service aliases and drops unknown names', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'redis'],
+        'services' => ['pgsql', 'mongo', 'oracle', 'redis'],
     ]);
 
     expect($script)
         ->toContain('- redis')
+        ->toContain('- postgres')
+        ->toContain('- mongo')
         ->not->toContain('- pgsql')
-        ->not->toContain('- postgres');
+        ->not->toContain('- mongodb')
+        ->not->toContain('- oracle');
 });
 
 test('none as only service writes an empty service list', function () {
@@ -360,4 +363,49 @@ test('rendered application scripts are valid shell', function (array $data) {
     'php' => [['language' => 'php']],
     'rust' => [['language' => 'rust', 'javascript' => 'pnpm']],
     'go' => [['language' => 'go', 'javascript' => 'yarn']],
+    'sail php' => [['environment' => 'sail']],
+    'sail rust' => [['environment' => 'sail', 'language' => 'rust', 'javascript' => 'pnpm']],
+    'sail go' => [['environment' => 'sail', 'language' => 'go', 'javascript' => 'bun']],
+    'sail custom starter kit' => [['environment' => 'sail', 'frontend' => 'custom', 'using' => 'https://example.com/kit']],
+]);
+
+test('generates a sail build script for php', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'environment' => 'sail',
+        'services' => ['redis', 'mailpit'],
+        'database' => 'postgres',
+        'php' => '8.4',
+        'devcontainer' => true,
+    ]);
+
+    expect($script)
+        ->toContain('Docker is not running.')
+        ->toContain('laravel new my-app')
+        ->toContain('sail:install --with=redis,mailpit,pgsql --php=8.4 --devcontainer')
+        ->toContain('--database=pgsql')
+        ->toContain('sail build')
+        ->toContain('laravel new my-app --pest --no-boost --no-node --database=pgsql ;')
+        ->toContain('./vendor/bin/sail npm install')
+        ->toContain('./vendor/bin/sail npm run dev')
+        ->not->toContain('lerd ');
+});
+
+test('generates sail scripts for rust and go', function (string $language, string $marker) {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'environment' => 'sail',
+        'language' => $language,
+        'javascript' => 'bun',
+    ]);
+
+    expect($script)
+        ->toContain($marker)
+        ->toContain('Docker is not running.')
+        ->toContain('bun install')
+        ->toContain('bun run build')
+        ->not->toContain('lerd ');
+})->with([
+    ['rust', 'rust:1-bookworm'],
+    ['go', 'golang:1.27-bookworm'],
 ]);

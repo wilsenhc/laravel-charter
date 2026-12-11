@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Enums\BuildOptions;
+use App\Enums\Environment;
 use App\Models\ApplicationService;
 use App\Models\ApplicationStat;
 use Illuminate\Database\Seeder;
@@ -14,7 +14,7 @@ class ApplicationStatsSeeder extends Seeder
 {
     public function run(): void
     {
-        $serviceNames = BuildOptions::AVAILABLE_SERVICES->values();
+        $serviceNames = Environment::allServiceNames();
 
         foreach ($serviceNames as $name) {
             ApplicationService::firstOrCreate(['name' => $name]);
@@ -62,6 +62,7 @@ class ApplicationStatsSeeder extends Seeder
             $createdAt = now()->subDays($daysAgo)->subHours(fake()->numberBetween(0, 23));
 
             $records[] = [
+                'environment' => $this->weighted(['lerd', 'sail'], [60, 40]),
                 'language' => $language,
                 'php_version' => $isPhp ? $phpVersion : null,
                 'starter_kit' => $isPhp ? $starterKit : null,
