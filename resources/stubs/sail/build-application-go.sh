@@ -11,9 +11,13 @@ echo -e "${LIGHT_CYAN}| |___|  _  |/ ___ \|  _ < | | | |___|  _ <  ${NC}"
 echo -e "${LIGHT_CYAN} \____|_| |_/_/   \_\_| \_\|_| |_____|_| \_\ ${NC}"
 echo ""
 
-docker info > /dev/null 2>&1
+if [ -e "{!! $name !!}" ]; then
+    echo "The directory '{!! $name !!}' already exists. Remove it or choose another name."
+    exit 1
+fi
 
-if [ $? -ne 0 ]; then
+# Ensure that Docker is running...
+if ! docker info > /dev/null 2>&1; then
     echo "Docker is not running."
     echo "Please start Docker and try again."
 
@@ -23,7 +27,7 @@ fi
 NODE_VOLUME="charter-node-$$"
 
 cleanup() {
-    docker volume rm "$NODE_VOLUME" > /dev/null 2>&1
+    docker volume rm "$NODE_VOLUME" > /dev/null 2>&1 || true
 }
 
 trap cleanup EXIT INT TERM

@@ -9,15 +9,15 @@ use function Pest\Laravel\get;
 
 it('generates the llms.txt document', function () {
     GlossaryTerm::create([
-        'slug' => 'laravel-sail',
+        'slug' => 'lerd',
         'category' => 'Concept',
         'builder_params' => [],
         'related' => [],
         'translations' => [
             'en' => [
-                'title' => 'Laravel Sail',
-                'question' => 'What is Laravel Sail?',
-                'summary' => 'A lightweight CLI for managing the Laravel Docker environment.',
+                'title' => 'Lerd',
+                'question' => 'What is Lerd?',
+                'summary' => 'A Podman-powered local PHP development environment with shared services.',
             ],
         ],
     ]);
@@ -31,7 +31,7 @@ it('generates the llms.txt document', function () {
         'translations' => [
             'en' => [
                 'page_title' => 'MySQL vs MariaDB for Laravel',
-                'meta_description' => 'Compare MySQL vs MariaDB for your Laravel Sail project.',
+                'meta_description' => 'Compare MySQL vs MariaDB for your Laravel project.',
             ],
         ],
     ]);
@@ -49,15 +49,13 @@ it('generates the llms.txt document', function () {
         ->toContain('## For AI agents')
         ->toContain('## Optional')
         ->toContain('/en/application')
-        ->toContain('/en/glossary/laravel-sail')
+        ->toContain('/en/glossary/lerd')
         ->toContain('/en/compare/mysql-vs-mariadb')
         ->toContain('/mcp/charter')
         ->toContain('/application/build?')
-        ->toContain('/package/build?')
-        ->toContain('services[] (mysql, mariadb, pgsql')
-        ->toContain('features (comma-separated: config, routes')
-        ->toContain('boolean flags: teams, no-node')
-        ->toContain('Laravel Sail')
+        ->toContain('database (mysql, mariadb, postgres, postgres-pgvector, postgres-timescaledb, sqlite')
+        ->toContain('boolean flags: teams, boost')
+        ->toContain('Lerd')
         ->toContain('MySQL vs MariaDB for Laravel');
 });
 

@@ -1,28 +1,372 @@
 [
   {
-    "slug": "laravel-sail",
-    "category": "Concept",
-    "builder_params": [],
+    "slug": "adminer",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "adminer"
+      ]
+    },
     "related": [
-      "laravel-boost",
-      "laravel-octane",
-      "laravel-breeze",
-      "laravel-jetstream"
+      "phpmyadmin",
+      "pgadmin"
     ],
     "translations": {
       "en": {
-        "title": "Laravel Sail",
-        "question": "What is Laravel Sail?",
-        "summary": "Sail is a lightweight CLI for managing Laravel's Docker development environment with built-in service support.",
-        "definition": "Laravel Sail is a command-line interface for managing Laravel's Docker development environment. It provides MySQL, PostgreSQL, Redis, Meilisearch, Typesense, Mailpit, and other services without requiring PHP, Composer, or a web server on your host machine. Sail uses Docker Compose under the hood and is the recommended development environment for new Laravel projects.",
-        "sail_integration": "Charter generates the laravel new --with-sail command that configures Sail as the development environment. The command includes service flags for each option you selected, so containers are ready when the project starts."
+        "title": "Adminer",
+        "question": "What is Adminer?",
+        "summary": "Adminer is a single-file database administration UI for every Lerd database.",
+        "definition": "Adminer browses and edits MySQL, MariaDB, PostgreSQL, SQLite, and other databases from one PHP file. One container serves every Lerd database.",
+        "lerd_integration": "Add `adminer` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
       },
       "es": {
-        "title": "Laravel Sail",
-        "question": "¿Qué es Laravel Sail?",
-        "summary": "Sail es una CLI ligera para gestionar el entorno de desarrollo Docker de Laravel con soporte integrado de servicios.",
-        "definition": "Laravel Sail es una interfaz de línea de comandos para gestionar el entorno de desarrollo Docker de Laravel. Proporciona MySQL, PostgreSQL, Redis, Meilisearch, Typesense, Mailpit y otros servicios sin necesidad de PHP, Composer o un servidor web en tu máquina anfitriona. Sail usa Docker Compose y es el entorno recomendado para nuevos proyectos Laravel.",
-        "sail_integration": "Charter genera el comando laravel new --with-sail que configura Sail como entorno de desarrollo, incluyendo banderas para cada servicio seleccionado."
+        "title": "Adminer",
+        "question": "¿Qué es Adminer?",
+        "summary": "Adminer es una UI de administración de bases de datos en un solo archivo para todas las bases de Lerd.",
+        "definition": "Adminer permite navegar y editar MySQL, MariaDB, PostgreSQL, SQLite y otras bases desde un único archivo PHP. Un contenedor sirve a todas las bases de Lerd.",
+        "lerd_integration": "Añade `adminer` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "beanstalkd",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "beanstalkd"
+      ]
+    },
+    "related": [
+      "rabbitmq",
+      "kafka"
+    ],
+    "translations": {
+      "en": {
+        "title": "Beanstalkd",
+        "question": "What is Beanstalkd?",
+        "summary": "Beanstalkd is a simple, fast work queue.",
+        "definition": "Beanstalkd holds jobs in tubes with priorities, delays, and time-to-run limits. Laravel's queue supports it through the `beanstalkd` driver and Pheanstalk.",
+        "lerd_integration": "Add `beanstalkd` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Beanstalkd",
+        "question": "¿Qué es Beanstalkd?",
+        "summary": "Beanstalkd es una cola de trabajo simple y rápida.",
+        "definition": "Beanstalkd guarda trabajos en tubes con prioridades, retardos y límites de tiempo. La cola de Laravel lo soporta con el driver `beanstalkd` y Pheanstalk.",
+        "lerd_integration": "Añade `beanstalkd` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "bun",
+    "category": "Runtime",
+    "builder_params": {
+      "javascript": "bun"
+    },
+    "related": [
+      "npm",
+      "pnpm",
+      "yarn"
+    ],
+    "translations": {
+      "en": {
+        "title": "Bun",
+        "question": "What is Bun?",
+        "summary": "Bun is a fast JavaScript runtime, bundler, and package manager designed as a drop-in replacement for Node.js.",
+        "definition": "Bun is a JavaScript runtime and toolkit developed by Jarred Sumner. It serves as a drop-in replacement for Node.js with built-in bundling, transpilation, package management (bun install), and a test runner. Bun uses JavaScriptCore instead of V8 and is written in Zig, resulting in significantly faster startup times and package installations compared to Node.js and npm.",
+        "lerd_integration": "Charter installs with Bun after `lerd link`; `lerd setup` builds the assets."
+      },
+      "es": {
+        "title": "Bun",
+        "question": "¿Qué es Bun?",
+        "summary": "Bun es un runtime, bundler y gestor de paquetes JavaScript rápido, diseñado como reemplazo de Node.js.",
+        "definition": "Bun es un runtime y conjunto de herramientas JavaScript desarrollado por Jarred Sumner. Sirve como reemplazo directo de Node.js con bundling, transpilación, gestión de paquetes (bun install) y un test runner integrados. Bun usa JavaScriptCore en lugar de V8, resultando en inicios más rápidos.",
+        "lerd_integration": "Charter instala con Bun después de `lerd link`; `lerd setup` construye los assets."
+      }
+    }
+  },
+  {
+    "slug": "clickhouse",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "clickhouse"
+      ]
+    },
+    "related": [
+      "postgres",
+      "mysql"
+    ],
+    "translations": {
+      "en": {
+        "title": "ClickHouse",
+        "question": "What is ClickHouse?",
+        "summary": "ClickHouse is a column-oriented analytics database for large aggregate queries.",
+        "definition": "ClickHouse stores data in columns and answers aggregate queries over billions of rows. Laravel apps keep it beside a relational database for analytics, event logs, and dashboards.",
+        "lerd_integration": "Add `clickhouse` as a secondary analytics service. `lerd link` starts it, `lerd env` writes `CLICKHOUSE_*`, and its `site_init` creates the per-site database."
+      },
+      "es": {
+        "title": "ClickHouse",
+        "question": "¿Qué es ClickHouse?",
+        "summary": "ClickHouse es una base de datos analítica orientada a columnas para consultas agregadas grandes.",
+        "definition": "ClickHouse almacena datos en columnas y responde consultas agregadas sobre miles de millones de filas. Las apps Laravel lo mantienen junto a una base relacional para analítica, logs de eventos y dashboards.",
+        "lerd_integration": "Añade `clickhouse` como servicio de analítica secundario. `lerd link` lo arranca, `lerd env` escribe `CLICKHOUSE_*` y su `site_init` crea la base del sitio."
+      }
+    }
+  },
+  {
+    "slug": "dragonfly",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "dragonfly"
+      ]
+    },
+    "related": [
+      "redis",
+      "valkey",
+      "memcached"
+    ],
+    "translations": {
+      "en": {
+        "title": "Dragonfly",
+        "question": "What is Dragonfly?",
+        "summary": "Dragonfly is a Redis-compatible in-memory store built for high throughput.",
+        "definition": "Dragonfly speaks the Redis protocol and data structures on a multi-threaded, shared-nothing architecture. It works as a drop-in cache, session, and queue backend for Laravel.",
+        "lerd_integration": "Add `dragonfly` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Dragonfly",
+        "question": "¿Qué es Dragonfly?",
+        "summary": "Dragonfly es un almacén en memoria compatible con Redis, hecho para alto rendimiento.",
+        "definition": "Dragonfly habla el protocolo y las estructuras de Redis sobre una arquitectura multihilo sin estado compartido. Funciona como caché, sesiones y colas para Laravel sin cambios de código.",
+        "lerd_integration": "Añade `dragonfly` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "elasticsearch",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "elasticsearch"
+      ]
+    },
+    "related": [
+      "opensearch",
+      "meilisearch",
+      "typesense"
+    ],
+    "translations": {
+      "en": {
+        "title": "Elasticsearch",
+        "question": "What is Elasticsearch?",
+        "summary": "Elasticsearch is a distributed search and analytics engine.",
+        "definition": "Elasticsearch indexes documents with inverted indexes and supports full-text search, aggregations, and log analysis. Laravel reaches it through Scout drivers and direct HTTP clients.",
+        "lerd_integration": "Add `elasticsearch` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Elasticsearch",
+        "question": "¿Qué es Elasticsearch?",
+        "summary": "Elasticsearch es un motor distribuido de búsqueda y analítica.",
+        "definition": "Elasticsearch indexa documentos con índices invertidos y ofrece búsqueda de texto completo, agregaciones y análisis de logs. Laravel lo usa con drivers de Scout y clientes HTTP.",
+        "lerd_integration": "Añade `elasticsearch` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "elasticvue",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "elasticvue"
+      ]
+    },
+    "related": [
+      "opensearch-dashboards",
+      "elasticsearch"
+    ],
+    "translations": {
+      "en": {
+        "title": "Elasticvue",
+        "question": "What is Elasticvue?",
+        "summary": "Elasticvue is a web UI for Elasticsearch.",
+        "definition": "Elasticvue inspects Elasticsearch indices, documents, and cluster health from the browser.",
+        "lerd_integration": "Add `elasticvue` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "Elasticvue",
+        "question": "¿Qué es Elasticvue?",
+        "summary": "Elasticvue es una UI web para Elasticsearch.",
+        "definition": "Elasticvue inspecciona índices, documentos y salud del clúster de Elasticsearch desde el navegador.",
+        "lerd_integration": "Añade `elasticvue` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "floci",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "floci"
+      ]
+    },
+    "related": [
+      "localstack",
+      "smocker"
+    ],
+    "translations": {
+      "en": {
+        "title": "Floci",
+        "question": "What is Floci?",
+        "summary": "Floci is an open-source AWS emulator for SQS, SES, DynamoDB, and S3.",
+        "definition": "Floci is a lighter AWS emulator focused on SQS, SES, DynamoDB, and S3. It serves the same local-endpoint role as LocalStack with a smaller footprint.",
+        "lerd_integration": "Add `floci` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Floci",
+        "question": "¿Qué es Floci?",
+        "summary": "Floci es un emulador de AWS open source para SQS, SES, DynamoDB y S3.",
+        "definition": "Floci es un emulador de AWS más ligero centrado en SQS, SES, DynamoDB y S3. Cumple el mismo papel local que LocalStack con menos recursos.",
+        "lerd_integration": "Añade `floci` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "frankenphp",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "lerd",
+      "laravel-octane"
+    ],
+    "translations": {
+      "en": {
+        "title": "FrankenPHP",
+        "question": "What is FrankenPHP?",
+        "summary": "FrankenPHP is a PHP application server with a worker mode for Laravel Octane.",
+        "definition": "FrankenPHP serves Laravel through Caddy and can keep the application resident in worker mode. Lerd can run a site with FrankenPHP when `.lerd.yaml` sets `runtime: frankenphp`.",
+        "lerd_integration": "The builder defaults to PHP-FPM. Add `runtime: frankenphp` to `.lerd.yaml` to switch the site to FrankenPHP/Octane."
+      },
+      "es": {
+        "title": "FrankenPHP",
+        "question": "¿Qué es FrankenPHP?",
+        "summary": "FrankenPHP es un servidor de aplicaciones PHP con modo worker para Laravel Octane.",
+        "definition": "FrankenPHP sirve Laravel a través de Caddy y puede mantener la aplicación residente en modo worker. Lerd puede ejecutar un sitio con FrankenPHP cuando `.lerd.yaml` define `runtime: frankenphp`.",
+        "lerd_integration": "El builder usa PHP-FPM por defecto. Añade `runtime: frankenphp` a `.lerd.yaml` para cambiar el sitio a FrankenPHP/Octane."
+      }
+    }
+  },
+  {
+    "slug": "gotenberg",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "gotenberg"
+      ]
+    },
+    "related": [
+      "laravel-octane"
+    ],
+    "translations": {
+      "en": {
+        "title": "Gotenberg",
+        "question": "What is Gotenberg?",
+        "summary": "Gotenberg converts HTML and documents to PDF through an HTTP API.",
+        "definition": "Gotenberg turns HTML, Markdown, and office documents into PDF through an HTTP API. Laravel apps call it for invoices, reports, and exports.",
+        "lerd_integration": "Add `gotenberg` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Gotenberg",
+        "question": "¿Qué es Gotenberg?",
+        "summary": "Gotenberg convierte HTML y documentos a PDF mediante una API HTTP.",
+        "definition": "Gotenberg convierte HTML, Markdown y documentos de oficina a PDF por una API HTTP. Las apps Laravel lo usan para facturas, informes y exportaciones.",
+        "lerd_integration": "Añade `gotenberg` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "host-proxy",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "laravel-rust",
+      "laravel-go",
+      "lerd-services"
+    ],
+    "translations": {
+      "en": {
+        "title": "Host proxy",
+        "question": "What is Host proxy?",
+        "summary": "A host-proxy site runs its dev server on the host; Lerd proxies the site domain to it.",
+        "definition": "Host-proxy mode is used for non-PHP runtimes such as Rust, Go, Node, Python, and Rails. Lerd supervises the command as a worker, and `lerd env` rewrites service hosts to `127.0.0.1` and the published host ports.",
+        "lerd_integration": "Charter writes `proxy.command` and `proxy.port` into `.lerd.yaml` for Rust and Go, then runs `lerd link --yes` so Lerd supervises the command."
+      },
+      "es": {
+        "title": "Host proxy",
+        "question": "¿Qué es Host proxy?",
+        "summary": "Un sitio host-proxy ejecuta su servidor de desarrollo en el host; Lerd proxya el dominio del sitio hacia él.",
+        "definition": "El modo host-proxy se usa para runtimes que no son PHP, como Rust, Go, Node, Python y Rails. Lerd supervisa el comando como worker y `lerd env` reescribe los hosts de servicio a `127.0.0.1` y los puertos publicados.",
+        "lerd_integration": "Charter escribe `proxy.command` y `proxy.port` en `.lerd.yaml` para Rust y Go, y ejecuta `lerd link --yes` para que Lerd supervise el comando."
+      }
+    }
+  },
+  {
+    "slug": "kafka",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "kafka"
+      ]
+    },
+    "related": [
+      "rabbitmq",
+      "beanstalkd",
+      "mercure"
+    ],
+    "translations": {
+      "en": {
+        "title": "Kafka",
+        "question": "What is Kafka?",
+        "summary": "Kafka is a distributed event streaming platform for high-volume event pipelines.",
+        "definition": "Kafka appends events to partitioned, replicated logs that many consumers read independently. Laravel produces and consumes through community clients or stream bridges.",
+        "lerd_integration": "Add `kafka` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Kafka",
+        "question": "¿Qué es Kafka?",
+        "summary": "Kafka es una plataforma distribuida de streaming de eventos para pipelines de alto volumen.",
+        "definition": "Kafka añade eventos a logs particionados y replicados que muchos consumidores leen por separado. Laravel produce y consume mediante clientes de la comunidad o puentes de stream.",
+        "lerd_integration": "Añade `kafka` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "kafka-ui",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "kafka-ui"
+      ]
+    },
+    "related": [
+      "adminer",
+      "kafka"
+    ],
+    "translations": {
+      "en": {
+        "title": "Kafka UI",
+        "question": "What is Kafka UI?",
+        "summary": "Kafka UI is a web UI for Kafka.",
+        "definition": "Kafka UI lists topics, partitions, consumer groups, and messages for a Kafka cluster.",
+        "lerd_integration": "Add `kafka-ui` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "Kafka UI",
+        "question": "¿Qué es Kafka UI?",
+        "summary": "Kafka UI es una UI web para Kafka.",
+        "definition": "Kafka UI lista topics, particiones, grupos de consumidores y mensajes de un clúster Kafka.",
+        "lerd_integration": "Añade `kafka-ui` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
       }
     }
   },
@@ -33,7 +377,7 @@
       "boost": true
     },
     "related": [
-      "laravel-sail",
+      "lerd",
       "laravel-octane"
     ],
     "translations": {
@@ -42,39 +386,14 @@
         "question": "What is Laravel Boost?",
         "summary": "Laravel Boost is a collection of AI-powered MCP tools that enhance Laravel development workflows.",
         "definition": "Laravel Boost is an MCP (Model Context Protocol) server created by the Laravel team that provides AI-powered development tools for Laravel applications. It offers tools for database queries, documentation search, Artisan command execution, URL resolution, and browser log inspection. Boost integrates with AI assistants like Cursor, Windsurf, and opencode to provide context-aware Laravel development assistance directly in the editor.",
-        "sail_integration": "Charter includes a toggle to install Laravel Boost when scaffolding a new project. The generated command includes the --boost flag to add Boost configuration."
+        "lerd_integration": "Charter passes `--boost` to `laravel new`; Lerd runs the scaffold in its PHP container and records nothing extra in `.lerd.yaml`."
       },
       "es": {
         "title": "Laravel Boost",
         "question": "¿Qué es Laravel Boost?",
         "summary": "Laravel Boost es una colección de herramientas MCP potenciadas por IA para mejorar el desarrollo con Laravel.",
         "definition": "Laravel Boost es un servidor MCP (Model Context Protocol) creado por el equipo de Laravel que proporciona herramientas de desarrollo asistidas por IA. Ofrece consultas a bases de datos, búsqueda en documentación, ejecución de comandos Artisan y más. Boost se integra con asistentes IA como Cursor y opencode.",
-        "sail_integration": "Charter incluye un interruptor para instalar Laravel Boost. El comando generado incluye --boost para añadir la configuración de Boost."
-      }
-    }
-  },
-  {
-    "slug": "laravel-octane",
-    "category": "Concept",
-    "builder_params": [],
-    "related": [
-      "laravel-sail",
-      "laravel-boost"
-    ],
-    "translations": {
-      "en": {
-        "title": "Laravel Octane",
-        "question": "What is Laravel Octane?",
-        "summary": "Octane supercharges Laravel performance by serving the application once and keeping it in memory for all requests.",
-        "definition": "Laravel Octane is a package that dramatically improves Laravel application performance by running the application as a long-running process. Instead of booting Laravel from scratch for each request (as PHP-FPM does), Octane boots once and handles thousands of requests within that single process. It supports Swoole, RoadRunner, and FrankenPHP drivers.",
-        "sail_integration": "Sail supports Octane out of the box. After scaffolding with Charter, you can run ./vendor/bin/sail artisan octane:start to serve your app through Swoole or RoadRunner."
-      },
-      "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
+        "lerd_integration": "Charter pasa `--boost` a `laravel new`; Lerd ejecuta el scaffold en su contenedor PHP y no añade nada extra a `.lerd.yaml`."
       }
     }
   },
@@ -87,7 +406,7 @@
     },
     "related": [
       "laravel-jetstream",
-      "laravel-sail"
+      "lerd"
     ],
     "translations": {
       "en": {
@@ -95,14 +414,43 @@
         "question": "What is Laravel Breeze?",
         "summary": "Laravel Breeze is a minimal starter kit that provides authentication scaffolding for Laravel applications.",
         "definition": "Laravel Breeze is a minimal, simple starter kit for Laravel applications. It provides authentication scaffolding with login, registration, password reset, email verification, and profile management. Breeze supports Livewire (with Volt or class components), Vue with Inertia, React with Inertia, and Svelte with Inertia. Breeze is the default starter kit for new Laravel applications since Laravel 11, replacing Jetstream as the recommended starting point.",
-        "sail_integration": "Breeze is not a standalone Charter option. It's included in starter kit selection when the --livewire, --vue, --react, or --svelte flags are passed to laravel new."
+        "lerd_integration": "Charter scaffolds one of Laravel's current starter kits (Livewire, Vue, React, Svelte). Install Breeze afterward with `lerd composer require laravel/breeze`."
       },
       "es": {
         "title": "Laravel Breeze",
         "question": "¿Qué es Laravel Breeze?",
         "summary": "Laravel Breeze es un starter kit mínimo que proporciona scaffolding de autenticación para Laravel.",
         "definition": "Laravel Breeze es un starter kit mínimo y simple para Laravel. Proporciona scaffolding de autenticación con inicio de sesión, registro, restablecimiento de contraseña, verificación de email y gestión de perfil. Breeze soporta Livewire, Vue con Inertia, React con Inertia y Svelte con Inertia.",
-        "sail_integration": "Breeze no es una opción independiente en Charter. Se incluye en la selección de starter kit mediante las banderas --livewire, --vue, --react o --svelte."
+        "lerd_integration": "Charter crea uno de los starter kits actuales de Laravel (Livewire, Vue, React, Svelte). Instala Breeze después con `lerd composer require laravel/breeze`."
+      }
+    }
+  },
+  {
+    "slug": "laravel-go",
+    "category": "Concept",
+    "builder_params": {
+      "language": "go",
+      "javascript": "npm"
+    },
+    "related": [
+      "lerd",
+      "laravel-rust",
+      "host-proxy"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel Go",
+        "question": "What is Laravel Go?",
+        "summary": "Laravel Go is Laravel's Go stack, served by Lerd as a host-proxy site.",
+        "definition": "The `laravel/go` skeleton serves through `go run .`. Lerd supervises the server on the host and proxies the site. `.lerd.yaml` records the proxy command and port, services, and workers.",
+        "lerd_integration": "Charter clones the skeleton with `npx giget gh:laravel/go#0.x`, writes the host-proxy `.lerd.yaml`, runs `lerd link --yes` and `lerd restart`, then `lerd setup`, `go run . migrate`, and the worker list."
+      },
+      "es": {
+        "title": "Laravel Go",
+        "question": "¿Qué es Laravel Go?",
+        "summary": "Laravel Go es el stack de Go de Laravel, servido por Lerd como sitio host-proxy.",
+        "definition": "El esqueleto `laravel/go` sirve con `go run .`. Lerd supervisa el servidor en el host y proxya el sitio. `.lerd.yaml` registra el comando y el puerto del proxy, los servicios y los workers.",
+        "lerd_integration": "Charter clona el esqueleto con `npx giget gh:laravel/go#0.x`, escribe el `.lerd.yaml` de host-proxy, ejecuta `lerd link --yes` y `lerd restart`, después `lerd setup`, `go run . migrate` y la lista de workers."
       }
     }
   },
@@ -116,7 +464,7 @@
     },
     "related": [
       "laravel-breeze",
-      "laravel-sail"
+      "lerd"
     ],
     "translations": {
       "en": {
@@ -124,14 +472,862 @@
         "question": "What is Laravel Jetstream?",
         "summary": "Jetstream is a more feature-rich starter kit with teams, API tokens, and two-factor authentication.",
         "definition": "Laravel Jetstream is a feature-rich starter kit that provides authentication, team management, API token support (via Sanctum), two-factor authentication, and session management. Jetstream supports Livewire and Inertia.js (Vue/React) stacks. While Jetstream was the recommended starter kit before Laravel 11, Breeze is now the default recommendation for new projects.",
-        "sail_integration": "Jetstream is not directly toggled in Charter. It can be installed after scaffolding via Composer, but Charter's starter kit options focus on Breeze-based scaffolding."
+        "lerd_integration": "Charter focuses on Laravel's current starter kits. Install Jetstream afterward with `lerd composer require laravel/jetstream`."
       },
       "es": {
         "title": "Laravel Jetstream",
         "question": "¿Qué es Laravel Jetstream?",
         "summary": "Jetstream es un starter kit con funcionalidades avanzadas como equipos, tokens API y autenticación de dos factores.",
         "definition": "Laravel Jetstream es un starter kit más completo que proporciona autenticación, gestión de equipos, tokens API (via Sanctum), autenticación de dos factores y gestión de sesiones. Jetstream soporta Livewire e Inertia.js. Aunque fue el starter kit recomendado antes de Laravel 11, Breeze es ahora la recomendación por defecto.",
-        "sail_integration": "Jetstream no está disponible directamente en Charter. Puede instalarse después vía Composer."
+        "lerd_integration": "Charter se centra en los starter kits actuales. Instala Jetstream después con `lerd composer require laravel/jetstream`."
+      }
+    }
+  },
+  {
+    "slug": "laravel-octane",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "lerd",
+      "laravel-boost"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel Octane",
+        "question": "What is Laravel Octane?",
+        "summary": "Octane supercharges Laravel performance by serving the application once and keeping it in memory for all requests.",
+        "definition": "Laravel Octane is a package that dramatically improves Laravel application performance by running the application as a long-running process. Instead of booting Laravel from scratch for each request (as PHP-FPM does), Octane boots once and handles thousands of requests within that single process. It supports Swoole, RoadRunner, and FrankenPHP drivers.",
+        "lerd_integration": "Lerd serves the site with PHP-FPM by default. Set `runtime: frankenphp` in `.lerd.yaml` to serve it with FrankenPHP/Octane instead."
+      },
+      "es": {
+        "title": "Laravel Octane",
+        "question": "¿Qué es Laravel Octane?",
+        "summary": "Octane mejora el rendimiento de Laravel sirviendo la aplicación una vez y manteniéndola en memoria para todas las peticiones.",
+        "definition": "Laravel Octane es un paquete que mejora drásticamente el rendimiento de una aplicación Laravel ejecutándola como proceso de larga duración. En lugar de arrancar Laravel desde cero en cada petición (como PHP-FPM), Octane arranca una vez y atiende miles de peticiones en ese proceso. Soporta los drivers Swoole, RoadRunner y FrankenPHP.",
+        "lerd_integration": "Lerd sirve el sitio con PHP-FPM por defecto. Pon `runtime: frankenphp` en `.lerd.yaml` para servirlo con FrankenPHP/Octane."
+      }
+    }
+  },
+  {
+    "slug": "laravel-rust",
+    "category": "Concept",
+    "builder_params": {
+      "language": "rust",
+      "javascript": "bun"
+    },
+    "related": [
+      "lerd",
+      "laravel-go",
+      "host-proxy"
+    ],
+    "translations": {
+      "en": {
+        "title": "Laravel for Rust",
+        "question": "What is Laravel for Rust?",
+        "summary": "Laravel for Rust is Laravel's Axum-based stack, served by Lerd as a host-proxy site.",
+        "definition": "The `laravel/rust` skeleton serves through Axum. Lerd supervises `cargo run -- serve` on the host and proxies the site. `.lerd.yaml` records the proxy command and port, the selected services, and the workers.",
+        "lerd_integration": "Charter clones the skeleton with `npx giget gh:laravel/rust#0.x`, writes the host-proxy `.lerd.yaml`, runs `lerd link --yes` and `lerd restart`, then `lerd setup`, `cargo run -- migrate`, and the worker list."
+      },
+      "es": {
+        "title": "Laravel for Rust",
+        "question": "¿Qué es Laravel for Rust?",
+        "summary": "Laravel para Rust es el stack de Laravel sobre Axum, servido por Lerd como sitio host-proxy.",
+        "definition": "El esqueleto `laravel/rust` sirve con Axum. Lerd supervisa `cargo run -- serve` en el host y proxya el sitio. `.lerd.yaml` registra el comando y el puerto del proxy, los servicios elegidos y los workers.",
+        "lerd_integration": "Charter clona el esqueleto con `npx giget gh:laravel/rust#0.x`, escribe el `.lerd.yaml` de host-proxy, ejecuta `lerd link --yes` y `lerd restart`, después `lerd setup`, `cargo run -- migrate` y la lista de workers."
+      }
+    }
+  },
+  {
+    "slug": "lerd",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "laravel-boost",
+      "laravel-octane",
+      "laravel-rust",
+      "laravel-go"
+    ],
+    "translations": {
+      "en": {
+        "title": "Lerd",
+        "question": "What is Lerd?",
+        "summary": "Lerd is a Podman-powered local PHP development environment with shared services and a committed per-site config.",
+        "definition": "Lerd runs PHP-FPM, Node, nginx, and service containers with Podman. A committed `.lerd.yaml` describes the site; `lerd link` applies it, and `lerd env` wires the connection values into `.env`.",
+        "lerd_integration": "Charter generates a Lerd command: it scaffolds the app, writes `.lerd.yaml`, runs `lerd link` and `lerd restart`, installs dependencies, runs `lerd setup`, and starts every available worker."
+      },
+      "es": {
+        "title": "Lerd",
+        "question": "¿Qué es Lerd?",
+        "summary": "Lerd es un entorno de desarrollo PHP local basado en Podman, con servicios compartidos y un archivo de configuración por sitio versionado.",
+        "definition": "Lerd ejecuta PHP-FPM, Node, nginx y contenedores de servicios con Podman. Un `.lerd.yaml` versionado describe el sitio; `lerd link` lo aplica y `lerd env` escribe los valores de conexión en `.env`.",
+        "lerd_integration": "Charter genera un comando de Lerd: crea la app, escribe `.lerd.yaml`, ejecuta `lerd link` y `lerd restart`, instala dependencias, ejecuta `lerd setup` y arranca todos los workers disponibles."
+      }
+    }
+  },
+  {
+    "slug": "lerd-operations",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "lerd"
+    ],
+    "translations": {
+      "en": {
+        "title": "Lerd operations",
+        "question": "What is Lerd operations?",
+        "summary": "Operations are one-time data changes run from `operations/` and recorded in the `operations` table.",
+        "definition": "An operation is a timestamped PHP file with a `handle(Command $command)` method. `php artisan operations:run` executes pending files once per environment; completed files are skipped.",
+        "lerd_integration": "Charter uses an operation to rename legacy stat services. Deploy with `php artisan operations:run --force` after migrations."
+      },
+      "es": {
+        "title": "Lerd operations",
+        "question": "¿Qué es Lerd operations?",
+        "summary": "Las operaciones son cambios de datos de una sola vez que se ejecutan desde `operations/` y se registran en la tabla `operations`.",
+        "definition": "Una operación es un archivo PHP con marca de tiempo y un método `handle(Command $command)`. `php artisan operations:run` ejecuta los archivos pendientes una vez por entorno; los completados se omiten.",
+        "lerd_integration": "Charter usa una operación para renombrar servicios antiguos en las estadísticas. En despliegue ejecuta `php artisan operations:run --force` después de las migraciones."
+      }
+    }
+  },
+  {
+    "slug": "lerd-services",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "lerd",
+      "lerd-workers"
+    ],
+    "translations": {
+      "en": {
+        "title": "Lerd services",
+        "question": "What is Lerd services?",
+        "summary": "Lerd services are shared Podman containers that projects attach by name.",
+        "definition": "A service is a Lerd preset such as MySQL, Redis, or Mailpit. Lerd starts one container per service, creates a per-site database or bucket on link, and publishes the configured host ports.",
+        "lerd_integration": "The builder writes service names into `.lerd.yaml`; `lerd link` installs missing presets, starts them, and creates the site database. `lerd env` writes the connection values."
+      },
+      "es": {
+        "title": "Lerd services",
+        "question": "¿Qué es Lerd services?",
+        "summary": "Los servicios de Lerd son contenedores Podman compartidos que los proyectos adjuntan por nombre.",
+        "definition": "Un servicio es un preset de Lerd como MySQL, Redis o Mailpit. Lerd arranca un contenedor por servicio, crea una base o bucket por sitio al enlazar y publica los puertos configurados.",
+        "lerd_integration": "El builder escribe los nombres de servicio en `.lerd.yaml`; `lerd link` instala los presets que faltan, los arranca y crea la base del sitio. `lerd env` escribe los valores de conexión."
+      }
+    }
+  },
+  {
+    "slug": "lerd-workers",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "lerd",
+      "lerd-services"
+    ],
+    "translations": {
+      "en": {
+        "title": "Lerd workers",
+        "question": "What is Lerd workers?",
+        "summary": "Lerd workers are the background processes Lerd supervises for a site.",
+        "definition": "Workers include the queue, scheduler, Vite, Reverb, and Horizon. Lerd starts the ones the framework exposes and whose checks pass, and the dashboard shows their state.",
+        "lerd_integration": "The generated scripts run `lerd worker list` and then `lerd worker start` for each available worker, so queue, schedule, Vite, and Reverb come up after setup."
+      },
+      "es": {
+        "title": "Lerd workers",
+        "question": "¿Qué es Lerd workers?",
+        "summary": "Los workers de Lerd son los procesos en segundo plano que Lerd supervisa para un sitio.",
+        "definition": "Los workers incluyen queue, scheduler, Vite, Reverb y Horizon. Lerd arranca los que el framework expone y cuyas comprobaciones pasan, y el panel muestra su estado.",
+        "lerd_integration": "Los scripts generados ejecutan `lerd worker list` y después `lerd worker start` para cada worker disponible, así queue, schedule, Vite y Reverb arrancan tras el setup."
+      }
+    }
+  },
+  {
+    "slug": "livewire",
+    "category": "Starter Kit",
+    "builder_params": {
+      "frontend": "livewire"
+    },
+    "related": [
+      "vue",
+      "react",
+      "svelte"
+    ],
+    "translations": {
+      "en": {
+        "title": "Livewire",
+        "question": "What is Laravel Livewire?",
+        "summary": "Livewire is a Laravel framework for building dynamic UI components without writing JavaScript.",
+        "definition": "Laravel Livewire is a full-stack framework for Laravel that enables building dynamic, reactive user interfaces using server-rendered PHP components. Livewire handles AJAX requests and DOM diffing automatically, so developers can create interactive features like forms, modals, and live search without writing JavaScript. Livewire supports Volt (single-file components) and class-based components.",
+        "lerd_integration": "Charter passes `--livewire` to `laravel new`; the scaffold runs in Lerd's PHP container and `lerd link` serves it."
+      },
+      "es": {
+        "title": "Livewire",
+        "question": "¿Qué es Laravel Livewire?",
+        "summary": "Livewire es un framework de Laravel para construir componentes UI dinámicos sin escribir JavaScript.",
+        "definition": "Laravel Livewire es un framework full-stack para Laravel que permite construir interfaces de usuario dinámicas y reactivas usando componentes PHP renderizados en el servidor. Livewire maneja las peticiones AJAX y el diff del DOM automáticamente, permitiendo crear formularios, modales y búsqueda en vivo sin JavaScript.",
+        "lerd_integration": "Charter pasa `--livewire` a `laravel new`; el scaffold se ejecuta en el contenedor PHP de Lerd y `lerd link` lo sirve."
+      }
+    }
+  },
+  {
+    "slug": "localstack",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "localstack"
+      ]
+    },
+    "related": [
+      "floci",
+      "smocker"
+    ],
+    "translations": {
+      "en": {
+        "title": "LocalStack",
+        "question": "What is LocalStack?",
+        "summary": "LocalStack emulates AWS APIs locally, including SQS, SES, DynamoDB, and S3.",
+        "definition": "LocalStack emulates AWS services behind local endpoints: SQS, SES, DynamoDB, S3, and more. Laravel can point its AWS SDK configuration at it.",
+        "lerd_integration": "Add `localstack` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "LocalStack",
+        "question": "¿Qué es LocalStack?",
+        "summary": "LocalStack emula APIs de AWS en local, incluidas SQS, SES, DynamoDB y S3.",
+        "definition": "LocalStack emula servicios de AWS tras endpoints locales: SQS, SES, DynamoDB, S3 y más. Laravel puede apuntar su configuración del SDK de AWS a él.",
+        "lerd_integration": "Añade `localstack` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "mailpit",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mailpit"
+      ]
+    },
+    "related": [
+      "selenium",
+      "redis"
+    ],
+    "translations": {
+      "en": {
+        "title": "Mailpit",
+        "question": "What is Mailpit?",
+        "summary": "Mailpit is an email testing tool for development environments that captures and previews outgoing emails.",
+        "definition": "Mailpit is an open-source email testing tool for development. It runs an SMTP server that captures outgoing emails from your application and provides a web UI to preview, search, and inspect them. Lerd runs Mailpit as a shared service, and `lerd env` points Laravel at it in development. It supports HTML rendering, attachment preview, and multi-user isolation.",
+        "lerd_integration": "Add `mailpit` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Mailpit",
+        "question": "¿Qué es Mailpit?",
+        "summary": "Mailpit es una herramienta de prueba de correo electrónico para entornos de desarrollo.",
+        "definition": "Mailpit es una herramienta de código abierto para pruebas de correo electrónico en desarrollo. Ejecuta un servidor SMTP que captura los correos salientes de tu aplicación y proporciona una interfaz web para previsualizarlos, buscarlos e inspeccionarlos. Lerd ejecuta Mailpit como servicio compartido y `lerd env` apunta Laravel a él en desarrollo.",
+        "lerd_integration": "Añade `mailpit` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "mariadb",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mariadb"
+      ],
+      "database": "mariadb"
+    },
+    "related": [
+      "mysql",
+      "postgres",
+      "sqlite",
+      "sqlsrv"
+    ],
+    "translations": {
+      "en": {
+        "title": "MariaDB",
+        "question": "What is MariaDB?",
+        "summary": "MariaDB is a community-developed fork of MySQL maintained by the original MySQL developers.",
+        "definition": "MariaDB is a fork of MySQL created by the original MySQL developers after Oracle's acquisition. It maintains full compatibility with MySQL while adding new storage engines, performance optimizations, and improved security features. MariaDB uses the same SQL syntax and protocols as MySQL, so Laravel treats it identically via the mysql database driver.",
+        "lerd_integration": "Select MariaDB as the database. `lerd link` starts `lerd-mariadb`; Laravel keeps the `mysql` driver and `lerd env` writes the connection values."
+      },
+      "es": {
+        "title": "MariaDB",
+        "question": "¿Qué es MariaDB?",
+        "summary": "MariaDB es un fork de MySQL desarrollado por la comunidad, mantenido por los desarrolladores originales de MySQL.",
+        "definition": "MariaDB es un fork de MySQL creado por los desarrolladores originales tras la adquisición de MySQL por Oracle. Mantiene compatibilidad total con MySQL mientras añade nuevos motores de almacenamiento y optimizaciones de rendimiento. Laravel la trata de forma idéntica mediante el driver de base de datos mysql.",
+        "lerd_integration": "Elige MariaDB como base de datos. `lerd link` arranca `lerd-mariadb`; Laravel mantiene el driver `mysql` y `lerd env` escribe la conexión."
+      }
+    }
+  },
+  {
+    "slug": "meilisearch",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "meilisearch"
+      ]
+    },
+    "related": [
+      "typesense",
+      "redis",
+      "mysql"
+    ],
+    "translations": {
+      "en": {
+        "title": "Meilisearch",
+        "question": "What is Meilisearch?",
+        "summary": "Meilisearch is an open-source search engine designed for fast, relevant full-text search in web applications.",
+        "definition": "Meilisearch is an open-source, RESTful search engine designed for speed and relevance. It provides typo-tolerant full-text search, faceted filtering, sorting, and instant search results. Meilisearch is particularly well-suited for Laravel Scout integration, where it serves as a search driver with automatic indexing of Eloquent models.",
+        "lerd_integration": "Add `meilisearch` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Meilisearch",
+        "question": "¿Qué es Meilisearch?",
+        "summary": "Meilisearch es un motor de búsqueda de código abierto diseñado para búsquedas rápidas y relevantes.",
+        "definition": "Meilisearch es un motor de búsqueda RESTful de código abierto diseñado para velocidad y relevancia. Proporciona búsqueda de texto completo con tolerancia a errores tipográficos, filtros por facetas, ordenamiento y resultados instantáneos. Se integra con Laravel Scout como driver de búsqueda con indexación automática de modelos Eloquent.",
+        "lerd_integration": "Añade `meilisearch` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "memcached",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "memcached"
+      ]
+    },
+    "related": [
+      "redis",
+      "valkey"
+    ],
+    "translations": {
+      "en": {
+        "title": "Memcached",
+        "question": "What is Memcached?",
+        "summary": "Memcached is a distributed memory caching system that speeds up dynamic web applications by reducing database load.",
+        "definition": "Memcached is a high-performance, distributed memory caching system. It stores data in key-value pairs in RAM, reducing database read requests for frequently accessed data. Laravel supports Memcached as a cache driver, though Redis has become the more common choice in the Laravel ecosystem due to its richer data structures.",
+        "lerd_integration": "Add `memcached` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Memcached",
+        "question": "¿Qué es Memcached?",
+        "summary": "Memcached es un sistema de caché distribuida en memoria que acelera aplicaciones web dinámicas al reducir la carga de la base de datos.",
+        "definition": "Memcached es un sistema de caché en memoria distribuido y de alto rendimiento. Guarda datos en pares clave-valor en RAM y reduce las lecturas a la base de datos para datos muy consultados. Laravel soporta Memcached como driver de caché, aunque Redis es hoy la opción más común por sus estructuras de datos más ricas.",
+        "lerd_integration": "Añade `memcached` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "mercure",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mercure"
+      ]
+    },
+    "related": [
+      "soketi",
+      "rabbitmq"
+    ],
+    "translations": {
+      "en": {
+        "title": "Mercure",
+        "question": "What is Mercure?",
+        "summary": "Mercure is a realtime hub that pushes updates over server-sent events.",
+        "definition": "Mercure is a standalone hub that pushes updates to browsers over server-sent events. Laravel publishes to it, and clients subscribe over HTTP/2.",
+        "lerd_integration": "Add `mercure` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Mercure",
+        "question": "¿Qué es Mercure?",
+        "summary": "Mercure es un hub en tiempo real que envía actualizaciones por server-sent events.",
+        "definition": "Mercure es un hub independiente que envía actualizaciones a los navegadores por server-sent events. Laravel publica en él y los clientes se suscriben por HTTP/2.",
+        "lerd_integration": "Añade `mercure` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "mongo",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mongo"
+      ]
+    },
+    "related": [
+      "mysql",
+      "postgres",
+      "redis"
+    ],
+    "translations": {
+      "en": {
+        "title": "MongoDB",
+        "question": "What is MongoDB?",
+        "summary": "MongoDB is a NoSQL document database that stores data in flexible, JSON-like documents.",
+        "definition": "MongoDB is a source-available NoSQL document database that stores data in flexible, JSON-like documents with optional schemas. It supports indexing, aggregation pipelines, replication, and sharding. While Laravel primarily works with relational databases, MongoDB can be used via the mongodb/laravel-mongodb package for applications requiring document storage.",
+        "lerd_integration": "Add `mongo` in the builder. `lerd link` starts MongoDB, creates the site database, and `lerd env` writes `MONGO_DSN`."
+      },
+      "es": {
+        "title": "MongoDB",
+        "question": "¿Qué es MongoDB?",
+        "summary": "MongoDB es una base de datos de documentos NoSQL que guarda datos en documentos flexibles tipo JSON.",
+        "definition": "MongoDB es una base de datos de documentos NoSQL de código disponible que guarda datos en documentos flexibles tipo JSON con esquemas opcionales. Soporta índices, pipelines de agregación, replicación y sharding. Aunque Laravel trabaja principalmente con bases relacionales, MongoDB se puede usar con el paquete mongodb/laravel-mongodb cuando la app necesita almacenamiento de documentos.",
+        "lerd_integration": "Añade `mongo` en el builder. `lerd link` arranca MongoDB, crea la base del sitio y `lerd env` escribe `MONGO_DSN`."
+      }
+    }
+  },
+  {
+    "slug": "mongo-express",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "mongo-express"
+      ]
+    },
+    "related": [
+      "adminer",
+      "mongo"
+    ],
+    "translations": {
+      "en": {
+        "title": "Mongo Express",
+        "question": "What is Mongo Express?",
+        "summary": "Mongo Express is a web UI for MongoDB.",
+        "definition": "Mongo Express browses MongoDB databases, collections, and documents in the browser.",
+        "lerd_integration": "Add `mongo-express` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "Mongo Express",
+        "question": "¿Qué es Mongo Express?",
+        "summary": "Mongo Express es una UI web para MongoDB.",
+        "definition": "Mongo Express navega bases, colecciones y documentos de MongoDB en el navegador.",
+        "lerd_integration": "Añade `mongo-express` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "mosparo",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mosparo"
+      ]
+    },
+    "related": [
+      "mailpit",
+      "spamassassin"
+    ],
+    "translations": {
+      "en": {
+        "title": "mosparo",
+        "question": "What is mosparo?",
+        "summary": "mosparo is a spam-protection service for web forms.",
+        "definition": "mosparo validates form submissions without a visible CAPTCHA by checking a proof-of-work in the browser. Laravel forms post to it for spam filtering.",
+        "lerd_integration": "Add `mosparo` in the builder. `lerd link` starts its container; open the dashboard Lerd exposes for it."
+      },
+      "es": {
+        "title": "mosparo",
+        "question": "¿Qué es mosparo?",
+        "summary": "mosparo es un servicio de protección antispam para formularios web.",
+        "definition": "mosparo valida envíos de formularios sin CAPTCHA visible comprobando una prueba de trabajo en el navegador. Los formularios de Laravel le envían los datos para filtrar spam.",
+        "lerd_integration": "Añade `mosparo` en el builder. `lerd link` arranca su contenedor; abre el panel que Lerd expone."
+      }
+    }
+  },
+  {
+    "slug": "mysql",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "mysql"
+      ],
+      "database": "mysql"
+    },
+    "related": [
+      "mariadb",
+      "postgres",
+      "sqlite",
+      "sqlsrv"
+    ],
+    "translations": {
+      "en": {
+        "title": "MySQL",
+        "question": "What is MySQL?",
+        "summary": "MySQL is a popular open-source relational database management system used by Laravel applications.",
+        "definition": "MySQL is an open-source relational database management system developed by Oracle. It uses SQL for querying and supports ACID-compliant transactions, stored procedures, triggers, and views. MySQL is the most widely deployed database for Laravel applications and Lerd runs it as a shared service with automatic database creation and configuration.",
+        "lerd_integration": "Select MySQL as the database. `lerd link` starts `lerd-mysql`, creates the site and testing databases, and `lerd env` writes `DB_CONNECTION=mysql`."
+      },
+      "es": {
+        "title": "MySQL",
+        "question": "¿Qué es MySQL?",
+        "summary": "MySQL es un sistema de gestión de bases de datos relacional de código abierto usado por aplicaciones Laravel.",
+        "definition": "MySQL es un sistema de gestión de bases de datos relacional de código abierto desarrollado por Oracle. Usa SQL para consultas y soporta transacciones ACID, procedimientos almacenados, disparadores y vistas. MySQL es la base de datos más utilizada para Laravel y Lerd la ejecuta como servicio compartido.",
+        "lerd_integration": "Elige MySQL como base de datos. `lerd link` arranca `lerd-mysql`, crea las bases del sitio y de testing, y `lerd env` escribe `DB_CONNECTION=mysql`."
+      }
+    }
+  },
+  {
+    "slug": "npm",
+    "category": "Runtime",
+    "builder_params": {
+      "javascript": "npm"
+    },
+    "related": [
+      "bun",
+      "pnpm",
+      "yarn"
+    ],
+    "translations": {
+      "en": {
+        "title": "npm",
+        "question": "What is npm?",
+        "summary": "npm is the default package manager for Node.js, used to install JavaScript dependencies in Laravel projects.",
+        "definition": "npm (Node Package Manager) is the default package manager for Node.js and the JavaScript ecosystem. It manages project dependencies listed in package.json, publishes packages to the npm registry, and runs build scripts defined in the project. npm is included with Node.js and is the traditional package manager used by Laravel for frontend asset compilation via Vite.",
+        "lerd_integration": "Charter installs with npm after `lerd link`; `lerd setup` builds the assets."
+      },
+      "es": {
+        "title": "npm",
+        "question": "¿Qué es npm?",
+        "summary": "npm es el gestor de paquetes por defecto de Node.js, usado para instalar dependencias JavaScript.",
+        "definition": "npm (Node Package Manager) es el gestor de paquetes por defecto de Node.js. Gestiona las dependencias en package.json, publica paquetes en el registro npm y ejecuta scripts de build. npm se incluye con Node.js y es la opción tradicional para la compilación de assets frontend via Vite.",
+        "lerd_integration": "Charter instala con npm después de `lerd link`; `lerd setup` construye los assets."
+      }
+    }
+  },
+  {
+    "slug": "opensearch",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "opensearch"
+      ]
+    },
+    "related": [
+      "elasticsearch",
+      "solr"
+    ],
+    "translations": {
+      "en": {
+        "title": "OpenSearch",
+        "question": "What is OpenSearch?",
+        "summary": "OpenSearch is the open-source fork of Elasticsearch.",
+        "definition": "OpenSearch indexes and searches documents with the Elasticsearch API. It is the AWS-supported fork and works with the same Laravel Scout and HTTP clients.",
+        "lerd_integration": "Add `opensearch` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "OpenSearch",
+        "question": "¿Qué es OpenSearch?",
+        "summary": "OpenSearch es el fork open source de Elasticsearch.",
+        "definition": "OpenSearch indexa y busca documentos con la API de Elasticsearch. Es el fork respaldado por AWS y funciona con los mismos drivers de Scout y clientes HTTP.",
+        "lerd_integration": "Añade `opensearch` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "opensearch-dashboards",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "opensearch-dashboards"
+      ]
+    },
+    "related": [
+      "elasticvue",
+      "opensearch"
+    ],
+    "translations": {
+      "en": {
+        "title": "OpenSearch Dashboards",
+        "question": "What is OpenSearch Dashboards?",
+        "summary": "OpenSearch Dashboards is the UI for OpenSearch.",
+        "definition": "OpenSearch Dashboards visualises indices and runs queries for an OpenSearch cluster.",
+        "lerd_integration": "Add `opensearch-dashboards` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "OpenSearch Dashboards",
+        "question": "¿Qué es OpenSearch Dashboards?",
+        "summary": "OpenSearch Dashboards es la UI para OpenSearch.",
+        "definition": "OpenSearch Dashboards visualiza índices y ejecuta consultas para un clúster OpenSearch.",
+        "lerd_integration": "Añade `opensearch-dashboards` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "pest",
+    "category": "Testing",
+    "builder_params": {
+      "testing": "pest"
+    },
+    "related": [
+      "phpunit"
+    ],
+    "translations": {
+      "en": {
+        "title": "Pest",
+        "question": "What is Pest PHP?",
+        "summary": "Pest is a testing framework for PHP designed around a clean, expressive syntax built on top of PHPUnit.",
+        "definition": "Pest is a PHP testing framework created by Nuno Maduro that wraps PHPUnit with a cleaner, more expressive syntax. It supports closures for test definitions, test datasets, arch testing for codebase analysis, and higher-order expectations like expect()->toBeTrue(). Pest is the recommended testing framework for new Laravel applications and is the default option in laravel new since Laravel 11.",
+        "lerd_integration": "Charter passes `--pest` to `laravel new`; run the suite with `lerd test` or `vendor/bin/pest`."
+      },
+      "es": {
+        "title": "Pest",
+        "question": "¿Qué es Pest PHP?",
+        "summary": "Pest es un framework de testing para PHP con sintaxis limpia y expresiva, construido sobre PHPUnit.",
+        "definition": "Pest es un framework de testing PHP creado por Nuno Maduro que envuelve PHPUnit con una sintaxis más limpia y expresiva. Soporta closures para definiciones de tests, datasets, arch testing y expectativas de alto nivel como expect()->toBeTrue(). Pest es el framework de testing recomendado para nuevos proyectos Laravel desde Laravel 11.",
+        "lerd_integration": "Charter pasa `--pest` a `laravel new`; ejecuta la suite con `lerd test` o `vendor/bin/pest`."
+      }
+    }
+  },
+  {
+    "slug": "pgadmin",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "pgadmin"
+      ]
+    },
+    "related": [
+      "adminer",
+      "phpmyadmin"
+    ],
+    "translations": {
+      "en": {
+        "title": "pgAdmin",
+        "question": "What is pgAdmin?",
+        "summary": "pgAdmin is a web UI for PostgreSQL.",
+        "definition": "pgAdmin is the standard web UI for PostgreSQL, with query tools, schema browsing, and server statistics.",
+        "lerd_integration": "Add `pgadmin` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "pgAdmin",
+        "question": "¿Qué es pgAdmin?",
+        "summary": "pgAdmin es una UI web para PostgreSQL.",
+        "definition": "pgAdmin es la UI web estándar para PostgreSQL, con herramientas de consulta, navegación de esquemas y estadísticas del servidor.",
+        "lerd_integration": "Añade `pgadmin` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "phpmyadmin",
+    "category": "Admin UI",
+    "builder_params": {
+      "services": [
+        "phpmyadmin"
+      ]
+    },
+    "related": [
+      "adminer",
+      "pgadmin"
+    ],
+    "translations": {
+      "en": {
+        "title": "phpMyAdmin",
+        "question": "What is phpMyAdmin?",
+        "summary": "phpMyAdmin is a web UI for MySQL and MariaDB.",
+        "definition": "phpMyAdmin is a PHP web UI for MySQL and MariaDB with query editing, export, and user management.",
+        "lerd_integration": "Add `phpmyadmin` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
+      },
+      "es": {
+        "title": "phpMyAdmin",
+        "question": "¿Qué es phpMyAdmin?",
+        "summary": "phpMyAdmin es una UI web para MySQL y MariaDB.",
+        "definition": "phpMyAdmin es una UI web en PHP para MySQL y MariaDB con edición de consultas, exportación y gestión de usuarios.",
+        "lerd_integration": "Añade `phpmyadmin` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "phpunit",
+    "category": "Testing",
+    "builder_params": {
+      "testing": "phpunit"
+    },
+    "related": [
+      "pest"
+    ],
+    "translations": {
+      "en": {
+        "title": "PHPUnit",
+        "question": "What is PHPUnit?",
+        "summary": "PHPUnit is the classic testing framework for PHP, providing xUnit-style unit and feature testing.",
+        "definition": "PHPUnit is the original PHP testing framework following the xUnit architecture. It provides assertions, test fixtures, data providers, mock objects, and code coverage analysis. While Pest has become the default for new Laravel projects, PHPUnit remains fully supported and many existing Laravel applications use it. PHPUnit tests are valid Pest tests since Pest is built on top of PHPUnit.",
+        "lerd_integration": "Charter passes `--phpunit` to `laravel new`; run the suite with `lerd test` or `vendor/bin/phpunit`."
+      },
+      "es": {
+        "title": "PHPUnit",
+        "question": "¿Qué es PHPUnit?",
+        "summary": "PHPUnit es el framework de testing clásico para PHP, proporcionando tests unitarios y de funcionalidad.",
+        "definition": "PHPUnit es el framework de testing original para PHP que sigue la arquitectura xUnit. Proporciona aserciones, fixtures, data providers, mocks y cobertura de código. Aunque Pest es ahora la opción por defecto para nuevos proyectos Laravel, PHPUnit sigue siendo totalmente compatible y muchas aplicaciones existentes lo usan.",
+        "lerd_integration": "Charter pasa `--phpunit` a `laravel new`; ejecuta la suite con `lerd test` o `vendor/bin/phpunit`."
+      }
+    }
+  },
+  {
+    "slug": "pnpm",
+    "category": "Runtime",
+    "builder_params": {
+      "javascript": "pnpm"
+    },
+    "related": [
+      "npm",
+      "bun",
+      "yarn"
+    ],
+    "translations": {
+      "en": {
+        "title": "pnpm",
+        "question": "What is pnpm?",
+        "summary": "pnpm is a fast, disk-space-efficient package manager for JavaScript using hard links and symlinks.",
+        "definition": "pnpm is a JavaScript package manager that uses hard links and symlinks to store dependencies in a single content-addressable store. This saves disk space significantly when multiple projects share the same packages. pnpm is faster than npm for installs and provides strict module isolation, preventing access to undeclared dependencies.",
+        "lerd_integration": "Charter installs with pnpm after `lerd link`; `lerd setup` builds the assets."
+      },
+      "es": {
+        "title": "pnpm",
+        "question": "¿Qué es pnpm?",
+        "summary": "pnpm es un gestor de paquetes JavaScript rápido y eficiente en disco que usa enlaces simbólicos.",
+        "definition": "pnpm es un gestor de paquetes JavaScript que usa enlaces duros y simbólicos para almacenar dependencias en un único almacén direccionable por contenido. Esto ahorra espacio en disco cuando múltiples proyectos comparten los mismos paquetes y proporciona aislamiento estricto de módulos.",
+        "lerd_integration": "Charter instala con pnpm después de `lerd link`; `lerd setup` construye los assets."
+      }
+    }
+  },
+  {
+    "slug": "postgres",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "postgres"
+      ],
+      "database": "postgres"
+    },
+    "related": [
+      "mysql",
+      "mariadb",
+      "sqlite",
+      "sqlsrv"
+    ],
+    "translations": {
+      "en": {
+        "title": "PostgreSQL",
+        "question": "What is PostgreSQL?",
+        "summary": "PostgreSQL is an advanced open-source relational database known for reliability and feature richness.",
+        "definition": "PostgreSQL is an advanced open-source relational database management system. It supports ACID transactions, advanced indexing (GIN, GiST, BRIN), JSON/JSONB document storage, full-text search, custom data types, and concurrent read-heavy workloads. PostgreSQL is often chosen for applications that require complex queries, geographic data (PostGIS), or strict data integrity.",
+        "lerd_integration": "Select PostgreSQL as the database. `lerd link` starts `lerd-postgres`, creates the site databases, and `lerd env` writes `DB_CONNECTION=pgsql`."
+      },
+      "es": {
+        "title": "PostgreSQL",
+        "question": "¿Qué es PostgreSQL?",
+        "summary": "PostgreSQL es una base de datos relacional avanzada conocida por su fiabilidad y riqueza de funcionalidades.",
+        "definition": "PostgreSQL es un sistema de base de datos relacional avanzado de código abierto. Soporta transacciones ACID, indexación avanzada (GIN, GiST, BRIN), almacenamiento JSON/JSONB, búsqueda de texto completo y cargas de trabajo de lectura intensiva. Es ideal para aplicaciones que requieren consultas complejas o datos geográficos (PostGIS).",
+        "lerd_integration": "Elige PostgreSQL como base de datos. `lerd link` arranca `lerd-postgres`, crea las bases del sitio y `lerd env` escribe `DB_CONNECTION=pgsql`."
+      }
+    }
+  },
+  {
+    "slug": "postgres-pgvector",
+    "category": "Database",
+    "builder_params": {
+      "database": "postgres-pgvector"
+    },
+    "related": [
+      "postgres",
+      "postgres-timescaledb"
+    ],
+    "translations": {
+      "en": {
+        "title": "PostgreSQL + pgvector",
+        "question": "What is PostgreSQL + pgvector?",
+        "summary": "PostgreSQL with the pgvector extension for storing and searching vector embeddings.",
+        "definition": "pgvector adds a `vector` column type and distance operators to PostgreSQL. Laravel stores embeddings and runs nearest-neighbour queries for semantic search.",
+        "lerd_integration": "Select `PostgreSQL + pgvector` in the database selector. `lerd link` starts the variant, creates the site databases, and `lerd setup` migrates them."
+      },
+      "es": {
+        "title": "PostgreSQL + pgvector",
+        "question": "¿Qué es PostgreSQL + pgvector?",
+        "summary": "PostgreSQL con la extensión pgvector para guardar y buscar embeddings vectoriales.",
+        "definition": "pgvector añade un tipo de columna `vector` y operadores de distancia a PostgreSQL. Laravel guarda embeddings y ejecuta consultas de vecinos cercanos para búsqueda semántica.",
+        "lerd_integration": "Elige `PostgreSQL + pgvector` en el selector de base de datos. `lerd link` arranca la variante, crea las bases del sitio y `lerd setup` las migra."
+      }
+    }
+  },
+  {
+    "slug": "postgres-timescaledb",
+    "category": "Database",
+    "builder_params": {
+      "database": "postgres-timescaledb"
+    },
+    "related": [
+      "postgres",
+      "postgres-pgvector"
+    ],
+    "translations": {
+      "en": {
+        "title": "PostgreSQL + TimescaleDB",
+        "question": "What is PostgreSQL + TimescaleDB?",
+        "summary": "PostgreSQL with TimescaleDB for time-series data and continuous aggregates.",
+        "definition": "TimescaleDB adds hypertables, compression, and continuous aggregates to PostgreSQL. Laravel uses it for metrics and event series that grow by time.",
+        "lerd_integration": "Select `PostgreSQL + TimescaleDB` in the database selector. `lerd link` starts the variant, creates the site databases, and `lerd setup` migrates them."
+      },
+      "es": {
+        "title": "PostgreSQL + TimescaleDB",
+        "question": "¿Qué es PostgreSQL + TimescaleDB?",
+        "summary": "PostgreSQL con TimescaleDB para series temporales y agregados continuos.",
+        "definition": "TimescaleDB añade hypertables, compresión y agregados continuos a PostgreSQL. Laravel lo usa para métricas y series de eventos que crecen en el tiempo.",
+        "lerd_integration": "Elige `PostgreSQL + TimescaleDB` en el selector de base de datos. `lerd link` arranca la variante, crea las bases del sitio y `lerd setup` las migra."
+      }
+    }
+  },
+  {
+    "slug": "rabbitmq",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "rabbitmq"
+      ]
+    },
+    "related": [
+      "redis",
+      "meilisearch"
+    ],
+    "translations": {
+      "en": {
+        "title": "RabbitMQ",
+        "question": "What is RabbitMQ?",
+        "summary": "RabbitMQ is a message broker that enables asynchronous processing and communication between services.",
+        "definition": "RabbitMQ is an open-source message broker that implements the AMQP protocol. It enables asynchronous processing by managing message queues between producers and consumers. Laravel can use RabbitMQ as a queue driver via the vladimir-yuldashev/laravel-queue-rabbitmq package, providing reliable job processing with advanced routing.",
+        "lerd_integration": "Add `rabbitmq` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "RabbitMQ",
+        "question": "¿Qué es RabbitMQ?",
+        "summary": "RabbitMQ es un broker de mensajes que permite procesamiento asíncrono y comunicación entre servicios.",
+        "definition": "RabbitMQ es un broker de mensajes open source que implementa el protocolo AMQP. Permite procesamiento asíncrono gestionando colas de mensajes entre productores y consumidores. Laravel puede usar RabbitMQ como driver de cola con el paquete vladimir-yuldashev/laravel-queue-rabbitmq, con procesamiento fiable y enrutamiento avanzado.",
+        "lerd_integration": "Añade `rabbitmq` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "react",
+    "category": "Starter Kit",
+    "builder_params": {
+      "frontend": "react"
+    },
+    "related": [
+      "vue",
+      "livewire",
+      "svelte"
+    ],
+    "translations": {
+      "en": {
+        "title": "React",
+        "question": "What is React?",
+        "summary": "React is a JavaScript library for building user interfaces, maintained by Meta and widely used with Laravel.",
+        "definition": "React is a JavaScript library for building user interfaces, developed and maintained by Meta. It features a component-based architecture, virtual DOM for performance, and a large ecosystem of libraries. React pairs well with Laravel via Inertia.js and is one of the starter kit options for new Laravel applications alongside Vue, Livewire, and Svelte.",
+        "lerd_integration": "Charter passes `--react` to `laravel new`; the scaffold runs in Lerd's PHP container and `lerd link` serves it."
+      },
+      "es": {
+        "title": "React",
+        "question": "¿Qué es React?",
+        "summary": "React es una biblioteca JavaScript para construir interfaces de usuario, mantenida por Meta.",
+        "definition": "React es una biblioteca JavaScript para construir interfaces de usuario, desarrollada y mantenida por Meta. Cuenta con una arquitectura basada en componentes, DOM virtual para rendimiento y un gran ecosistema de bibliotecas. React se integra con Laravel mediante Inertia.js.",
+        "lerd_integration": "Charter pasa `--react` a `laravel new`; el scaffold se ejecuta en el contenedor PHP de Lerd y `lerd link` lo sirve."
       }
     }
   },
@@ -155,374 +1351,73 @@
         "question": "What is Redis?",
         "summary": "Redis is an in-memory data store used by Laravel for caching, sessions, and queues.",
         "definition": "Redis is an open-source, in-memory data structure store used as a database, cache, message broker, and queue backend. It supports strings, hashes, lists, sets, sorted sets, streams, and more. Laravel uses Redis for cache drivers, session storage, queue backends (via the redis driver), and as a broadcast driver for WebSockets via Laravel Reverb.",
-        "sail_integration": "Charter toggles the --redis flag. Sail runs Redis in a Docker container on port 6379. Laravel automatically detects and configures it for caching, sessions, and queues."
+        "lerd_integration": "Add `redis` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
         "title": "Redis",
         "question": "¿Qué es Redis?",
         "summary": "Redis es un almacén de datos en memoria usado por Laravel para caché, sesiones y colas.",
         "definition": "Redis es un almacén de datos en memoria de código abierto usado como base de datos, caché, broker de mensajes y backend de colas. Soporta strings, hashes, listas, conjuntos, streams y más. Laravel usa Redis para drivers de caché, almacenamiento de sesiones, backends de colas y broadcasting via Laravel Reverb.",
-        "sail_integration": "Charter activa la bandera --redis. Sail ejecuta Redis en un contenedor Docker en el puerto 6379. Laravel lo detecta y configura automáticamente."
+        "lerd_integration": "Añade `redis` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
   {
-    "slug": "mysql",
-    "category": "Service",
+    "slug": "redisinsight",
+    "category": "Admin UI",
     "builder_params": {
       "services": [
-        "mysql"
-      ],
-      "database": "mysql"
-    },
-    "related": [
-      "mariadb",
-      "pgsql",
-      "sqlite",
-      "sqlsrv"
-    ],
-    "translations": {
-      "en": {
-        "title": "MySQL",
-        "question": "What is MySQL?",
-        "summary": "MySQL is a popular open-source relational database management system used by Laravel applications.",
-        "definition": "MySQL is an open-source relational database management system developed by Oracle. It uses SQL for querying and supports ACID-compliant transactions, stored procedures, triggers, and views. MySQL is the most widely deployed database for Laravel applications and is fully supported by Sail with automatic database creation and configuration.",
-        "sail_integration": "Charter toggles the --mysql flag in the generated command. Sail runs MySQL in a Docker container on port 3306 and automatically creates a database matching your application name."
-      },
-      "es": {
-        "title": "MySQL",
-        "question": "¿Qué es MySQL?",
-        "summary": "MySQL es un sistema de gestión de bases de datos relacional de código abierto usado por aplicaciones Laravel.",
-        "definition": "MySQL es un sistema de gestión de bases de datos relacional de código abierto desarrollado por Oracle. Usa SQL para consultas y soporta transacciones ACID, procedimientos almacenados, disparadores y vistas. MySQL es la base de datos más utilizada para Laravel y Sail la soporta completamente.",
-        "sail_integration": "Charter activa la bandera --mysql. Sail ejecuta MySQL en un contenedor Docker en el puerto 3306 y crea automáticamente una base de datos con el nombre de tu aplicación."
-      }
-    }
-  },
-  {
-    "slug": "mariadb",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "mariadb"
-      ],
-      "database": "mariadb"
-    },
-    "related": [
-      "mysql",
-      "pgsql",
-      "sqlite",
-      "sqlsrv"
-    ],
-    "translations": {
-      "en": {
-        "title": "MariaDB",
-        "question": "What is MariaDB?",
-        "summary": "MariaDB is a community-developed fork of MySQL maintained by the original MySQL developers.",
-        "definition": "MariaDB is a fork of MySQL created by the original MySQL developers after Oracle's acquisition. It maintains full compatibility with MySQL while adding new storage engines, performance optimizations, and improved security features. MariaDB uses the same SQL syntax and protocols as MySQL, so Laravel treats it identically via the mysql database driver.",
-        "sail_integration": "Charter toggles the --mariadb flag. Sail runs MariaDB in a Docker container as a drop-in replacement for MySQL, compatible with all Laravel database features."
-      },
-      "es": {
-        "title": "MariaDB",
-        "question": "¿Qué es MariaDB?",
-        "summary": "MariaDB es un fork de MySQL desarrollado por la comunidad, mantenido por los desarrolladores originales de MySQL.",
-        "definition": "MariaDB es un fork de MySQL creado por los desarrolladores originales tras la adquisición de MySQL por Oracle. Mantiene compatibilidad total con MySQL mientras añade nuevos motores de almacenamiento y optimizaciones de rendimiento. Laravel la trata de forma idéntica mediante el driver de base de datos mysql.",
-        "sail_integration": "Charter activa la bandera --mariadb. Sail ejecuta MariaDB como reemplazo directo de MySQL, compatible con todas las funcionalidades de Laravel."
-      }
-    }
-  },
-  {
-    "slug": "pgsql",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "pgsql"
-      ],
-      "database": "pgsql"
-    },
-    "related": [
-      "mysql",
-      "mariadb",
-      "sqlite",
-      "sqlsrv"
-    ],
-    "translations": {
-      "en": {
-        "title": "PostgreSQL",
-        "question": "What is PostgreSQL?",
-        "summary": "PostgreSQL is an advanced open-source relational database known for reliability and feature richness.",
-        "definition": "PostgreSQL is an advanced open-source relational database management system. It supports ACID transactions, advanced indexing (GIN, GiST, BRIN), JSON/JSONB document storage, full-text search, custom data types, and concurrent read-heavy workloads. PostgreSQL is often chosen for applications that require complex queries, geographic data (PostGIS), or strict data integrity.",
-        "sail_integration": "Charter toggles the --pgsql flag. Sail runs PostgreSQL in a Docker container on port 5432 and automatically configures the .env file with the correct connection settings."
-      },
-      "es": {
-        "title": "PostgreSQL",
-        "question": "¿Qué es PostgreSQL?",
-        "summary": "PostgreSQL es una base de datos relacional avanzada conocida por su fiabilidad y riqueza de funcionalidades.",
-        "definition": "PostgreSQL es un sistema de base de datos relacional avanzado de código abierto. Soporta transacciones ACID, indexación avanzada (GIN, GiST, BRIN), almacenamiento JSON/JSONB, búsqueda de texto completo y cargas de trabajo de lectura intensiva. Es ideal para aplicaciones que requieren consultas complejas o datos geográficos (PostGIS).",
-        "sail_integration": "Charter activa la bandera --pgsql. Sail ejecuta PostgreSQL en un contenedor Docker en el puerto 5432 y configura automáticamente el archivo .env."
-      }
-    }
-  },
-  {
-    "slug": "sqlite",
-    "category": "Database",
-    "builder_params": {
-      "database": "sqlite"
-    },
-    "related": [
-      "mysql",
-      "mariadb",
-      "pgsql",
-      "sqlsrv"
-    ],
-    "translations": {
-      "en": {
-        "title": "SQLite",
-        "question": "What is SQLite?",
-        "summary": "SQLite is a self-contained, serverless database engine that stores data in a single file on disk.",
-        "definition": "SQLite is a C-language library that implements a small, fast, self-contained SQL database engine. Unlike MySQL or PostgreSQL, SQLite is serverless and stores the entire database in a single file. It's ideal for development, testing, and small applications. Laravel supports SQLite out of the box and uses it by default for testing.",
-        "sail_integration": "SQLite works without any Docker container since it writes to a local file. Charter includes it as a database driver option that functions without the --mysql or --pgsql service flags."
-      },
-      "es": {
-        "title": "SQLite",
-        "question": "¿Qué es SQLite?",
-        "summary": "SQLite es un motor de base de datos autónomo y sin servidor que almacena datos en un solo archivo.",
-        "definition": "SQLite es una biblioteca que implementa un motor SQL de base de datos pequeño, rápido y autónomo. A diferencia de MySQL o PostgreSQL, SQLite no necesita servidor y almacena toda la base de datos en un solo archivo. Es ideal para desarrollo, testing y aplicaciones pequeñas.",
-        "sail_integration": "SQLite funciona sin contenedor Docker ya que escribe en un archivo local. Charter lo incluye como opción que funciona sin las banderas --mysql ni --pgsql."
-      }
-    }
-  },
-  {
-    "slug": "sqlsrv",
-    "category": "Database",
-    "builder_params": {
-      "database": "sqlsrv"
-    },
-    "related": [
-      "mysql",
-      "mariadb",
-      "pgsql",
-      "sqlite"
-    ],
-    "translations": {
-      "en": {
-        "title": "SQL Server",
-        "question": "What is SQL Server (sqlsrv)?",
-        "summary": "SQL Server is Microsoft's relational database management system, supported by Laravel via the sqlsrv driver.",
-        "definition": "Microsoft SQL Server is a relational database management system developed by Microsoft. Laravel supports SQL Server through the sqlsrv PDO driver, allowing Eloquent and the query builder to work with SQL Server databases. While not commonly used for local development with Sail, Laravel applications deployed on Windows servers often connect to SQL Server.",
-        "sail_integration": "SQL Server is not available as a Sail service. Charter offers it as a database driver option on the application form for projects that will target SQL Server in production."
-      },
-      "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
-      }
-    }
-  },
-  {
-    "slug": "mongodb",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "mongodb"
+        "redisinsight"
       ]
     },
     "related": [
-      "mysql",
-      "pgsql",
-      "redis"
-    ],
-    "translations": {
-      "en": {
-        "title": "MongoDB",
-        "question": "What is MongoDB?",
-        "summary": "MongoDB is a NoSQL document database that stores data in flexible, JSON-like documents.",
-        "definition": "MongoDB is a source-available NoSQL document database that stores data in flexible, JSON-like documents with optional schemas. It supports indexing, aggregation pipelines, replication, and sharding. While Laravel primarily works with relational databases, MongoDB can be used via the mongodb/laravel-mongodb package for applications requiring document storage.",
-        "sail_integration": "MongoDB is available as a Sail service. Charter includes it as a service toggle for applications that need document database storage alongside the relational database."
-      },
-      "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
-      }
-    }
-  },
-  {
-    "slug": "meilisearch",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "meilisearch"
-      ]
-    },
-    "related": [
-      "typesense",
-      "redis",
-      "mysql"
-    ],
-    "translations": {
-      "en": {
-        "title": "Meilisearch",
-        "question": "What is Meilisearch?",
-        "summary": "Meilisearch is an open-source search engine designed for fast, relevant full-text search in web applications.",
-        "definition": "Meilisearch is an open-source, RESTful search engine designed for speed and relevance. It provides typo-tolerant full-text search, faceted filtering, sorting, and instant search results. Meilisearch is particularly well-suited for Laravel Scout integration, where it serves as a search driver with automatic indexing of Eloquent models.",
-        "sail_integration": "Charter toggles the --meilisearch flag. Sail runs Meilisearch in a Docker container on port 7700. Laravel Scout can be configured to use it as the search driver for model indexing."
-      },
-      "es": {
-        "title": "Meilisearch",
-        "question": "¿Qué es Meilisearch?",
-        "summary": "Meilisearch es un motor de búsqueda de código abierto diseñado para búsquedas rápidas y relevantes.",
-        "definition": "Meilisearch es un motor de búsqueda RESTful de código abierto diseñado para velocidad y relevancia. Proporciona búsqueda de texto completo con tolerancia a errores tipográficos, filtros por facetas, ordenamiento y resultados instantáneos. Se integra con Laravel Scout como driver de búsqueda con indexación automática de modelos Eloquent.",
-        "sail_integration": "Charter activa la bandera --meilisearch. Sail ejecuta Meilisearch en el puerto 7700. Laravel Scout puede configurarse para usarlo como motor de búsqueda."
-      }
-    }
-  },
-  {
-    "slug": "typesense",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "typesense"
-      ]
-    },
-    "related": [
-      "meilisearch",
-      "redis",
-      "mysql"
-    ],
-    "translations": {
-      "en": {
-        "title": "Typesense",
-        "question": "What is Typesense?",
-        "summary": "Typesense is an open-source search engine similar to Meilisearch, focused on developer experience and performance.",
-        "definition": "Typesense is an open-source, typo-tolerant search engine optimized for instant search experiences. It provides faceted search, geolocation queries, vector search for AI-powered recommendations, and automatic ranking. Typesense serves as an alternative to Meilisearch and is supported by Laravel Scout as a search driver with automatic model indexing.",
-        "sail_integration": "Charter toggles the --typesense flag. Sail runs Typesense in a Docker container on port 8108. Laravel Scout can use it as the search backend for full-text model search."
-      },
-      "es": {
-        "title": "Typesense",
-        "question": "¿Qué es Typesense?",
-        "summary": "Typesense es un motor de búsqueda de código abierto similar a Meilisearch, centrado en rendimiento y experiencia de desarrollo.",
-        "definition": "Typesense es un motor de búsqueda de código abierto optimizado para experiencias de búsqueda instantánea. Proporciona búsqueda con tolerancia a errores, búsqueda geográfica, búsqueda vectorial para recomendaciones IA y ranking automático. Es compatible con Laravel Scout como driver de búsqueda.",
-        "sail_integration": "Charter activa la bandera --typesense. Sail ejecuta Typesense en el puerto 8108. Laravel Scout puede usarlo como backend de búsqueda."
-      }
-    }
-  },
-  {
-    "slug": "valkey",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "valkey"
-      ]
-    },
-    "related": [
-      "redis",
-      "memcached"
-    ],
-    "translations": {
-      "en": {
-        "title": "Valkey",
-        "question": "What is Valkey?",
-        "summary": "Valkey is a Redis-compatible in-memory data store, forked after Redis's license change in 2024.",
-        "definition": "Valkey is an open-source, Redis-compatible in-memory data store created as a fork of Redis 7.4 after Redis changed its license in 2024. It maintains full API compatibility with Redis, meaning Laravel applications can use Valkey as a drop-in replacement for caching, sessions, queues, and broadcasting without code changes. Valkey is backed by the Linux Foundation and supported by major cloud providers.",
-        "sail_integration": "Charter toggles the --valkey flag. Sail runs Valkey in a Docker container as a drop-in replacement for Redis, compatible with all Laravel cache, session, and queue drivers."
-      },
-      "es": {
-        "title": "Valkey",
-        "question": "¿Qué es Valkey?",
-        "summary": "Valkey es un almacén de datos en memoria compatible con Redis, bifurcado tras el cambio de licencia de Redis en 2024.",
-        "definition": "Valkey es un almacén de datos en memoria de código abierto y compatible con Redis, creado como fork de Redis 7.4 tras el cambio de licencia de Redis en 2024. Mantiene compatibilidad total de API, permitiendo a Laravel usarlo como reemplazo directo para caché, sesiones, colas y broadcasting.",
-        "sail_integration": "Charter activa la bandera --valkey. Sail ejecuta Valkey como reemplazo directo de Redis, compatible con todos los drivers de Laravel."
-      }
-    }
-  },
-  {
-    "slug": "memcached",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "memcached"
-      ]
-    },
-    "related": [
+      "adminer",
       "redis",
       "valkey"
     ],
     "translations": {
       "en": {
-        "title": "Memcached",
-        "question": "What is Memcached?",
-        "summary": "Memcached is a distributed memory caching system that speeds up dynamic web applications by reducing database load.",
-        "definition": "Memcached is a high-performance, distributed memory caching system. It stores data in key-value pairs in RAM, reducing database read requests for frequently accessed data. Laravel supports Memcached as a cache driver, though Redis has become the more common choice in the Laravel ecosystem due to its richer data structures.",
-        "sail_integration": "Memcached is available as a Sail service. Charter includes it as a service toggle for projects that need a dedicated caching layer via Memcached."
+        "title": "RedisInsight",
+        "question": "What is RedisInsight?",
+        "summary": "RedisInsight is a web UI for Redis and Valkey.",
+        "definition": "RedisInsight browses keys, runs commands, and profiles Redis and Valkey servers.",
+        "lerd_integration": "Add `redisinsight` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
       },
       "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
+        "title": "RedisInsight",
+        "question": "¿Qué es RedisInsight?",
+        "summary": "RedisInsight es una UI web para Redis y Valkey.",
+        "definition": "RedisInsight explora claves, ejecuta comandos y perfila servidores Redis y Valkey.",
+        "lerd_integration": "Añade `redisinsight` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
       }
     }
   },
   {
-    "slug": "mailpit",
+    "slug": "rustfs",
     "category": "Service",
     "builder_params": {
       "services": [
-        "mailpit"
+        "rustfs"
       ]
     },
     "related": [
-      "selenium",
-      "redis"
+      "localstack",
+      "floci"
     ],
     "translations": {
       "en": {
-        "title": "Mailpit",
-        "question": "What is Mailpit?",
-        "summary": "Mailpit is an email testing tool for development environments that captures and previews outgoing emails.",
-        "definition": "Mailpit is an open-source email testing tool for development. It runs an SMTP server that captures outgoing emails from your application and provides a web UI to preview, search, and inspect them. Mailpit replaces Mailhog in newer Laravel Sail setups and is the default mail driver in development. It supports HTML rendering, attachment preview, and multi-user isolation.",
-        "sail_integration": "Charter toggles the --mailpit flag. Sail runs Mailpit in a Docker container with SMTP on port 1025 and a web UI on port 8025 to preview captured emails."
+        "title": "RustFS",
+        "question": "What is RustFS?",
+        "summary": "RustFS is an S3-compatible object storage server for local file uploads.",
+        "definition": "RustFS exposes an S3-compatible API for buckets and objects. Laravel's `s3` filesystem driver can store uploads against it without touching AWS.",
+        "lerd_integration": "Add `rustfs` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
-        "title": "Mailpit",
-        "question": "¿Qué es Mailpit?",
-        "summary": "Mailpit es una herramienta de prueba de correo electrónico para entornos de desarrollo.",
-        "definition": "Mailpit es una herramienta de código abierto para pruebas de correo electrónico en desarrollo. Ejecuta un servidor SMTP que captura los correos salientes de tu aplicación y proporciona una interfaz web para previsualizarlos, buscarlos e inspeccionarlos. Mailpit reemplaza a Mailhog en las versiones recientes de Laravel Sail.",
-        "sail_integration": "Charter activa la bandera --mailpit. Sail ejecuta Mailpit con SMTP en el puerto 1025 y una UI web en el puerto 8025."
-      }
-    }
-  },
-  {
-    "slug": "rabbitmq",
-    "category": "Service",
-    "builder_params": {
-      "services": [
-        "rabbitmq"
-      ]
-    },
-    "related": [
-      "redis",
-      "meilisearch"
-    ],
-    "translations": {
-      "en": {
-        "title": "RabbitMQ",
-        "question": "What is RabbitMQ?",
-        "summary": "RabbitMQ is a message broker that enables asynchronous processing and communication between services.",
-        "definition": "RabbitMQ is an open-source message broker that implements the AMQP protocol. It enables asynchronous processing by managing message queues between producers and consumers. Laravel can use RabbitMQ as a queue driver via the vladimir-yuldashev/laravel-queue-rabbitmq package, providing reliable job processing with advanced routing.",
-        "sail_integration": "RabbitMQ is available as a Sail service for development. Charter includes it as a service toggle when your application needs an alternative queue backend to Redis."
-      },
-      "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
+        "title": "RustFS",
+        "question": "¿Qué es RustFS?",
+        "summary": "RustFS es un servidor de almacenamiento de objetos compatible con S3 para subidas locales.",
+        "definition": "RustFS expone una API compatible con S3 para buckets y objetos. El driver `s3` del filesystem de Laravel puede guardar subidas sin tocar AWS.",
+        "lerd_integration": "Añade `rustfs` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
@@ -545,14 +1440,44 @@
         "question": "What is Selenium?",
         "summary": "Selenium is a browser automation tool used for end-to-end testing of web applications.",
         "definition": "Selenium is an open-source browser automation framework that supports Chrome, Firefox, Safari, and Edge. It's used for end-to-end testing of web applications by simulating real user interactions like clicks, form submissions, and navigation. Laravel Dusk uses Selenium (or ChromeDriver directly) for browser testing.",
-        "sail_integration": "Charter toggles the --selenium flag. Sail runs Selenium in a Docker container with Chrome, enabling Laravel Dusk browser tests in the Sail environment without installing browser drivers locally."
+        "lerd_integration": "Add `selenium` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
         "title": "Selenium",
         "question": "¿Qué es Selenium?",
         "summary": "Selenium es una herramienta de automatización de navegadores para testing end-to-end.",
         "definition": "Selenium es un framework de automatización de navegadores de código abierto que soporta Chrome, Firefox, Safari y Edge. Se usa para testing end-to-end simulando interacciones reales de usuario. Laravel Dusk usa Selenium para pruebas de navegador.",
-        "sail_integration": "Charter activa la bandera --selenium. Sail ejecuta Selenium con Chrome en un contenedor Docker, permitiendo tests de Laravel Dusk sin instalar drivers localmente."
+        "lerd_integration": "Añade `selenium` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "smocker",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "smocker"
+      ]
+    },
+    "related": [
+      "localstack",
+      "floci",
+      "stripe-mock"
+    ],
+    "translations": {
+      "en": {
+        "title": "Smocker",
+        "question": "What is Smocker?",
+        "summary": "Smocker is an HTTP mock server with scripted responses, delays, and request history.",
+        "definition": "Smocker serves scripted HTTP responses, delays, and request history. It tests Laravel HTTP clients and webhook consumers against predictable third-party APIs.",
+        "lerd_integration": "Add `smocker` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Smocker",
+        "question": "¿Qué es Smocker?",
+        "summary": "Smocker es un servidor de mocks HTTP con respuestas, retardos e historial.",
+        "definition": "Smocker sirve respuestas HTTP programadas, retardos e historial de peticiones. Sirve para probar clientes HTTP y consumidores de webhooks de Laravel contra APIs predecibles.",
+        "lerd_integration": "Añade `smocker` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
@@ -574,98 +1499,156 @@
         "question": "What is Soketi?",
         "summary": "Soketi is an open-source WebSocket server that provides real-time communication using the Pusher protocol.",
         "definition": "Soketi is a simple, open-source WebSocket server that implements the Pusher protocol. It allows Laravel applications to send real-time events to the browser using Laravel Broadcasting without depending on Pusher's cloud service. Soketi is built on Node.js and supports all Pusher-compatible Laravel broadcasting features.",
-        "sail_integration": "Soketi is available as a Sail service. Charter includes it as a service toggle for real-time broadcasting without external dependencies like Pusher."
+        "lerd_integration": "Add `soketi` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
+        "title": "Soketi",
+        "question": "¿Qué es Soketi?",
+        "summary": "Soketi es un servidor WebSocket open source que ofrece comunicación en tiempo real con el protocolo Pusher.",
+        "definition": "Soketi es un servidor WebSocket open source y sencillo que implementa el protocolo Pusher. Permite a las aplicaciones Laravel enviar eventos en tiempo real al navegador con Laravel Broadcasting sin depender del servicio en la nube de Pusher. Soketi está hecho en Node.js y soporta todas las funciones de broadcasting compatibles con Pusher.",
+        "lerd_integration": "Añade `soketi` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
   {
-    "slug": "livewire",
-    "category": "Starter Kit",
+    "slug": "solr",
+    "category": "Service",
     "builder_params": {
-      "frontend": "livewire"
+      "services": [
+        "solr"
+      ]
     },
     "related": [
-      "vue",
-      "react",
-      "svelte"
+      "opensearch",
+      "elasticsearch"
     ],
     "translations": {
       "en": {
-        "title": "Livewire",
-        "question": "What is Laravel Livewire?",
-        "summary": "Livewire is a Laravel framework for building dynamic UI components without writing JavaScript.",
-        "definition": "Laravel Livewire is a full-stack framework for Laravel that enables building dynamic, reactive user interfaces using server-rendered PHP components. Livewire handles AJAX requests and DOM diffing automatically, so developers can create interactive features like forms, modals, and live search without writing JavaScript. Livewire supports Volt (single-file components) and class-based components.",
-        "sail_integration": "Charter offers Livewire as a starter kit option. The generated command includes the --livewire flag, scaffolding a Laravel app with Livewire, Tailwind CSS, and authentication."
+        "title": "Solr",
+        "question": "What is Solr?",
+        "summary": "Apache Solr is a search platform used by Drupal and TYPO3.",
+        "definition": "Solr indexes documents and exposes search, faceting, and highlighting over HTTP. It is common in Drupal, TYPO3, and Java estates that talk to Laravel through an API.",
+        "lerd_integration": "Add `solr` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
-        "title": "Livewire",
-        "question": "¿Qué es Laravel Livewire?",
-        "summary": "Livewire es un framework de Laravel para construir componentes UI dinámicos sin escribir JavaScript.",
-        "definition": "Laravel Livewire es un framework full-stack para Laravel que permite construir interfaces de usuario dinámicas y reactivas usando componentes PHP renderizados en el servidor. Livewire maneja las peticiones AJAX y el diff del DOM automáticamente, permitiendo crear formularios, modales y búsqueda en vivo sin JavaScript.",
-        "sail_integration": "Charter ofrece Livewire como opción de starter kit. El comando generado incluye --livewire para configurar una app con Livewire y autenticación."
+        "title": "Solr",
+        "question": "¿Qué es Solr?",
+        "summary": "Apache Solr es una plataforma de búsqueda usada por Drupal y TYPO3.",
+        "definition": "Solr indexa documentos y expone búsqueda, facetas y resaltado por HTTP. Es común en entornos Drupal, TYPO3 y Java que hablan con Laravel por API.",
+        "lerd_integration": "Añade `solr` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
   {
-    "slug": "react",
-    "category": "Starter Kit",
+    "slug": "spamassassin",
+    "category": "Service",
     "builder_params": {
-      "frontend": "react"
+      "services": [
+        "spamassassin"
+      ]
     },
     "related": [
-      "vue",
-      "livewire",
-      "svelte"
+      "mailpit"
     ],
     "translations": {
       "en": {
-        "title": "React",
-        "question": "What is React?",
-        "summary": "React is a JavaScript library for building user interfaces, maintained by Meta and widely used with Laravel.",
-        "definition": "React is a JavaScript library for building user interfaces, developed and maintained by Meta. It features a component-based architecture, virtual DOM for performance, and a large ecosystem of libraries. React pairs well with Laravel via Inertia.js and is one of the starter kit options for new Laravel applications alongside Vue, Livewire, and Svelte.",
-        "sail_integration": "Charter offers React as a starter kit option. The generated command includes the --react flag for a Laravel app with React, Inertia.js, Tailwind CSS, and authentication."
+        "title": "SpamAssassin",
+        "question": "What is SpamAssassin?",
+        "summary": "SpamAssassin scores incoming mail for spam and works beside Mailpit.",
+        "definition": "SpamAssassin scores messages with rules, DNS blocklists, and Bayesian filters. Run it beside Mailpit to test spam handling before mail reaches production.",
+        "lerd_integration": "Add `spamassassin` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
-        "title": "React",
-        "question": "¿Qué es React?",
-        "summary": "React es una biblioteca JavaScript para construir interfaces de usuario, mantenida por Meta.",
-        "definition": "React es una biblioteca JavaScript para construir interfaces de usuario, desarrollada y mantenida por Meta. Cuenta con una arquitectura basada en componentes, DOM virtual para rendimiento y un gran ecosistema de bibliotecas. React se integra con Laravel mediante Inertia.js.",
-        "sail_integration": "Charter ofrece React como opción de starter kit. El comando generado incluye --react para configurar una app con React, Inertia.js y autenticación."
+        "title": "SpamAssassin",
+        "question": "¿Qué es SpamAssassin?",
+        "summary": "SpamAssassin puntúa el correo entrante como spam y trabaja junto a Mailpit.",
+        "definition": "SpamAssassin puntúa los mensajes con reglas, listas DNS y filtros bayesianos. Ejecútalo junto a Mailpit para probar el tratamiento de spam antes de producción.",
+        "lerd_integration": "Añade `spamassassin` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
   {
-    "slug": "vue",
-    "category": "Starter Kit",
+    "slug": "sqlite",
+    "category": "Database",
     "builder_params": {
-      "frontend": "vue"
+      "database": "sqlite"
     },
     "related": [
-      "react",
-      "livewire",
-      "svelte"
+      "mysql",
+      "mariadb",
+      "postgres",
+      "sqlsrv"
     ],
     "translations": {
       "en": {
-        "title": "Vue.js",
-        "question": "What is Vue.js?",
-        "summary": "Vue.js is a progressive JavaScript framework for building user interfaces, commonly paired with Laravel.",
-        "definition": "Vue.js is a progressive JavaScript framework for building user interfaces and single-page applications. It features a component-based architecture, reactive data binding, and a gentle learning curve. Vue integrates natively with Laravel via Inertia.js (included in the Vue starter kit) and is the most popular frontend choice in the Laravel ecosystem.",
-        "sail_integration": "Charter offers Vue as a starter kit option. The generated command includes the --vue flag, scaffolding a Laravel app with Vue, Inertia.js, Tailwind CSS, and authentication."
+        "title": "SQLite",
+        "question": "What is SQLite?",
+        "summary": "SQLite is a self-contained, serverless database engine that stores data in a single file on disk.",
+        "definition": "SQLite is a C-language library that implements a small, fast, self-contained SQL database engine. Unlike MySQL or PostgreSQL, SQLite is serverless and stores the entire database in a single file. It's ideal for development, testing, and small applications. Laravel supports SQLite out of the box and uses it by default for testing.",
+        "lerd_integration": "SQLite needs no service. `lerd env` keeps the file database and `lerd setup` creates it."
       },
       "es": {
-        "title": "Vue.js",
-        "question": "¿Qué es Vue.js?",
-        "summary": "Vue.js es un framework progresivo de JavaScript para construir interfaces de usuario.",
-        "definition": "Vue.js es un framework progresivo de JavaScript para construir interfaces de usuario y aplicaciones de una sola página. Cuenta con una arquitectura basada en componentes, enlace de datos reactivo y una curva de aprendizaje suave. Vue se integra nativamente con Laravel mediante Inertia.js y es la opción frontend más popular en el ecosistema Laravel.",
-        "sail_integration": "Charter ofrece Vue como opción de starter kit. El comando generado incluye --vue para configurar una app con Vue, Inertia.js y autenticación."
+        "title": "SQLite",
+        "question": "¿Qué es SQLite?",
+        "summary": "SQLite es un motor de base de datos autónomo y sin servidor que almacena datos en un solo archivo.",
+        "definition": "SQLite es una biblioteca que implementa un motor SQL de base de datos pequeño, rápido y autónomo. A diferencia de MySQL o PostgreSQL, SQLite no necesita servidor y almacena toda la base de datos en un solo archivo. Es ideal para desarrollo, testing y aplicaciones pequeñas.",
+        "lerd_integration": "SQLite no necesita servicio. `lerd env` mantiene la base de datos en archivo y `lerd setup` la crea."
+      }
+    }
+  },
+  {
+    "slug": "sqlsrv",
+    "category": "Database",
+    "builder_params": [],
+    "related": [
+      "mysql",
+      "mariadb",
+      "postgres",
+      "sqlite"
+    ],
+    "translations": {
+      "en": {
+        "title": "SQL Server",
+        "question": "What is SQL Server (sqlsrv)?",
+        "summary": "SQL Server is Microsoft's relational database management system, supported by Laravel via the sqlsrv driver.",
+        "definition": "Microsoft SQL Server is a relational database management system developed by Microsoft. Laravel supports SQL Server through the sqlsrv PDO driver, allowing Eloquent and the query builder to work with SQL Server databases. Lerd has no SQL Server service. Connect to an external server with `lerd service external` when an application runs on SQL Server.",
+        "lerd_integration": "Lerd has no SQL Server service. Add an external server with `lerd service external` and point the app at it."
+      },
+      "es": {
+        "title": "SQL Server",
+        "question": "¿Qué es SQL Server (sqlsrv)?",
+        "summary": "SQL Server es el sistema de gestión de bases de datos relacional de Microsoft, soportado por Laravel con el driver sqlsrv.",
+        "definition": "Microsoft SQL Server es un sistema de gestión de bases de datos relacional desarrollado por Microsoft. Laravel lo soporta mediante el driver PDO sqlsrv, lo que permite que Eloquent y el query builder trabajen con SQL Server. Lerd no tiene servicio de SQL Server. Conecta un servidor externo con `lerd service external` cuando una aplicación se ejecute sobre SQL Server.",
+        "lerd_integration": "Lerd no tiene servicio de SQL Server. Añade un servidor externo con `lerd service external` y apunta la app a él."
+      }
+    }
+  },
+  {
+    "slug": "stripe-mock",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "stripe-mock"
+      ]
+    },
+    "related": [
+      "selenium",
+      "smocker"
+    ],
+    "translations": {
+      "en": {
+        "title": "Stripe Mock",
+        "question": "What is Stripe Mock?",
+        "summary": "Stripe Mock emulates the Stripe API for Cashier and webhook tests.",
+        "definition": "Stripe Mock answers the Stripe REST API with canned objects and validates requests. It lets Cashier and webhook code run without network calls or real keys.",
+        "lerd_integration": "Add `stripe-mock` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Stripe Mock",
+        "question": "¿Qué es Stripe Mock?",
+        "summary": "Stripe Mock emula la API de Stripe para Cashier y pruebas de webhooks.",
+        "definition": "Stripe Mock responde a la API REST de Stripe con objetos predefinidos y valida las peticiones. Permite que Cashier y los webhooks funcionen sin red ni claves reales.",
+        "lerd_integration": "Añade `stripe-mock` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
@@ -686,66 +1669,158 @@
         "question": "What is Svelte?",
         "summary": "Svelte is a compiler-based JavaScript framework that shifts work from runtime to compile time for smaller bundles.",
         "definition": "Svelte is a JavaScript framework that shifts much of the work from runtime to compile time, producing highly optimized vanilla JavaScript bundles. It features reactive declarations, stores for state management, and seamless transitions. Svelte pairs with Laravel via Inertia.js and is available as a starter kit option for new Laravel applications.",
-        "sail_integration": "Charter offers Svelte as a starter kit option. The generated command includes the --svelte flag, scaffolding a Laravel app with Svelte, Inertia.js, Tailwind CSS, and authentication."
+        "lerd_integration": "Charter passes `--svelte` to `laravel new`; the scaffold runs in Lerd's PHP container and `lerd link` serves it."
       },
       "es": {
         "title": "Svelte",
         "question": "¿Qué es Svelte?",
         "summary": "Svelte es un framework JavaScript basado en compilador que traslada el trabajo del runtime al tiempo de compilación.",
         "definition": "Svelte es un framework JavaScript que traslada el trabajo del runtime al tiempo de compilación, produciendo bundles de JavaScript altamente optimizados. Cuenta con declaraciones reactivas, stores para gestión de estado y transiciones fluidas. Svelte se integra con Laravel mediante Inertia.js como starter kit.",
-        "sail_integration": "Charter ofrece Svelte como opción de starter kit. El comando generado incluye --svelte para configurar una app con Svelte, Inertia.js y autenticación."
+        "lerd_integration": "Charter pasa `--svelte` a `laravel new`; el scaffold se ejecuta en el contenedor PHP de Lerd y `lerd link` lo sirve."
       }
     }
   },
   {
-    "slug": "pest",
-    "category": "Testing",
+    "slug": "typesense",
+    "category": "Service",
     "builder_params": {
-      "testing": "pest"
+      "services": [
+        "typesense"
+      ]
     },
     "related": [
-      "phpunit"
+      "meilisearch",
+      "redis",
+      "mysql"
     ],
     "translations": {
       "en": {
-        "title": "Pest",
-        "question": "What is Pest PHP?",
-        "summary": "Pest is a testing framework for PHP designed around a clean, expressive syntax built on top of PHPUnit.",
-        "definition": "Pest is a PHP testing framework created by Nuno Maduro that wraps PHPUnit with a cleaner, more expressive syntax. It supports closures for test definitions, test datasets, arch testing for codebase analysis, and higher-order expectations like expect()->toBeTrue(). Pest is the recommended testing framework for new Laravel applications and is the default option in laravel new since Laravel 11.",
-        "sail_integration": "Charter offers Pest as the default testing framework option. The generated command includes --pest to scaffold tests with Pest's expressive syntax."
+        "title": "Typesense",
+        "question": "What is Typesense?",
+        "summary": "Typesense is an open-source search engine similar to Meilisearch, focused on developer experience and performance.",
+        "definition": "Typesense is an open-source, typo-tolerant search engine optimized for instant search experiences. It provides faceted search, geolocation queries, vector search for AI-powered recommendations, and automatic ranking. Typesense serves as an alternative to Meilisearch and is supported by Laravel Scout as a search driver with automatic model indexing.",
+        "lerd_integration": "Add `typesense` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
       },
       "es": {
-        "title": "Pest",
-        "question": "¿Qué es Pest PHP?",
-        "summary": "Pest es un framework de testing para PHP con sintaxis limpia y expresiva, construido sobre PHPUnit.",
-        "definition": "Pest es un framework de testing PHP creado por Nuno Maduro que envuelve PHPUnit con una sintaxis más limpia y expresiva. Soporta closures para definiciones de tests, datasets, arch testing y expectativas de alto nivel como expect()->toBeTrue(). Pest es el framework de testing recomendado para nuevos proyectos Laravel desde Laravel 11.",
-        "sail_integration": "Charter ofrece Pest como opción por defecto. El comando generado incluye --pest para configurar tests con sintaxis expresiva."
+        "title": "Typesense",
+        "question": "¿Qué es Typesense?",
+        "summary": "Typesense es un motor de búsqueda de código abierto similar a Meilisearch, centrado en rendimiento y experiencia de desarrollo.",
+        "definition": "Typesense es un motor de búsqueda de código abierto optimizado para experiencias de búsqueda instantánea. Proporciona búsqueda con tolerancia a errores, búsqueda geográfica, búsqueda vectorial para recomendaciones IA y ranking automático. Es compatible con Laravel Scout como driver de búsqueda.",
+        "lerd_integration": "Añade `typesense` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
       }
     }
   },
   {
-    "slug": "phpunit",
-    "category": "Testing",
+    "slug": "typesense-dashboard",
+    "category": "Admin UI",
     "builder_params": {
-      "testing": "phpunit"
+      "services": [
+        "typesense-dashboard"
+      ]
     },
     "related": [
-      "pest"
+      "adminer",
+      "typesense"
     ],
     "translations": {
       "en": {
-        "title": "PHPUnit",
-        "question": "What is PHPUnit?",
-        "summary": "PHPUnit is the classic testing framework for PHP, providing xUnit-style unit and feature testing.",
-        "definition": "PHPUnit is the original PHP testing framework following the xUnit architecture. It provides assertions, test fixtures, data providers, mock objects, and code coverage analysis. While Pest has become the default for new Laravel projects, PHPUnit remains fully supported and many existing Laravel applications use it. PHPUnit tests are valid Pest tests since Pest is built on top of PHPUnit.",
-        "sail_integration": "Charter offers PHPUnit as an alternative to Pest. The generated command omits the --pest flag, scaffolding tests with PHPUnit's traditional syntax."
+        "title": "Typesense Dashboard",
+        "question": "What is Typesense Dashboard?",
+        "summary": "Typesense Dashboard is a web UI for Typesense.",
+        "definition": "Typesense Dashboard shows collections, documents, and search results for a Typesense server.",
+        "lerd_integration": "Add `typesense-dashboard` in the builder. `lerd link` installs the preset and starts the dashboard; it writes no `.env` values."
       },
       "es": {
-        "title": "PHPUnit",
-        "question": "¿Qué es PHPUnit?",
-        "summary": "PHPUnit es el framework de testing clásico para PHP, proporcionando tests unitarios y de funcionalidad.",
-        "definition": "PHPUnit es el framework de testing original para PHP que sigue la arquitectura xUnit. Proporciona aserciones, fixtures, data providers, mocks y cobertura de código. Aunque Pest es ahora la opción por defecto para nuevos proyectos Laravel, PHPUnit sigue siendo totalmente compatible y muchas aplicaciones existentes lo usan.",
-        "sail_integration": "Charter ofrece PHPUnit como alternativa a Pest. El comando generado omite --pest, configurando tests con sintaxis PHPUnit tradicional."
+        "title": "Typesense Dashboard",
+        "question": "¿Qué es Typesense Dashboard?",
+        "summary": "Typesense Dashboard es una UI web para Typesense.",
+        "definition": "Typesense Dashboard muestra colecciones, documentos y resultados de búsqueda de un servidor Typesense.",
+        "lerd_integration": "Añade `typesense-dashboard` en el builder. `lerd link` instala el preset y arranca el panel; no escribe valores en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "umami",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "umami"
+      ]
+    },
+    "related": [
+      "lerd-services"
+    ],
+    "translations": {
+      "en": {
+        "title": "Umami",
+        "question": "What is Umami?",
+        "summary": "Umami is a privacy-focused web analytics application.",
+        "definition": "Umami records page views and events in its own database and shows privacy-friendly analytics. It runs as a standalone app next to the Laravel site.",
+        "lerd_integration": "Add `umami` in the builder. `lerd link` starts its container; open the dashboard Lerd exposes for it."
+      },
+      "es": {
+        "title": "Umami",
+        "question": "¿Qué es Umami?",
+        "summary": "Umami es una aplicación de analítica web centrada en la privacidad.",
+        "definition": "Umami registra visitas y eventos en su propia base de datos y muestra analítica respetuosa con la privacidad. Se ejecuta como app independiente junto al sitio Laravel.",
+        "lerd_integration": "Añade `umami` en el builder. `lerd link` arranca su contenedor; abre el panel que Lerd expone."
+      }
+    }
+  },
+  {
+    "slug": "valkey",
+    "category": "Service",
+    "builder_params": {
+      "services": [
+        "valkey"
+      ]
+    },
+    "related": [
+      "redis",
+      "memcached"
+    ],
+    "translations": {
+      "en": {
+        "title": "Valkey",
+        "question": "What is Valkey?",
+        "summary": "Valkey is a Redis-compatible in-memory data store, forked after Redis's license change in 2024.",
+        "definition": "Valkey is an open-source, Redis-compatible in-memory data store created as a fork of Redis 7.4 after Redis changed its license in 2024. It maintains full API compatibility with Redis, meaning Laravel applications can use Valkey as a drop-in replacement for caching, sessions, queues, and broadcasting without code changes. Valkey is backed by the Linux Foundation and supported by major cloud providers.",
+        "lerd_integration": "Add `valkey` in the builder. The generated `.lerd.yaml` includes it; `lerd link` installs the preset and starts the container, and `lerd env` writes its connection values into `.env`."
+      },
+      "es": {
+        "title": "Valkey",
+        "question": "¿Qué es Valkey?",
+        "summary": "Valkey es un almacén de datos en memoria compatible con Redis, bifurcado tras el cambio de licencia de Redis en 2024.",
+        "definition": "Valkey es un almacén de datos en memoria de código abierto y compatible con Redis, creado como fork de Redis 7.4 tras el cambio de licencia de Redis en 2024. Mantiene compatibilidad total de API, permitiendo a Laravel usarlo como reemplazo directo para caché, sesiones, colas y broadcasting.",
+        "lerd_integration": "Añade `valkey` en el builder. El `.lerd.yaml` generado lo incluye; `lerd link` instala el preset y arranca el contenedor, y `lerd env` escribe sus valores de conexión en `.env`."
+      }
+    }
+  },
+  {
+    "slug": "vue",
+    "category": "Starter Kit",
+    "builder_params": {
+      "frontend": "vue"
+    },
+    "related": [
+      "react",
+      "livewire",
+      "svelte"
+    ],
+    "translations": {
+      "en": {
+        "title": "Vue.js",
+        "question": "What is Vue.js?",
+        "summary": "Vue.js is a progressive JavaScript framework for building user interfaces, commonly paired with Laravel.",
+        "definition": "Vue.js is a progressive JavaScript framework for building user interfaces and single-page applications. It features a component-based architecture, reactive data binding, and a gentle learning curve. Vue integrates natively with Laravel via Inertia.js (included in the Vue starter kit) and is the most popular frontend choice in the Laravel ecosystem.",
+        "lerd_integration": "Charter passes `--vue` to `laravel new`; the scaffold runs in Lerd's PHP container and `lerd link` serves it."
+      },
+      "es": {
+        "title": "Vue.js",
+        "question": "¿Qué es Vue.js?",
+        "summary": "Vue.js es un framework progresivo de JavaScript para construir interfaces de usuario.",
+        "definition": "Vue.js es un framework progresivo de JavaScript para construir interfaces de usuario y aplicaciones de una sola página. Cuenta con una arquitectura basada en componentes, enlace de datos reactivo y una curva de aprendizaje suave. Vue se integra nativamente con Laravel mediante Inertia.js y es la opción frontend más popular en el ecosistema Laravel.",
+        "lerd_integration": "Charter pasa `--vue` a `laravel new`; el scaffold se ejecuta en el contenedor PHP de Lerd y `lerd link` lo sirve."
       }
     }
   },
@@ -764,98 +1839,14 @@
         "question": "What is WorkOS?",
         "summary": "WorkOS provides enterprise-ready authentication with SSO, SCIM, and directory sync for Laravel applications.",
         "definition": "WorkOS is a platform that adds enterprise features to applications: single sign-on (SSO) via SAML and OIDC, SCIM provisioning, directory sync, and audit trails. Laravel starter kits with WorkOS integration provide authentication flows that work with corporate identity providers like Okta, Azure AD, and Google Workspace.",
-        "sail_integration": "Charter offers WorkOS as an auth provider option. When selected alongside a starter kit, the generated command includes the WorkOS driver for enterprise authentication."
+        "lerd_integration": "Charter passes `--workos` to `laravel new`; the scaffold runs in Lerd's PHP container."
       },
       "es": {
         "title": "WorkOS",
         "question": "¿Qué es WorkOS?",
         "summary": "WorkOS proporciona autenticación empresarial con SSO, SCIM y sincronización de directorios.",
         "definition": "WorkOS es una plataforma que añade funcionalidades empresariales a las aplicaciones: inicio de sesión único (SSO) via SAML y OIDC, aprovisionamiento SCIM, sincronización de directorios y registros de auditoría. Los starter kits de Laravel con WorkOS proporcionan flujos de autenticación para proveedores corporativos.",
-        "sail_integration": "Charter ofrece WorkOS como proveedor de autenticación. Al seleccionarlo, el comando incluye el driver WorkOS para autenticación empresarial."
-      }
-    }
-  },
-  {
-    "slug": "npm",
-    "category": "Runtime",
-    "builder_params": {
-      "javascript": "npm"
-    },
-    "related": [
-      "bun",
-      "pnpm",
-      "yarn"
-    ],
-    "translations": {
-      "en": {
-        "title": "npm",
-        "question": "What is npm?",
-        "summary": "npm is the default package manager for Node.js, used to install JavaScript dependencies in Laravel projects.",
-        "definition": "npm (Node Package Manager) is the default package manager for Node.js and the JavaScript ecosystem. It manages project dependencies listed in package.json, publishes packages to the npm registry, and runs build scripts defined in the project. npm is included with Node.js and is the traditional package manager used by Laravel for frontend asset compilation via Vite.",
-        "sail_integration": "npm is the default runtime choice in Charter. When selected, the generated command uses npm install for frontend dependencies and npm run build for asset compilation."
-      },
-      "es": {
-        "title": "npm",
-        "question": "¿Qué es npm?",
-        "summary": "npm es el gestor de paquetes por defecto de Node.js, usado para instalar dependencias JavaScript.",
-        "definition": "npm (Node Package Manager) es el gestor de paquetes por defecto de Node.js. Gestiona las dependencias en package.json, publica paquetes en el registro npm y ejecuta scripts de build. npm se incluye con Node.js y es la opción tradicional para la compilación de assets frontend via Vite.",
-        "sail_integration": "npm es la opción por defecto en Charter. El comando generado usa npm install y npm run build para assets."
-      }
-    }
-  },
-  {
-    "slug": "bun",
-    "category": "Runtime",
-    "builder_params": {
-      "javascript": "bun"
-    },
-    "related": [
-      "npm",
-      "pnpm",
-      "yarn"
-    ],
-    "translations": {
-      "en": {
-        "title": "Bun",
-        "question": "What is Bun?",
-        "summary": "Bun is a fast JavaScript runtime, bundler, and package manager designed as a drop-in replacement for Node.js.",
-        "definition": "Bun is a JavaScript runtime and toolkit developed by Jarred Sumner. It serves as a drop-in replacement for Node.js with built-in bundling, transpilation, package management (bun install), and a test runner. Bun uses JavaScriptCore instead of V8 and is written in Zig, resulting in significantly faster startup times and package installations compared to Node.js and npm.",
-        "sail_integration": "Charter offers Bun as a JavaScript runtime option. The generated command includes --bun to use Bun for dependency installation and build scripts instead of npm."
-      },
-      "es": {
-        "title": "Bun",
-        "question": "¿Qué es Bun?",
-        "summary": "Bun es un runtime, bundler y gestor de paquetes JavaScript rápido, diseñado como reemplazo de Node.js.",
-        "definition": "Bun es un runtime y conjunto de herramientas JavaScript desarrollado por Jarred Sumner. Sirve como reemplazo directo de Node.js con bundling, transpilación, gestión de paquetes (bun install) y un test runner integrados. Bun usa JavaScriptCore en lugar de V8, resultando en inicios más rápidos.",
-        "sail_integration": "Charter ofrece Bun como runtime JavaScript. El comando generado incluye --bun para usar Bun en la instalación de dependencias y builds."
-      }
-    }
-  },
-  {
-    "slug": "pnpm",
-    "category": "Runtime",
-    "builder_params": {
-      "javascript": "pnpm"
-    },
-    "related": [
-      "npm",
-      "bun",
-      "yarn"
-    ],
-    "translations": {
-      "en": {
-        "title": "pnpm",
-        "question": "What is pnpm?",
-        "summary": "pnpm is a fast, disk-space-efficient package manager for JavaScript using hard links and symlinks.",
-        "definition": "pnpm is a JavaScript package manager that uses hard links and symlinks to store dependencies in a single content-addressable store. This saves disk space significantly when multiple projects share the same packages. pnpm is faster than npm for installs and provides strict module isolation, preventing access to undeclared dependencies.",
-        "sail_integration": "Charter offers pnpm as a JavaScript runtime option alongside Bun and npm. The generated command uses pnpm for dependency installation."
-      },
-      "es": {
-        "title": "pnpm",
-        "question": "¿Qué es pnpm?",
-        "summary": "pnpm es un gestor de paquetes JavaScript rápido y eficiente en disco que usa enlaces simbólicos.",
-        "definition": "pnpm es un gestor de paquetes JavaScript que usa enlaces duros y simbólicos para almacenar dependencias en un único almacén direccionable por contenido. Esto ahorra espacio en disco cuando múltiples proyectos comparten los mismos paquetes y proporciona aislamiento estricto de módulos.",
-        "sail_integration": "Charter ofrece pnpm como runtime JavaScript. El comando generado usa pnpm para la instalación de dependencias."
+        "lerd_integration": "Charter pasa `--workos` a `laravel new`; el scaffold se ejecuta en el contenedor PHP de Lerd."
       }
     }
   },
@@ -876,14 +1867,38 @@
         "question": "What is Yarn?",
         "summary": "Yarn is a fast, reliable, and secure JavaScript package manager, created as an alternative to npm.",
         "definition": "Yarn is a JavaScript package manager developed by Meta. It was created to address npm's performance and reliability issues during the early npm years. Yarn features deterministic dependency resolution via yarn.lock, offline caching, and workspace support for monorepos. Modern npm versions have since caught up, but Yarn remains popular in many organizations.",
-        "sail_integration": "Charter offers Yarn as a JavaScript runtime option alongside npm, pnpm, and Bun. The generated command uses yarn for dependency installation instead of npm."
+        "lerd_integration": "Charter installs with Yarn after `lerd link`; `lerd setup` builds the assets."
       },
       "es": {
-        "title": "",
-        "question": "",
-        "summary": "",
-        "definition": "",
-        "sail_integration": ""
+        "title": "Yarn",
+        "question": "¿Qué es Yarn?",
+        "summary": "Yarn es un gestor de paquetes JavaScript rápido, fiable y seguro, creado como alternativa a npm.",
+        "definition": "Yarn es un gestor de paquetes JavaScript desarrollado por Meta. Nació para resolver los problemas de rendimiento y fiabilidad de npm en sus primeros años. Yarn ofrece resolución determinista mediante yarn.lock, caché offline y soporte de workspaces para monorepos. Las versiones modernas de npm se han igualado, pero Yarn sigue siendo popular en muchas organizaciones.",
+        "lerd_integration": "Charter instala con Yarn después de `lerd link`; `lerd setup` construye los assets."
+      }
+    }
+  },
+  {
+    "slug": "sail",
+    "category": "Concept",
+    "builder_params": [],
+    "related": [
+      "laravel-octane"
+    ],
+    "translations": {
+      "en": {
+        "title": "Sail",
+        "question": "What is Laravel Sail?",
+        "summary": "Sail is Laravel's official Docker development environment, shipped as a compose.yaml file and a sail CLI inside your project.",
+        "definition": "`composer require laravel/sail --dev` installs it, `php artisan sail:install --with=...` publishes `compose.yaml` and wires `.env`, and `sail up -d` starts the containers. Every service is a Docker container.",
+        "lerd_integration": "Charter generates a Sail command: it scaffolds the app, installs Sail with the selected services and PHP version, builds the containers, and prints the next steps."
+      },
+      "es": {
+        "title": "Sail",
+        "question": "¿Qué es Laravel Sail?",
+        "summary": "Sail es el entorno de desarrollo Docker oficial de Laravel: un archivo compose.yaml y una CLI sail dentro de tu proyecto.",
+        "definition": "`composer require laravel/sail --dev` lo instala, `php artisan sail:install --with=...` publica `compose.yaml` y configura `.env`, y `sail up -d` arranca los contenedores. Cada servicio es un contenedor Docker.",
+        "lerd_integration": "Charter genera un comando de Sail: crea la app, instala Sail con los servicios y la versión de PHP elegidos, construye los contenedores e imprime los siguientes pasos."
       }
     }
   }

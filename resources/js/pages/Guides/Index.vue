@@ -47,7 +47,7 @@ const grouped = computed(() => {
                 {{ t('guides.page_title') }}
             </h1>
             <p
-                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+                class="mt-2.5 max-w-4xl text-sm leading-normal text-muted-foreground"
             >
                 {{ t('guides.page_description') }}
             </p>

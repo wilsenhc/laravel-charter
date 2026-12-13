@@ -14,32 +14,11 @@ class BuildGuideCtaAction
      * Values are validated against BuildOptions first, so an edited seed can
      * never produce a link with unsupported options.
      *
-     * @return array{type: 'application'|'package', href: string}
+     * @return array{type: 'application', href: string}
      */
     public function __invoke(Guide $guide, string $locale): array
     {
         $builderParams = $guide->builder_params ?? [];
-
-        if ($guide->category === 'Package') {
-            $presets = BuildOptions::packagePreset($builderParams);
-
-            $query = [
-                'name' => $guide->app_name,
-            ];
-
-            if (isset($presets['php'])) {
-                $query['php'] = $presets['php'];
-            }
-
-            if (! empty($presets['features'])) {
-                $query['features'] = implode(',', $presets['features']);
-            }
-
-            return [
-                'type' => 'package',
-                'href' => '/'.$locale.'/package?'.http_build_query($query),
-            ];
-        }
 
         $presets = BuildOptions::applicationPreset($builderParams);
 
@@ -51,7 +30,7 @@ class BuildGuideCtaAction
             $query['services'] = implode(',', $presets['services']);
         }
 
-        foreach (['language', 'frontend', 'auth', 'testing', 'javascript', 'php', 'database'] as $key) {
+        foreach (['environment', 'language', 'frontend', 'auth', 'testing', 'javascript', 'php', 'database'] as $key) {
             if (isset($presets[$key])) {
                 $query[$key] = $presets[$key];
             }

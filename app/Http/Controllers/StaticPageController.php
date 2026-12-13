@@ -58,7 +58,6 @@ class StaticPageController extends Controller
         /** @var array<int, array{path: string, priority: float, frequency: string, locales: array<string>, lastmod: CarbonImmutable}> $pages */
         $pages = [
             ['path' => 'application', 'priority' => 1.0, 'frequency' => Url::CHANGE_FREQUENCY_WEEKLY, 'locales' => Locale::codes(), 'lastmod' => now()],
-            ['path' => 'package', 'priority' => 0.9, 'frequency' => Url::CHANGE_FREQUENCY_WEEKLY, 'locales' => Locale::codes(), 'lastmod' => now()],
             ['path' => 'stats', 'priority' => 0.5, 'frequency' => Url::CHANGE_FREQUENCY_WEEKLY, 'locales' => Locale::codes(), 'lastmod' => now()],
             ['path' => 'privacy', 'priority' => 0.3, 'frequency' => Url::CHANGE_FREQUENCY_MONTHLY, 'locales' => Locale::codes(), 'lastmod' => now()],
             ['path' => 'terms', 'priority' => 0.3, 'frequency' => Url::CHANGE_FREQUENCY_MONTHLY, 'locales' => Locale::codes(), 'lastmod' => now()],

@@ -63,7 +63,7 @@ export default defineConfig({
                 name: 'Charter for Laravel',
                 short_name: 'Charter',
                 description:
-                    'Pick your services and options visually, then copy a single CLI command that scaffolds your Laravel app with Sail.',
+                    'Pick your services and options visually, then copy a single CLI command that scaffolds your Laravel app with Lerd.',
                 lang: 'en',
                 id: '/',
                 start_url: '/',

@@ -10,31 +10,31 @@ use function Pest\Laravel\get;
 function createGuide(array $overrides = []): Guide
 {
     return Guide::create(array_merge([
-        'slug' => 'laravel-sail-with-postgresql',
+        'slug' => 'laravel-lerd-with-postgresql',
         'category' => 'Application',
         'app_name' => 'my-pg-app',
         'builder_params' => [
-            'services' => ['pgsql'],
-            'database' => 'pgsql',
+            'services' => ['postgres'],
+            'database' => 'postgres',
             'frontend' => 'none',
             'testing' => 'pest',
             'javascript' => 'bun',
             'php' => '8.5',
         ],
-        'related' => ['laravel-sail-with-mysql'],
+        'related' => ['laravel-lerd-with-mysql'],
         'translations' => [
             'en' => [
-                'title' => 'Laravel Sail with PostgreSQL — Setup Guide',
-                'meta_description' => 'Run Laravel Sail with PostgreSQL.',
-                'heading' => 'Run Laravel Sail with PostgreSQL',
+                'title' => 'Laravel on Lerd with PostgreSQL — Setup Guide',
+                'meta_description' => 'Run Laravel on Lerd with PostgreSQL.',
+                'heading' => 'Run Laravel on Lerd with PostgreSQL',
                 'problem' => 'PostgreSQL for advanced SQL.',
                 'notes' => ['Notes paragraph one.'],
                 'steps' => ['Step one.'],
             ],
             'es' => [
-                'title' => 'Laravel Sail con PostgreSQL — Guía de configuración',
-                'meta_description' => 'Ejecuta Laravel Sail con PostgreSQL.',
-                'heading' => 'Ejecuta Laravel Sail con PostgreSQL',
+                'title' => 'Laravel con Lerd y PostgreSQL — Guía de configuración',
+                'meta_description' => 'Ejecuta Laravel con Lerd y PostgreSQL.',
+                'heading' => 'Ejecuta Laravel con Lerd y PostgreSQL',
                 'problem' => 'PostgreSQL para SQL avanzado.',
                 'notes' => ['Nota uno.'],
                 'steps' => ['Paso uno.'],
@@ -52,7 +52,7 @@ it('renders the guides index', function () {
 it('renders a guide with metadata, canonical, hreflang, and breadcrumbs', function () {
     createGuide();
 
-    $content = get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-sail-with-postgresql']))
+    $content = get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-lerd-with-postgresql']))
         ->assertSuccessful()
         ->getContent();
 
@@ -61,32 +61,33 @@ it('renders a guide with metadata, canonical, hreflang, and breadcrumbs', functi
 
     expect($content)
         ->toContain('component":"Guides\/Show"')
-        ->toContain('<title data-inertia="title">Laravel Sail with PostgreSQL — Setup Guide — Charter for Laravel</title>')
-        ->toContain('<meta data-inertia="description" name="description" content="Run Laravel Sail with PostgreSQL.">')
-        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.$canonicalOrigin.'/en/guides/laravel-sail-with-postgresql">')
-        ->toContain('<link data-inertia="alternate:en" rel="alternate" hreflang="en" href="'.$appUrl.'/en/guides/laravel-sail-with-postgresql">')
-        ->toContain('<link data-inertia="alternate:es" rel="alternate" hreflang="es" href="'.$appUrl.'/es/guides/laravel-sail-with-postgresql">')
+        ->toContain('<title data-inertia="title">Laravel on Lerd with PostgreSQL — Setup Guide — Charter for Laravel</title>')
+        ->toContain('<meta data-inertia="description" name="description" content="Run Laravel on Lerd with PostgreSQL.">')
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.$canonicalOrigin.'/en/guides/laravel-lerd-with-postgresql">')
+        ->toContain('<link data-inertia="alternate:en" rel="alternate" hreflang="en" href="'.$appUrl.'/en/guides/laravel-lerd-with-postgresql">')
+        ->toContain('<link data-inertia="alternate:es" rel="alternate" hreflang="es" href="'.$appUrl.'/es/guides/laravel-lerd-with-postgresql">')
         ->toContain('"BreadcrumbList"');
 });
 
 it('preselects the builder with the curated options', function () {
     createGuide();
 
-    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-sail-with-postgresql']))->assertSuccessful()->assertSeeHtml('"cta":{"type":"application","href":"\/en\/application?name=my-pg-app');
+    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-lerd-with-postgresql']))->assertSuccessful()->assertSeeHtml('"cta":{"type":"application","href":"\/en\/application?name=my-pg-app');
 });
 
-it('builds a package builder link for package guides', function () {
+it('pins the guide environment in the CTA link', function () {
     createGuide([
-        'slug' => 'laravel-package-with-commands-and-migrations',
-        'category' => 'Package',
-        'app_name' => 'my-package',
+        'slug' => 'laravel-sail-with-postgresql',
         'builder_params' => [
-            'features' => ['config', 'routes', 'migrations', 'commands'],
-            'php' => '8.5',
+            'environment' => 'sail',
+            'services' => ['redis'],
+            'database' => 'postgres',
         ],
     ]);
 
-    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-package-with-commands-and-migrations']))->assertSuccessful()->assertSeeHtml('"cta":{"type":"package","href":"\/en\/package?name=my-package');
+    get(route('guides.show', ['locale' => 'en', 'guide' => 'laravel-sail-with-postgresql']))
+        ->assertSuccessful()
+        ->assertSeeHtml('environment=sail');
 });
 
 it('drops unsupported builder params from the CTA link', function () {
@@ -145,7 +146,7 @@ it('returns 404 for locales without a full translation', function () {
 it('localizes the guide content', function () {
     createGuide();
 
-    get(route('guides.show', ['locale' => 'es', 'guide' => 'laravel-sail-with-postgresql']))->assertSuccessful()->assertSeeHtml('component":"Guides\/Show"')->assertSeeHtml('Ejecuta Laravel Sail con PostgreSQL')->assertSeeHtml('"\/es\/application?name=my-pg-app');
+    get(route('guides.show', ['locale' => 'es', 'guide' => 'laravel-lerd-with-postgresql']))->assertSuccessful()->assertSeeHtml('component":"Guides\/Show"')->assertSeeHtml('Ejecuta Laravel con Lerd y PostgreSQL')->assertSeeHtml('"\/es\/application?name=my-pg-app');
 });
 
 it('lists the guide in llms.txt', function () {
@@ -159,5 +160,5 @@ it('lists the guide in llms.txt', function () {
 
     expect($content)
         ->toContain('## Guides')
-        ->toContain('/en/guides/laravel-sail-with-postgresql');
+        ->toContain('/en/guides/laravel-lerd-with-postgresql');
 });

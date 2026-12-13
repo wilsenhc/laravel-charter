@@ -33,7 +33,7 @@ it('includes the guides and the mcp page in the sitemap', function () {
         'slug' => 'sitemap-guide',
         'category' => 'Application',
         'app_name' => 'my-app',
-        'builder_params' => ['services' => ['pgsql']],
+        'builder_params' => ['services' => ['postgres']],
         'related' => [],
         'translations' => [
             'en' => [

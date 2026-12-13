@@ -97,6 +97,9 @@ const locale = computed(() => page.props.locale as string);
             {{ t('footer.disclaimer') }}
         </p>
         <p>
+            {{ t('footer.environment') }}
+        </p>
+        <p>
             {{ t('footer.acknowledgements_prefix') }}
             <a
                 href="https://github.com/laravel/sail-server"

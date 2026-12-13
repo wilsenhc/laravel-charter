@@ -28,5 +28,10 @@ class GuideSeeder extends Seeder
                 ]
             );
         }
+
+        // The JSON file is the content source, so drop guides removed from it.
+        if ($guides !== []) {
+            Guide::whereNotIn('slug', array_column($guides, 'slug'))->delete();
+        }
     }
 }

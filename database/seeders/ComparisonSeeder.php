@@ -28,5 +28,10 @@ class ComparisonSeeder extends Seeder
                 ]
             );
         }
+
+        // The JSON file is the content source, so drop comparisons removed from it.
+        if ($comparisons !== []) {
+            Comparison::whereNotIn('slug', array_column($comparisons, 'slug'))->delete();
+        }
     }
 }

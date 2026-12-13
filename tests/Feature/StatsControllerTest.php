@@ -150,16 +150,16 @@ describe('index', function () {
 
     test('aggregates services correctly', function () {
         $redis = ApplicationService::where('name', 'redis')->first();
-        $pgsql = ApplicationService::where('name', 'pgsql')->first();
+        $postgres = ApplicationService::where('name', 'postgres')->first();
 
         $stat1 = ApplicationStat::factory()->create();
-        $stat1->services()->sync([$redis->id, $pgsql->id]);
+        $stat1->services()->sync([$redis->id, $postgres->id]);
 
         $stat2 = ApplicationStat::factory()->create();
         $stat2->services()->sync([$redis->id]);
 
         $stat3 = ApplicationStat::factory()->create();
-        $stat3->services()->sync([$pgsql->id, $redis->id]);
+        $stat3->services()->sync([$postgres->id, $redis->id]);
 
         get(route('stats.index', ['locale' => 'en']))
             ->assertSuccessful()
@@ -169,7 +169,7 @@ describe('index', function () {
                     ->where('total', 3)
                     ->has('services', function (Assert $services) {
                         $services->where('redis', 3)
-                            ->where('pgsql', 2);
+                            ->where('postgres', 2);
                     }),
             );
     });

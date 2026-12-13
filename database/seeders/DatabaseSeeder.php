@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             ApplicationStatsSeeder::class,
-            PackageStatsSeeder::class,
             GlossaryTermSeeder::class,
             ComparisonSeeder::class,
             GuideSeeder::class,

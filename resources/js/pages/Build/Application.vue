@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type {
     AvailableAuthProvider,
     AvailableDatabaseDriver,
+    AvailableEnvironment,
     AvailableJavascriptRuntime,
     AvailableLanguage,
     AvailablePhpVersion,
@@ -13,12 +14,16 @@ import type {
 } from '@/build';
 import {
     availableAuthProviders,
-    availableDatabaseDrivers,
+    availableEnvironments,
     availableJavascriptRuntimes,
-    availableLanguages,
-    availablePhpVersions,
     availableStarterKits,
     availableTestingFrameworks,
+    databaseLabels,
+    defaultEnvironment,
+    environmentLabels,
+    environmentOptions,
+    environmentSummaries,
+    serviceGroups as serviceGroupsByEnvironment,
     serviceLabel,
 } from '@/build';
 import CodeBlock from '@/components/CodeBlock.vue';
@@ -49,6 +54,7 @@ interface BuildApplicationPageProps {
     url: string;
     presets?: {
         name?: string;
+        environment?: AvailableEnvironment;
         language?: AvailableLanguage;
         services?: AvailableService[];
         frontend?: AvailableStarterKit;
@@ -60,7 +66,6 @@ interface BuildApplicationPageProps {
         teams?: boolean;
         boost?: boolean;
         devcontainer?: boolean;
-        'no-node'?: boolean;
         'livewire-class-components'?: boolean;
         using?: string;
     };
@@ -73,13 +78,41 @@ const isLocal = import.meta.env.DEV;
 
 const preset = props.presets ?? {};
 
+const selectedEnvironment = ref<AvailableEnvironment>(
+    preset.environment ?? defaultEnvironment,
+);
+
+// Bumped on every environment switch so keyed stages re-enter and the
+// command panel replays its wipe.
+const swapTick = ref(0);
+
+const environmentOptionsFor = computed(
+    () => environmentOptions[selectedEnvironment.value],
+);
+const availableLanguages = computed(
+    () => environmentOptionsFor.value.languages,
+);
+const availablePhpVersions = computed(
+    () => environmentOptionsFor.value.phpVersions,
+);
+const availableDatabaseDrivers = computed(
+    () => environmentOptionsFor.value.databaseDrivers,
+);
+const availableServices = computed(() => environmentOptionsFor.value.services);
+
 const appName = ref(preset.name ?? 'new-laravel');
 const appNameError = ref('');
 const selectedLanguage = ref<AvailableLanguage>(preset.language ?? 'php');
 const isPhp = computed(() => selectedLanguage.value === 'php');
 
+// Sail's Rust and Go installers take no services or database; Lerd's
+// host-proxy setup does, so only hide them for Sail.
+const showServices = computed(
+    () => isPhp.value || selectedEnvironment.value === 'lerd',
+);
+
 const onLanguageChange = (value: string | number) => {
-    if (availableLanguages.includes(value as AvailableLanguage)) {
+    if (availableLanguages.value.includes(value as AvailableLanguage)) {
         selectedLanguage.value = value as AvailableLanguage;
     }
 };
@@ -92,26 +125,15 @@ const selectedTesting = ref(preset.testing ?? 'pest');
 const withTeams = ref(preset.teams ?? false);
 const withBoost = ref(preset.boost ?? true);
 const withDevcontainer = ref(preset.devcontainer ?? false);
-const withNoNode = ref(preset['no-node'] ?? false);
 const withLivewireClassComponents = ref(
     preset['livewire-class-components'] ?? false,
 );
 const selectedPhpVersion = ref<AvailablePhpVersion>(preset.php ?? '8.5');
 
-const databaseServiceNames = ['mysql', 'mariadb', 'pgsql'] as const;
-
 const isDatabaseService = (
     service: string,
 ): service is AvailableDatabaseDriver =>
-    (databaseServiceNames as readonly string[]).includes(service);
-
-const databaseLabels: Record<AvailableDatabaseDriver, string> = {
-    mysql: 'MySQL',
-    mariadb: 'MariaDB',
-    pgsql: 'PostgreSQL',
-    sqlite: 'SQLite',
-    sqlsrv: 'SQL Server',
-};
+    (availableDatabaseDrivers.value as readonly string[]).includes(service);
 
 const databaseLabel = (driver: AvailableDatabaseDriver | 'none'): string =>
     driver === 'none' ? t('form.database_none') : databaseLabels[driver];
@@ -121,7 +143,7 @@ const presetDatabaseService = [...presetServices]
     .reverse()
     .find(isDatabaseService) as AvailableDatabaseDriver | undefined;
 
-// The database is the single control for the primary driver; its Sail service
+// The database is the single control for the primary driver; its Lerd service
 // follows it. Service chips hold everything else.
 const selectedDatabase = ref<AvailableDatabaseDriver | 'none'>(
     preset.database ?? 'none',
@@ -134,13 +156,6 @@ if (selectedDatabase.value === 'none' && presetDatabaseService) {
 const selectedServices = ref<string[]>(
     presetServices.filter((service) => !isDatabaseService(service)),
 );
-
-if (isDatabaseService(selectedDatabase.value)) {
-    selectedServices.value = [
-        ...selectedServices.value,
-        selectedDatabase.value,
-    ];
-}
 
 const toggleService = (service: string) => {
     if (selectedServices.value.includes(service)) {
@@ -158,14 +173,106 @@ const onDatabaseChange = (value: unknown) => {
     selectedDatabase.value = (value ?? 'none') as
         AvailableDatabaseDriver | 'none';
 
-    const servicesWithoutDatabase = selectedServices.value.filter(
+    selectedServices.value = selectedServices.value.filter(
         (service) => !isDatabaseService(service),
     );
-
-    selectedServices.value = isDatabaseService(selectedDatabase.value)
-        ? [...servicesWithoutDatabase, selectedDatabase.value]
-        : servicesWithoutDatabase;
 };
+
+// Prune services the moment they stop being shown, so a hidden selection
+// never leaks into the generated URL.
+watch(
+    [selectedEnvironment, selectedLanguage],
+    () => {
+        if (selectedEnvironment.value === 'sail' && !isPhp.value) {
+            selectedServices.value = [];
+            selectedDatabase.value = 'none';
+        }
+    },
+    { immediate: true },
+);
+
+const onEnvironmentChange = (value: unknown) => {
+    const environment = value as AvailableEnvironment;
+
+    if (!availableEnvironments.includes(environment)) {
+        return;
+    }
+
+    selectedEnvironment.value = environment;
+
+    const options = environmentOptions[environment];
+
+    if (
+        !(options.languages as readonly string[]).includes(
+            selectedLanguage.value,
+        )
+    ) {
+        selectedLanguage.value = options.languages[0] as AvailableLanguage;
+    }
+
+    if (
+        !(options.phpVersions as readonly string[]).includes(
+            selectedPhpVersion.value,
+        )
+    ) {
+        selectedPhpVersion.value = options
+            .phpVersions[0] as AvailablePhpVersion;
+    }
+
+    if (
+        selectedDatabase.value !== 'none' &&
+        !(options.databaseDrivers as readonly string[]).includes(
+            selectedDatabase.value,
+        )
+    ) {
+        selectedDatabase.value = 'none';
+    }
+
+    selectedServices.value = selectedServices.value.filter((service) =>
+        (options.services as readonly string[]).includes(service),
+    );
+
+    if (environment !== 'sail') {
+        withDevcontainer.value = false;
+    }
+
+    swapTick.value += 1;
+};
+
+const onEnvironmentKey = (event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+    }
+
+    const target = event.target as HTMLElement | null;
+
+    if (
+        target &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+            target.isContentEditable)
+    ) {
+        return;
+    }
+
+    const environment = availableEnvironments[Number(event.key) - 1];
+
+    if (environment) {
+        onEnvironmentChange(environment);
+    }
+};
+
+const onEnvironmentArrow = (event: KeyboardEvent) => {
+    const current = availableEnvironments.indexOf(selectedEnvironment.value);
+    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
+    const next =
+        (current + step + availableEnvironments.length) %
+        availableEnvironments.length;
+
+    onEnvironmentChange(availableEnvironments[next]);
+};
+
+onMounted(() => window.addEventListener('keydown', onEnvironmentKey));
+onBeforeUnmount(() => window.removeEventListener('keydown', onEnvironmentKey));
 
 const validateAppName = () => {
     if (!appName.value) {
@@ -210,18 +317,23 @@ const validateCustomUrl = () => {
     }
 };
 
-const serviceGroups: {
-    key: string;
-    services: AvailableService[];
-}[] = [
-    { key: 'cache', services: ['redis', 'valkey', 'memcached'] },
-    { key: 'search', services: ['meilisearch', 'typesense'] },
-    { key: 'mail', services: ['mailpit', 'mailtrap-local'] },
-    {
-        key: 'other',
-        services: ['mongodb', 'rustfs', 'rabbitmq', 'selenium', 'soketi'],
-    },
-];
+const serviceGroups = computed(() =>
+    Object.entries(
+        serviceGroupsByEnvironment[selectedEnvironment.value] as Record<
+            string,
+            readonly string[]
+        >,
+    )
+        .map(([key, services]) => ({
+            key,
+            services: services.filter((service) =>
+                (availableServices.value as readonly string[]).includes(
+                    service,
+                ),
+            ),
+        }))
+        .filter((group) => group.services.length > 0),
+);
 
 const appNameIsValid = (value: string): boolean =>
     value.length > 0 && /^[a-zA-Z0-9_-]+$/.test(value);
@@ -261,13 +373,21 @@ const showTeams = computed(
 
 const generatedUrl = computed(() => {
     const params = new URLSearchParams({
+        environment: selectedEnvironment.value,
         name: appName.value,
         language: selectedLanguage.value,
         javascript: selectedJavascriptRuntime.value,
     });
 
-    if (isPhp.value) {
+    if (showServices.value) {
         params.set('services', selectedServices.value.join(',') || 'none');
+
+        if (selectedDatabase.value !== 'none') {
+            params.set('database', selectedDatabase.value);
+        }
+    }
+
+    if (isPhp.value) {
         params.set('frontend', selectedStarterKit.value);
         params.set('testing', selectedTesting.value);
         params.set('php', selectedPhpVersion.value);
@@ -291,12 +411,8 @@ const generatedUrl = computed(() => {
             params.set('boost', '1');
         }
 
-        if (withDevcontainer.value) {
+        if (withDevcontainer.value && selectedEnvironment.value === 'sail') {
             params.set('devcontainer', '1');
-        }
-
-        if (withNoNode.value) {
-            params.set('no-node', '1');
         }
 
         if (
@@ -304,10 +420,6 @@ const generatedUrl = computed(() => {
             withLivewireClassComponents.value
         ) {
             params.set('livewire-class-components', '1');
-        }
-
-        if (selectedDatabase.value !== 'none') {
-            params.set('database', selectedDatabase.value);
         }
     }
 
@@ -320,8 +432,21 @@ const commands = computed(() => ({
 }));
 
 const commandSummary = computed(() => {
+    const services = selectedServices.value
+        .filter((service) => !isDatabaseService(service))
+        .map(serviceLabel);
+    const database =
+        selectedDatabase.value !== 'none'
+            ? [databaseLabel(selectedDatabase.value)]
+            : [];
+
     if (!isPhp.value) {
-        return [selectedLanguage.value, selectedJavascriptRuntime.value];
+        return [
+            selectedLanguage.value,
+            selectedJavascriptRuntime.value,
+            ...database,
+            ...services,
+        ];
     }
 
     return [
@@ -333,16 +458,10 @@ const commandSummary = computed(() => {
             : []),
         selectedTesting.value,
         selectedJavascriptRuntime.value,
-        ...(selectedDatabase.value !== 'none' ? [selectedDatabase.value] : []),
-        ...selectedServices.value
-            .filter((service) => !isDatabaseService(service))
-            .map(serviceLabel),
+        ...database,
+        ...services,
         ...(withBoost.value ? ['boost'] : []),
         ...(withTeams.value && showTeams.value ? ['teams'] : []),
-        ...(withDevcontainer.value ? ['devcontainer'] : []),
-        ...(withNoNode.value && selectedStarterKit.value === 'custom'
-            ? ['no-node']
-            : []),
     ];
 });
 
@@ -371,7 +490,7 @@ const faqItems = computed(() => {
                 {{ t('hero.application.title') }}
             </h1>
             <p
-                class="mt-2.5 max-w-prose text-sm leading-normal text-muted-foreground"
+                class="mt-2.5 max-w-4xl text-sm leading-normal text-muted-foreground"
             >
                 {{ t('hero.application.description') }}
             </p>
@@ -383,6 +502,7 @@ const faqItems = computed(() => {
                     :commands="commands"
                     :disabled="!canCopy"
                     :summary="commandSummary"
+                    :tick="swapTick"
                 />
                 <p class="mt-2 text-xs text-muted-foreground">
                     {{ t('code_block.updates_hint') }}
@@ -404,6 +524,69 @@ const faqItems = computed(() => {
                     <CardTitle>{{ t('form.application_section') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-5">
+                    <Field>
+                        <FieldLabel>{{ t('form.environment') }}</FieldLabel>
+                        <div
+                            role="radiogroup"
+                            :aria-label="t('form.environment')"
+                            class="grid grid-cols-2 gap-2 sm:max-w-md"
+                            @keydown.left.prevent="onEnvironmentArrow"
+                            @keydown.right.prevent="onEnvironmentArrow"
+                            @keydown.up.prevent="onEnvironmentArrow"
+                            @keydown.down.prevent="onEnvironmentArrow"
+                        >
+                            <button
+                                v-for="(
+                                    environment, index
+                                ) in availableEnvironments"
+                                :key="environment"
+                                type="button"
+                                role="radio"
+                                :aria-checked="
+                                    selectedEnvironment === environment
+                                "
+                                :aria-keyshortcuts="String(index + 1)"
+                                :tabindex="
+                                    selectedEnvironment === environment ? 0 : -1
+                                "
+                                class="flex min-h-11 flex-col items-start gap-0.5 rounded-sm border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                                :class="
+                                    selectedEnvironment === environment
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-border bg-background text-foreground hover:bg-muted'
+                                "
+                                @click="onEnvironmentChange(environment)"
+                            >
+                                <span
+                                    class="flex w-full items-center justify-between gap-2 text-sm font-medium"
+                                >
+                                    <span>{{
+                                        environmentLabels[environment]
+                                    }}</span>
+                                    <span
+                                        class="text-xs tabular-nums opacity-70"
+                                        aria-hidden="true"
+                                        >[{{
+                                            selectedEnvironment === environment
+                                                ? 'x'
+                                                : ' '
+                                        }}]</span
+                                    >
+                                </span>
+                                <span
+                                    class="text-[11px]"
+                                    :class="
+                                        selectedEnvironment === environment
+                                            ? 'text-primary-foreground/70'
+                                            : 'text-muted-foreground'
+                                    "
+                                >
+                                    {{ environmentSummaries[environment] }}
+                                </span>
+                            </button>
+                        </div>
+                    </Field>
+
                     <div class="space-y-2">
                         <p class="text-sm font-medium">
                             {{ t('form.language') }}
@@ -634,7 +817,7 @@ const faqItems = computed(() => {
                 </CardContent>
             </Card>
 
-            <Card v-if="isPhp">
+            <Card v-if="showServices">
                 <CardHeader
                     class="flex flex-row flex-wrap items-baseline justify-between gap-2 border-b"
                 >
@@ -644,7 +827,11 @@ const faqItems = computed(() => {
                     }}</span>
                 </CardHeader>
                 <CardContent class="space-y-5">
-                    <Field>
+                    <Field
+                        :key="'db-' + swapTick"
+                        :class="{ 'env-stage': swapTick > 0 }"
+                        :style="{ '--stage': '0' }"
+                    >
                         <div class="flex items-center gap-2">
                             <Label for="database-driver">{{
                                 t('form.database_driver')
@@ -684,6 +871,9 @@ const faqItems = computed(() => {
                     </Field>
 
                     <div
+                        :key="'services-' + swapTick"
+                        :class="{ 'env-stage': swapTick > 0 }"
+                        :style="{ '--stage': '1' }"
                         role="group"
                         aria-labelledby="services-label"
                         class="space-y-3 sm:space-y-2"
@@ -766,6 +956,16 @@ const faqItems = computed(() => {
                     </div>
 
                     <div
+                        v-if="isPhp && selectedEnvironment === 'sail'"
+                        class="flex min-h-11 items-center justify-between gap-2"
+                    >
+                        <Label for="devcontainer">{{
+                            t('form.devcontainer')
+                        }}</Label>
+                        <Switch id="devcontainer" v-model="withDevcontainer" />
+                    </div>
+
+                    <div
                         v-if="showTeams"
                         class="flex min-h-11 items-center justify-between gap-2"
                     >
@@ -777,37 +977,6 @@ const faqItems = computed(() => {
                             />
                         </span>
                         <Switch id="teams" v-model="withTeams" />
-                    </div>
-
-                    <div
-                        class="flex min-h-11 items-center justify-between gap-2"
-                    >
-                        <span class="flex items-center gap-1.5">
-                            <Label for="devcontainer">{{
-                                t('form.devcontainer')
-                            }}</Label>
-                            <InfoTooltip
-                                :label="t('tooltips.devcontainer_label')"
-                                :tooltip="t('tooltips.devcontainer')"
-                            />
-                        </span>
-                        <Switch id="devcontainer" v-model="withDevcontainer" />
-                    </div>
-
-                    <div
-                        v-if="selectedStarterKit === 'custom'"
-                        class="flex min-h-11 items-center justify-between gap-2"
-                    >
-                        <span class="flex items-center gap-1.5">
-                            <Label for="no-node">{{
-                                t('form.skip_node')
-                            }}</Label>
-                            <InfoTooltip
-                                :label="t('tooltips.skip_node_label')"
-                                :tooltip="t('tooltips.skip_node')"
-                            />
-                        </span>
-                        <Switch id="no-node" v-model="withNoNode" />
                     </div>
                 </CardContent>
             </Card>
@@ -847,3 +1016,30 @@ const faqItems = computed(() => {
         </Card>
     </main>
 </template>
+
+<style scoped>
+.env-stage {
+    animation: env-stage 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--stage, 0) * 70ms);
+}
+
+@keyframes env-stage {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+        filter: blur(2px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .env-stage {
+        animation: none;
+    }
+}
+</style>

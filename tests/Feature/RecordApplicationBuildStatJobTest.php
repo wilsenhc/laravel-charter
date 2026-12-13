@@ -20,7 +20,7 @@ test('stores stat record with services', function () {
             'no_node' => false,
             'livewire_class_components' => false,
         ],
-        services: ['redis', 'pgsql'],
+        services: ['redis', 'postgres'],
     );
 
     $job->handle();
@@ -41,7 +41,20 @@ test('stores stat record with services', function () {
 
     $stat = ApplicationStat::first();
     expect($stat->services->pluck('name')->toArray())
-        ->toEqualCanonicalizing(['redis', 'pgsql']);
+        ->toEqualCanonicalizing(['redis', 'postgres']);
+});
+
+test('stores newly added lerd services', function () {
+    $job = new RecordApplicationBuildStatJob(
+        data: ['php_version' => '8.5', 'starter_kit' => 'none', 'testing_framework' => 'pest'],
+        services: ['clickhouse', 'phpmyadmin'],
+    );
+
+    $job->handle();
+
+    $stat = ApplicationStat::first();
+    expect($stat->services->pluck('name')->toArray())
+        ->toEqualCanonicalizing(['clickhouse', 'phpmyadmin']);
 });
 
 test('stores stat record with none services', function () {

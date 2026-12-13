@@ -11,12 +11,10 @@
         "back_to_charter": "Back to Charter",
         "back_to_glossary": "Back to Glossary",
         "build_application": "Application Builder",
-        "build_package": "Package Builder",
         "menu": "Menu",
         "menu_description": "Open the site navigation menu",
         "install": "Install app",
         "application": "Application",
-        "package": "Package",
         "guides": "Guides",
         "glossary": "Glossary"
     },
@@ -26,12 +24,7 @@
     "hero": {
         "application": {
             "title": "Laravel app, one command.",
-            "description": "Pick PHP, Rust, or Go, then choose your stack and tooling. Copy one command; Charter creates the app and sets up its dev environment."
-        },
-        "package": {
-            "title": "Laravel package, one command.",
-            "description": "Pick features, add metadata, copy one command; Docker handles the one-time scaffold.",
-            "docker_notice": "Docker is only used for one-time scaffolding. Sail is not supported for package development."
+            "description": "Pick PHP, Rust, or Go, then choose your stack and tooling. Copy one command; Charter creates the app and configures its local environment (Lerd or Sail)."
         }
     },
     "form": {
@@ -61,28 +54,30 @@
         "install_boost": "Install Laravel Boost",
         "teams": "Teams",
         "include_teams": "Include teams support",
-        "devcontainer": "Devcontainer",
-        "include_devcontainer": "Include devcontainer",
-        "skip_node": "Skip Node",
-        "skip_node_install": "Skip Node.js install",
         "database_driver": "Database",
         "select_database": "Select a database",
         "database_none": "None",
-        "database_hint": "Adds the matching Sail service automatically.",
+        "database_hint": "The selected environment provisions the matching service and creates the database.",
         "services_legend": "[x] included   [ ] not included",
         "service_groups": {
+            "databases": "Databases",
             "cache": "Cache",
             "search": "Search",
+            "storage": "Storage",
             "mail": "Mail",
+            "messaging": "Messaging",
+            "testing": "Testing",
+            "admin": "Admin UIs",
             "other": "Other"
-        }
+        },
+        "environment": "Environment",
+        "devcontainer": "Devcontainer"
     },
     "form_errors": {
         "name_required": "Application name is required",
         "name_invalid": "Application name may only contain letters, numbers, dashes, and underscores",
         "url_required": "URL is required for custom starter kit",
         "url_invalid": "Please enter a valid URL",
-        "package_name_invalid": "Package name must be in the format vendor/package",
         "fix_highlighted": "Fix the highlighted fields before copying"
     },
     "tooltips": {
@@ -90,29 +85,12 @@
         "livewire_class_components": "Generates stand-alone Livewire class components instead of single-file components.",
         "teams_label": "What is teams support?",
         "teams": "Adds team support to your application, including team membership and team-based data scoping. Available for Laravel starter kits with built-in authentication or WorkOS.",
-        "devcontainer_label": "What is a devcontainer?",
-        "devcontainer": "Generates a Devcontainer configuration so your application can run in a containerized development environment, such as VS Code Dev Containers or GitHub Codespaces.",
-        "skip_node_label": "What does skip node do?",
-        "skip_node": "Skips installing Node.js and running NPM build when the application is scaffolded. Useful for projects that do not require frontend build tooling.",
         "database_driver_label": "What does the database driver do?",
-        "database_driver": "Sets the default database connection in your .env file. Picking a database also enables its Sail service; SQLite needs none."
-    },
-    "package_form": {
-        "section": "Package",
-        "title": "Package name",
-        "description": "Features",
-        "metadata_title": "Package Metadata (optional)",
-        "author_name": "Author name",
-        "author_email": "Author email",
-        "package_name": "Composer package name",
-        "package_name_human": "Display name",
-        "package_description": "Description",
-        "vendor_namespace": "Vendor namespace",
-        "class_name": "Class name"
+        "database_driver": "Sets the default database connection in your .env file. The selected environment starts the matching service and creates the database; SQLite needs no service."
     },
     "language_alert": {
         "title": "Laravel for Rust and Go is in beta",
-        "description": "These applications use Laravel's React, TypeScript, and Vite frontend with no starter kit, authentication, testing, or service options yet. The selected JavaScript package manager is applied after scaffolding."
+        "description": "These applications use Laravel's React, TypeScript, and Vite frontend. Lerd serves them through its host proxy and Sail runs them in Docker, so the selected services and database are available; starter kits, authentication, and testing remain PHP-only."
     },
     "custom_kit_alert": {
         "title": "Custom Starter Kit",
@@ -121,19 +99,19 @@
     "faq": {
         "title": "Frequently Asked Questions",
         "q0": "What is Charter for Laravel?",
-        "a0": "Charter is a visual tool that helps you spin up new Laravel applications in PHP, Rust, or Go. Pick the options you want in a friendly UI, then get a ready-to-run command — no more memorizing flags. PHP applications use Laravel Sail, a lightweight CLI for managing Laravel's Docker environment, providing MySQL, PostgreSQL, Redis, Mailpit, and more without needing PHP or a web server installed locally.",
+        "a0": "Charter is a visual tool that helps you spin up new Laravel applications in PHP, Rust, or Go. Pick the options you want in a friendly UI, then get a ready-to-run command — no more memorizing flags. PHP applications can target Lerd, the Podman-powered local development environment, or Laravel Sail, the Docker-based one; both provide MySQL, PostgreSQL, Redis, Meilisearch, Mailpit, RustFS, and more without needing PHP or a web server installed locally.",
         "q1": "How do I use the generated command?",
-        "a1": "Just copy the command, paste it into your terminal, and hit enter. It installs the Laravel CLI and runs it with the options you chose. Wait a minute or two and you'll have a fresh project ready to go.",
+        "a1": "Just copy the command, paste it into your terminal, and hit enter. It scaffolds the app and sets up the environment you picked: for Lerd it installs the Laravel CLI through Lerd, writes .lerd.yaml, and runs Lerd's link and setup steps; for Sail it installs Laravel Sail, writes compose.yaml, and builds the containers. Wait a minute or two and you'll have a fresh project ready to go.",
         "q2": "What is a Starter Kit, and can I use a custom one?",
         "a2": "Starter kits give your new app a head start with auth, a frontend setup, and common scaffolding out of the box. Laravel ships kits for Livewire, Vue, React, and Svelte. You can also use a custom starter kit by picking \"custom\" in the dropdown and pasting a URL. Browse community kits at ",
         "a2_url": "github.com/tnylea/laravel-new",
         "a2_suffix": ". Heads-up: since community kits are community-maintained, some may not be fully supported and installation can occasionally hit a snag.",
         "q3": "What services does Charter support?",
-        "a3": "Charter supports all Sail services: MySQL, PostgreSQL, MariaDB, Redis, Typesense, Meilisearch, RustFS, Mailpit, and Selenium. You can toggle each one on or off and the generated command will include only what you need.",
+        "a3": "Charter covers each environment's service catalogue. Lerd offers MySQL, MariaDB, PostgreSQL (with pgvector and TimescaleDB variants), SQLite, MongoDB, ClickHouse, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, SpamAssassin, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg, mosparo, Umami, and the admin UIs (Adminer, phpMyAdmin, pgAdmin, RedisInsight, Mongo Express, Elasticvue, Kafka UI, OpenSearch Dashboards, Typesense Dashboard). Sail offers MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, RustFS, Mailpit, Mailtrap, RabbitMQ, Selenium, and Soketi, plus SQL Server as a database driver. Toggle any of them and the generated config includes only what you need.",
         "q4": "What additional options does Charter support?",
-        "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Devcontainer (VS Code / Codespaces container config). You can also skip Node.js installation for projects that don't need a frontend build.",
+        "a4": "Besides services, Charter lets you toggle Laravel Boost (AI-powered MCP helpers), Teams (team membership and scoping), and Livewire class components. Node.js is handled by the selected environment.",
         "q5": "Can I modify the generated command?",
-        "a5": "Absolutely. The generated command is a readable Bash script that runs the Laravel CLI, plus Sail for PHP applications. You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
+        "a5": "Absolutely. The generated command is a readable shell script that drives the Laravel CLI and writes the environment's config file (.lerd.yaml for Lerd, compose.yaml for Sail). You can edit it before running, or use it as a starting point and tweak the options to match your exact requirements.",
         "q6": "Is Charter for Laravel affiliated with Laravel?",
         "a6": "Nope. Charter is an independent, community-built project and isn't affiliated with, endorsed by, or sponsored by Laravel or Laravel Holdings Inc.",
         "q7": "Is my data stored or sent anywhere?",
@@ -145,7 +123,6 @@
         "copied": "Copied",
         "aria_label": "Copy command",
         "hint": "Run this in your terminal to scaffold your project.",
-        "package_hint": "Run this in your terminal to bootstrap your package.",
         "updates_hint": "Updates as you change the options below.",
         "status_ready": "ready",
         "status_blocked": "fix fields"
@@ -162,7 +139,8 @@
     },
     "footer": {
         "disclaimer": "This project is NOT affiliated with, endorsed by, or sponsored by Laravel or Laravel Holdings Inc.",
-        "acknowledgements_prefix": "Builds upon the ideas and implementations of",
+        "environment": "Charter generates setup commands for Lerd, Laravel Sail, and more.",
+        "acknowledgements_prefix": "Originally inspired by",
         "acknowledgements_and": "and",
         "acknowledgements_suffix": "— credit to the original authors.",
         "credit_prefix": "Built by",
@@ -172,20 +150,7 @@
         "title": "Usage Statistics",
         "description": "Anonymous aggregate data from generated build commands. No personal or identifying information is collected.",
         "total_apps": "Total Apps",
-        "total_packages": "Total Packages",
         "applications_section": "Applications",
-        "packages_section": "Packages",
-        "chart_package_features": "[Package Features]",
-        "label_package_features": "Package Features",
-        "package_feature_config": "Config",
-        "package_feature_routes": "Routes",
-        "package_feature_views": "Views",
-        "package_feature_translations": "Translations",
-        "package_feature_migrations": "Migrations",
-        "package_feature_assets": "Assets",
-        "package_feature_commands": "Commands",
-        "package_feature_facade": "Facade",
-        "package_feature_boost_skill": "Boost Skill",
         "filter_title": "Filter by date",
         "last_7_days": "Last 7 days",
         "last_30_days": "Last 30 days",
@@ -217,14 +182,14 @@
         "loading": "Loading charts...",
         "option_teams": "Teams",
         "option_boost": "Laravel Boost",
-        "option_devcontainer": "Devcontainer",
-        "option_skip_node": "Skip Node.js",
         "option_lw_class_components": "LW Class Components",
         "option_custom_kit": "Custom Kit",
         "mcp": "MCP",
         "web": "Web",
         "empty": "No builds in this period yet.",
-        "empty_cta": "Build the first one"
+        "empty_cta": "Build the first one",
+        "chart_environments": "[Environments]",
+        "label_environments": "Environments"
     },
     "privacy": {
         "title": "Privacy Policy",
@@ -233,7 +198,7 @@
         "sections": [
             {
                 "heading": "Information We Collect",
-                "content": "Charter for Laravel collects anonymous configuration options for statistics purposes to understand which features are most popular. No personal or identifying information is ever collected, stored, or transmitted. You can verify this by reviewing the source code on GitHub."
+                "content": "Charter for Laravel is a command builder for Laravel applications with Lerd or Sail. It collects anonymous configuration options for statistics purposes to understand which features are most popular. No personal or identifying information is ever collected, stored, or transmitted. You can verify this by reviewing the source code on GitHub."
             },
             {
                 "heading": "How We Use Information",
@@ -274,7 +239,7 @@
             },
             {
                 "heading": "Description of Service",
-                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel application and package commands. The Service is provided \"as is\" without any warranty, express or implied."
+                "content": "Charter for Laravel is a free, open-source tool that provides a visual interface for generating Laravel application commands for Lerd or Sail. The Service is provided \"as is\" without any warranty, express or implied."
             },
             {
                 "heading": "Anonymous Usage Statistics",
@@ -306,41 +271,37 @@
     },
     "glossary": {
         "page_title": "Laravel Glossary",
-        "meta_description": "Understand every option in the Laravel new command: services, starter kits, testing frameworks, and tools you can configure with Laravel Sail.",
+        "meta_description": "Understand every option in the Laravel new command: services, starter kits, testing frameworks, and tools you can configure with Lerd or Sail.",
         "cta_title": "Ready to build your Laravel app?",
-        "cta_description": "Pick your services, starter kit, and options visually, then copy a single command to scaffold your project with Laravel Sail.",
+        "cta_description": "Pick your services, starter kit, and options visually, then copy a single command to scaffold your project with Lerd or Sail.",
         "cta_button": "Build your app",
         "related_title": "Related terms"
     },
     "guides": {
-        "page_title": "Laravel Sail Setup Guides",
-        "page_description": "Short, practical guides for common Laravel Sail configurations. Each one explains when the configuration is worth it, links the supported builder options, and ends with the commands to run.",
+        "page_title": "Setup Guides",
+        "page_description": "Short, practical guides for common configurations. Each one explains when the configuration is worth it, links the supported builder options, and ends with the commands to run.",
         "back_to_guides": "Back to Guides",
         "categories": {
-            "Application": "Application guides",
-            "Package": "Package guides"
+            "Application": "Application guides"
         },
         "notes_title": "Options and compatibility",
         "cta_title": "Open the builder with these options",
         "cta_description": "The builder opens preselected with the configuration from this guide, so you can adjust it and copy the ready-to-run command.",
         "cta_button_application": "Open the application builder",
-        "cta_button_package": "Open the package builder",
         "steps_title": "After you run the command",
         "related_title": "Related guides"
     },
     "mcp": {
         "title": "Model Context Protocol (MCP)",
-        "meta_description": "Use Charter for Laravel via the Model Context Protocol (MCP). Connect your AI coding assistant to scaffold Laravel applications and packages directly.",
-        "description": "Charter for Laravel exposes an MCP server so your AI coding assistant can scaffold Laravel applications and packages on demand.",
+        "meta_description": "Use Charter for Laravel via the Model Context Protocol (MCP). Connect your AI coding assistant to scaffold Laravel applications directly.",
+        "description": "Charter for Laravel exposes an MCP server so your AI coding assistant can scaffold Laravel applications with Lerd or Sail on demand.",
         "available_tools": "Available Tools",
         "configuration": "Configuration",
         "configuration_description": "Add the following configuration to your MCP client to connect to the Charter for Laravel server.",
         "how_to_use": "How to Use",
         "how_to_use_prefix": "Once configured, your AI assistant can scaffold a new Laravel project by calling the",
-        "how_to_use_or": "or",
         "how_to_use_suffix": "tool. The tool returns a bash script that the assistant can explain or help you execute step by step.",
-        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application in PHP, Rust, or Go. PHP applications accept Sail services, PHP version, starter kit, authentication, testing framework, database driver, and feature flags. Rust and Go accept a name and JavaScript package manager.",
-        "tool_package_desc": "Generates a bash script that bootstraps a new Laravel package. Accepts package name, PHP version, features (config, routes, views, etc.), and metadata (author, vendor namespace, class name).",
+        "tool_application_desc": "Generates a bash script that scaffolds a new Laravel application in PHP, Rust, or Go for Lerd or Sail. All languages accept environment services, a database driver, and a JavaScript package manager. PHP applications also accept a starter kit, authentication, testing framework, PHP version, and feature flags.",
         "tab_claude": "Claude Code",
         "tab_cursor": "Cursor",
         "tab_codex": "Codex",
@@ -350,7 +311,7 @@
         "client_codex": "Add to your Codex configuration:",
         "client_opencode": "Add to your",
         "webmcp_heading": "WebMCP (Browser Agents)",
-        "webmcp_description": "Charter also registers the same two tools with the WebMCP browser API. Browser-based AI agents can discover and call build-application and build-package on any page of this site — no configuration needed.",
+        "webmcp_description": "Charter also registers the same tool with the WebMCP browser API. Browser-based AI agents can discover and call build-application on any page of this site — no configuration needed.",
         "webmcp_tools_heading": "Zero configuration",
         "webmcp_tools_body": "The tools register automatically on every page load. An agent can list them with getTools() and invoke them the same way it would any other tool.",
         "webmcp_support_heading": "Browser support",

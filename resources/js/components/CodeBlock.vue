@@ -15,8 +15,9 @@ const props = withDefaults(
         disabled?: boolean;
         hint?: string;
         summary?: string[];
+        tick?: number;
     }>(),
-    { disabled: false, hint: undefined, summary: () => [] },
+    { disabled: false, hint: undefined, summary: () => [], tick: 0 },
 );
 
 const tools = ['curl', 'wget'] as const;
@@ -98,6 +99,8 @@ const copy = (text: string) => {
         </div>
 
         <pre
+            :key="`command-${tick}`"
+            :class="{ 'command-recomputed': tick > 0 }"
             class="mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap select-all"
         ><code><span class="select-none text-white/35" aria-hidden="true">$ </span>{{ activeCommand }}</code></pre>
 
@@ -119,3 +122,27 @@ const copy = (text: string) => {
         </p>
     </div>
 </template>
+
+<style scoped>
+.command-recomputed {
+    animation: command-wipe 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes command-wipe {
+    from {
+        opacity: 0.35;
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .command-recomputed {
+        animation: none;
+    }
+}
+</style>

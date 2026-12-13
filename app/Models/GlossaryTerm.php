@@ -42,7 +42,7 @@ class GlossaryTerm extends Model
             return false;
         }
 
-        return collect(['title', 'question', 'summary', 'definition', 'sail_integration'])
+        return collect(['title', 'question', 'summary', 'definition', 'lerd_integration'])
             ->every(fn (string $key): bool => trim((string) ($translations[$key] ?? '')) !== '');
     }
 
