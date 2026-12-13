@@ -30,7 +30,7 @@ concurrency:
 env:
   APP_ENV: testing
   APP_DEBUG: true
-  APP_URL: http://127.0.0.1:8000
+  APP_URL: http://127.0.0.1:8899
   APP_KEY: base64:Rxnmg+TvcbT9vdwh8K8CFCeEx+Ds81N1z2Hp2Icld2o=
   DB_CONNECTION: sqlite
   DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
@@ -129,6 +129,11 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
       - name: Prepare the application
         run: |
           touch "$DB_DATABASE"
@@ -149,9 +154,9 @@ jobs:
 
       - name: Serve the application
         run: |
-          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          php artisan serve --host=127.0.0.1 --port=8899 > "$RUNNER_TEMP/serve.log" 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl -sf -o /dev/null http://127.0.0.1:8000/up; then
+            if curl -sf -o /dev/null http://127.0.0.1:8899/up; then
               exit 0
             fi
             sleep 1
@@ -166,7 +171,7 @@ jobs:
           LEG_LANGUAGE: ${{ matrix.language }}
           LEG_PARAMS: ${{ matrix.params }}
         run: |
-          curl -fsSL "http://127.0.0.1:8000/application/build?name=${LEG_NAME}&environment=${LEG_ENVIRONMENT}&language=${LEG_LANGUAGE}&${LEG_PARAMS}" -o "$RUNNER_TEMP/${{ matrix.key }}.sh"
+          curl -fsSL "http://127.0.0.1:8899/application/build?name=${LEG_NAME}&environment=${LEG_ENVIRONMENT}&language=${LEG_LANGUAGE}&${LEG_PARAMS}" -o "$RUNNER_TEMP/${{ matrix.key }}.sh"
 
       - name: Run the scaffolding script
         run: |
