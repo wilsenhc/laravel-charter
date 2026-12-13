@@ -27,19 +27,6 @@ concurrency:
   group: scaffolding-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  APP_ENV: testing
-  APP_DEBUG: true
-  APP_URL: http://127.0.0.1:8899
-  APP_KEY: base64:Rxnmg+TvcbT9vdwh8K8CFCeEx+Ds81N1z2Hp2Icld2o=
-  DB_CONNECTION: sqlite
-  DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
-  QUEUE_CONNECTION: sync
-  CACHE_STORE: array
-  SESSION_DRIVER: array
-  BROADCAST_CONNECTION: 'null'
-  MAIL_MAILER: array
-
 jobs:
   scaffold:
     name: ${{ matrix.key }}
@@ -126,6 +113,25 @@ jobs:
           key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
 
+      # A local .env instead of workflow-level env: exported variables would
+      # leak into the generated application and override its own .env.
+      - name: Configure the application
+        run: |
+          cat > .env <<ENV
+          APP_NAME=Charter
+          APP_ENV=testing
+          APP_DEBUG=true
+          APP_URL=http://127.0.0.1:8899
+          APP_KEY=base64:Rxnmg+TvcbT9vdwh8K8CFCeEx+Ds81N1z2Hp2Icld2o=
+          DB_CONNECTION=sqlite
+          DB_DATABASE=${GITHUB_WORKSPACE}/database/database.sqlite
+          QUEUE_CONNECTION=sync
+          CACHE_STORE=array
+          SESSION_DRIVER=array
+          BROADCAST_CONNECTION=null
+          MAIL_MAILER=array
+          ENV
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
@@ -136,7 +142,7 @@ jobs:
 
       - name: Prepare the application
         run: |
-          touch "$DB_DATABASE"
+          touch "$GITHUB_WORKSPACE/database/database.sqlite"
           php artisan migrate --force
 
       - name: Install Lerd
