@@ -234,7 +234,7 @@ Leave `LOG_CHANNEL` and `LOG_STACK` at their defaults. If you enable Nightwatch,
 
 ## Step 7 — Queue worker
 
-Charter dispatches two jobs whenever a build script is generated outside a browser — that is, by `curl`, by an MCP client, or by the WebMCP browser API. They record anonymous aggregate statistics and are what makes the [statistics page](https://laravelcharter.com/stats) work.
+Charter dispatches two jobs whenever a build script is generated outside a browser — that is, by `curl`, by an MCP client, or by the WebMCP browser API. They record anonymous aggregate statistics and are what makes the [statistics page](https://laravelcharter.com/en/stats) work.
 
 Add a **background process** to the App cluster using the **queue worker** configuration:
 

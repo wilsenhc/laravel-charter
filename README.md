@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://laravelcharter.com/application"><strong>Open the builder →</strong></a>
+  <a href="https://laravelcharter.com/en/application"><strong>Open the builder →</strong></a>
   &nbsp;·&nbsp;
   <a href="#self-hosting">Deploy it yourself</a>
   &nbsp;·&nbsp;
@@ -26,7 +26,7 @@ Charter is a UI and a thin, transparent layer over Laravel's own tooling and the
 
 | Builder | What it scaffolds |
 | --- | --- |
-| **[Application builder](https://laravelcharter.com/application)** | Scaffold a PHP, Rust, or Go Laravel application with environment services, PHP version, database driver, starter kit, auth provider, testing framework, and feature flags. Rust and Go use Lerd's host-proxy setup on Lerd and Docker on Sail. |
+| **[Application builder](https://laravelcharter.com/en/application)** | Scaffold a PHP, Rust, or Go Laravel application with environment services, PHP version, database driver, starter kit, auth provider, testing framework, and feature flags. Rust and Go use Lerd's host-proxy setup on Lerd and Docker on Sail. |
 
 Every option the builder exposes comes from Laravel's own CLI tooling, so the list stays honest as Laravel grows.
 
@@ -52,12 +52,12 @@ Every option the builder exposes comes from Laravel's own CLI tooling, so the li
 Open the builder, configure your options, and copy the command:
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=php&services=redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
-**→ [laravelcharter.com/application](https://laravelcharter.com/application)**
+**→ [laravelcharter.com/application](https://laravelcharter.com/en/application)**
 
-The script sets up the environment you picked. On Lerd it installs the Laravel CLI through Lerd's container: for PHP it scaffolds the application, writes `.lerd.yaml` with your services, and runs Lerd's link and setup steps; for Rust and Go it scaffolds the application, writes a host-proxy `.lerd.yaml`, and starts it through Lerd. On Sail it scaffolds the application, installs Laravel Sail, writes `compose.yaml`, and builds the Docker containers. It prints the next steps and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/privacy).
+The script sets up the environment you picked. On Lerd it installs the Laravel CLI through Lerd's container: for PHP it scaffolds the application, writes `.lerd.yaml` with your services, and runs Lerd's link and setup steps; for Rust and Go it scaffolds the application, writes a host-proxy `.lerd.yaml`, and starts it through Lerd. On Sail it scaffolds the application, installs Laravel Sail, writes `compose.yaml`, and builds the Docker containers. It prints the next steps and hands the directory back to you. The site itself only renders the command. Builds requested by non-browser clients (such as `curl` or an MCP agent) are counted anonymously in aggregate — no personal or identifying information is collected, and you can read exactly what is gathered in the [privacy notice](https://laravelcharter.com/en/privacy).
 
 ## Examples
 
@@ -66,34 +66,34 @@ Each link below returns the exact script Charter generates for that configuratio
 **Laravel + PostgreSQL + Redis** — PHP 8.5, PostgreSQL driver, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&services=redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=php&services=redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **Laravel + Vue + authentication + Pest** — PHP 8.5, MySQL, Vue starter kit, Bun, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&database=mysql&frontend=vue&javascript=bun&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=php&database=mysql&frontend=vue&javascript=bun&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **Laravel + Livewire class components** — PHP 8.5, MySQL, Livewire with class components, Pest, Boost
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=php&database=mysql&frontend=livewire&livewire-class-components&testing=pest&auth=laravel&boost&php=8.5' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=php&database=mysql&frontend=livewire&livewire-class-components&testing=pest&auth=laravel&boost&php=8.5' | bash
 ```
 
 **Laravel for Rust with Bun** — Rust beta, Bun, PostgreSQL, Redis
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=rust&javascript=bun&services=redis&database=postgres' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=rust&javascript=bun&services=redis&database=postgres' | bash
 ```
 
 **Laravel for Go with npm** — Go beta, npm frontend tooling, PostgreSQL
 
 ```bash
-curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=go&javascript=npm&database=postgres' | bash
+curl -fsSL 'https://laravelcharter.com/en/application/build?name=my-app&language=go&javascript=npm&database=postgres' | bash
 ```
 
-**→ [laravelcharter.com/application](https://laravelcharter.com/application)**
+**→ [laravelcharter.com/application](https://laravelcharter.com/en/application)**
 
 > **Review before you pipe.** The generated output is a `bash` script served over HTTPS. Read it, or swap `| bash` for `curl -o build.sh && less build.sh`, if that is your habit.
 
@@ -101,16 +101,16 @@ curl -fsSL 'https://laravelcharter.com/application/build?name=my-app&language=go
 
 Charter ships a [Model Context Protocol](https://modelcontextprotocol.io) server so an agent can scaffold projects through the same code path as the web UI.
 
-- **Endpoint:** `https://laravelcharter.com/mcp/charter`
+- **Endpoint:** `https://laravelcharter.com/en/mcp/charter`
 - **Tools:** `build-application`
 
-Setup instructions for Claude Code, Claude Desktop, and other MCP clients are on the [MCP page](https://laravelcharter.com/mcp). The server is also part of this codebase — see [`app/Mcp`](app/Mcp) — so you can self-host it alongside Charter.
+Setup instructions for Claude Code, Claude Desktop, and other MCP clients are on the [MCP page](https://laravelcharter.com/en/mcp). The server is also part of this codebase — see [`app/Mcp`](app/Mcp) — so you can self-host it alongside Charter.
 
 ## Learn the options
 
-- **[Glossary](https://laravelcharter.com/glossary)** — what each service, starter kit, and tool actually does.
-- **[Comparisons](https://laravelcharter.com/compare/mysql-vs-postgres)** — MySQL vs MariaDB vs PostgreSQL, Redis vs Valkey, Pest vs PHPUnit, and more.
-- **[Usage statistics](https://laravelcharter.com/stats)** — anonymous aggregate counts of what the community builds. No personal data is collected.
+- **[Glossary](https://laravelcharter.com/en/glossary)** — what each service, starter kit, and tool actually does.
+- **[Comparisons](https://laravelcharter.com/en/compare/mysql-vs-postgres)** — MySQL vs MariaDB vs PostgreSQL, Redis vs Valkey, Pest vs PHPUnit, and more.
+- **[Usage statistics](https://laravelcharter.com/en/stats)** — anonymous aggregate counts of what the community builds. No personal data is collected.
 
 ## Self-hosting
 
@@ -133,7 +133,7 @@ If you deploy Charter yourself, please [open an issue](https://github.com/wilsen
 
 ## Development setup
 
-> For contributors and maintainers. To *use* Charter, you do not need any of this — open [laravelcharter.com](https://laravelcharter.com/application) and copy the command.
+> For contributors and maintainers. To *use* Charter, you do not need any of this — open [laravelcharter.com](https://laravelcharter.com/en/application) and copy the command.
 
 ### Requirements
 
