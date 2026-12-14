@@ -63,7 +63,10 @@ it('serves the full JSON-RPC handshake with both Charter tools', function () {
     $applicationTool = $tools->firstWhere('name', 'build-application');
 
     expect($applicationTool['inputSchema']['type'])->toBe('object')
-        ->and($applicationTool['inputSchema']['properties'])->toHaveKeys(['name', 'language', 'services'])
+        ->and($applicationTool['inputSchema']['properties'])->toHaveKeys(['name', 'environment', 'language', 'services'])
+        ->and($applicationTool['inputSchema']['properties']['services'])->not->toHaveKey('enum')
+        ->and($applicationTool['inputSchema']['properties']['services']['items']['enum'])
+        ->toContain('redis', 'none')
         ->and($applicationTool['annotations']['readOnlyHint'])->toBeTrue();
 });
 

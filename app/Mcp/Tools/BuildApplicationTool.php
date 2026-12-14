@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('build-application')]
-#[Description('Generates a bash script that scaffolds a new Laravel application for PHP, Rust, or Go with Lerd or Sail. All languages accept environment services, a database driver, and a JavaScript package manager. PHP applications also accept a starter kit, authentication, testing framework, PHP version, and feature flags. Returns a ready-to-run script.')]
+#[Description('Generates a bash script that scaffolds a new Laravel application for PHP, Rust, or Go with Lerd or Sail. Lerd supports environment services and a database driver for every language; Sail supports them for PHP only. All languages accept a JavaScript package manager. PHP applications also accept a starter kit, authentication, testing framework, PHP version, and feature flags. Returns a ready-to-run script.')]
 #[IsReadOnly]
 class BuildApplicationTool extends Tool
 {
@@ -74,7 +74,7 @@ class BuildApplicationTool extends Tool
             'boost' => ['nullable', 'boolean'],
             'livewire-class-components' => ['nullable', 'boolean'],
             'devcontainer' => ['nullable', 'boolean'],
-            'using' => ['nullable', 'string', 'url'],
+            'using' => ['required_if:frontend,custom', 'nullable', 'string', 'url'],
         ], [
             'name.required' => 'An application name is required (alpha_dash characters only).',
             'name.alpha_dash' => 'The application name may only contain letters, numbers, dashes, and underscores.',
@@ -87,6 +87,7 @@ class BuildApplicationTool extends Tool
             'javascript.in' => 'Invalid JavaScript runtime. Supported runtimes are: '.implode(', ', BuildOptions::AVAILABLE_JAVASCRIPT_RUNTIMES->values()).'.',
             'php.in' => 'Invalid PHP version. Supported versions are: '.implode(', ', $environmentOptions->phpVersions()).'.',
             'database.in' => 'Invalid database driver. Supported drivers are: '.implode(', ', $environmentOptions->databaseDrivers()).' or "none".',
+            'using.required_if' => 'A URL is required when using a custom starter kit.',
         ]);
 
         $data = $validated;
@@ -116,6 +117,11 @@ class BuildApplicationTool extends Tool
 
         if (array_key_exists('devcontainer', $arguments) && $environmentOptions !== Environment::SAIL) {
             return Response::error('The devcontainer option is only supported for Sail applications.');
+        }
+
+        if (! $isPhp && $environmentOptions === Environment::SAIL
+            && ($data['services'] !== ['none'] || $data['database'] !== 'none')) {
+            return Response::error('Sail Rust and Go applications do not support services or a database driver. Use Lerd or choose PHP.');
         }
 
         $mcpSource = $this->detectMcpSource();
@@ -181,12 +187,13 @@ class BuildApplicationTool extends Tool
                 ->enum(Environment::allLanguages())
                 ->default('php'),
             'services' => $schema->array()
-                ->items($schema->string()->description('A service name supported by the selected environment.'))
-                ->description('Services to include (e.g. redis, meilisearch, mailpit, rabbitmq, selenium). Database families belong in "database".')
-                ->enum(Environment::allServiceNames())
+                ->items($schema->string()
+                    ->description('A service name supported by the selected environment.')
+                    ->enum([...Environment::allServiceNames(), 'none']))
+                ->description('Services to include (e.g. redis, meilisearch, mailpit, rabbitmq, selenium). Database families belong in "database". Sail supports services for PHP only.')
                 ->default([]),
             'database' => $schema->string()
-                ->description('The primary database driver. The environment provisions the matching service.')
+                ->description('The primary database driver. The environment provisions the matching service. Sail supports databases for PHP only.')
                 ->enum([...Environment::allDatabaseDrivers(), 'none'])
                 ->default('none'),
             'frontend' => $schema->string()

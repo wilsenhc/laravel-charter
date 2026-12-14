@@ -178,6 +178,16 @@ describe('build-application tool', function () {
 
             $response->assertHasErrors();
         });
+
+        test('requires a url for a custom starter kit', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'services' => ['none'],
+                'frontend' => 'custom',
+            ]);
+
+            $response->assertHasErrors(['A URL is required when using a custom starter kit']);
+        });
     });
 
     test('generates a build script for a valid request', function () {
@@ -220,12 +230,87 @@ describe('build-application tool', function () {
         $response->assertSee('go run .');
     });
 
+    describe('environments', function () {
+        test('builds a sail application with services and a database', function () {
+            Queue::fake();
+
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => 'sail',
+                'services' => ['redis'],
+                'database' => 'postgres',
+                'devcontainer' => true,
+            ]);
+
+            $response->assertOk();
+            $response->assertSee('sail:install --with=redis,pgsql');
+            $response->assertSee('--devcontainer');
+        });
+
+        test('builds sail rust without services', function () {
+            Queue::fake();
+
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => 'sail',
+                'language' => 'rust',
+            ]);
+
+            $response->assertOk();
+            $response->assertSee('rust:1-bookworm');
+        });
+
+        test('rejects services and databases for sail rust and go', function (string $language, array $options) {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => 'sail',
+                'language' => $language,
+                ...$options,
+            ]);
+
+            $response->assertHasErrors(['do not support services or a database driver']);
+        })->with([
+            'rust services' => ['rust', ['services' => ['redis']]],
+            'go database' => ['go', ['database' => 'postgres']],
+        ]);
+
+        test('rejects a lerd-only service on sail', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => 'sail',
+                'services' => ['kafka'],
+            ]);
+
+            $response->assertHasErrors(['Supported Sail services']);
+        });
+
+        test('rejects a sail-only database on lerd', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => 'lerd',
+                'database' => 'sqlsrv',
+            ]);
+
+            $response->assertHasErrors(['Invalid database driver']);
+        });
+
+        test('rejects devcontainer outside sail', function () {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'devcontainer' => true,
+            ]);
+
+            $response->assertHasErrors(['only supported for Sail applications']);
+        });
+    });
+
     describe('stats', function () {
         test('records stats with all options', function () {
             Queue::fake();
 
             CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',
+                'environment' => 'sail',
                 'services' => ['postgres', 'redis'],
                 'frontend' => 'react',
                 'auth' => 'laravel',
@@ -237,7 +322,8 @@ describe('build-application tool', function () {
                 'boost' => true,
             ]);
 
-            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['environment'] === 'sail'
+                && $job->data['language'] === 'php'
                 && $job->data['php_version'] === '8.5'
                 && $job->data['starter_kit'] === 'react'
                 && $job->data['custom_starter_kit'] === false
@@ -262,7 +348,8 @@ describe('build-application tool', function () {
                 'services' => ['none'],
             ]);
 
-            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['language'] === 'php'
+            Queue::assertPushed(RecordApplicationBuildStatJob::class, fn (RecordApplicationBuildStatJob $job) => $job->data['environment'] === 'lerd'
+                && $job->data['language'] === 'php'
                 && $job->data['php_version'] === '8.5'
                 && $job->data['starter_kit'] === 'none'
                 && $job->data['custom_starter_kit'] === false
