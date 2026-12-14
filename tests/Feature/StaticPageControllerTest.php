@@ -25,7 +25,9 @@ it('renders the terms page', function () {
 it('generates a valid sitemap', function () {
     get(route('sitemap'))
         ->assertSuccessful()
-        ->assertHeader('Content-Type', 'application/xml')->assertHeader('X-Content-Type-Options', 'nosniff')->assertSeeHtml('hreflang="en"')->assertSeeHtml('hreflang="es"');
+        ->assertHeader('Content-Type', 'application/xml')->assertHeader('X-Content-Type-Options', 'nosniff')->assertSeeHtml('hreflang="en"')->assertSeeHtml('hreflang="es"')
+        ->assertSeeHtml('<loc>'.url('en/application').'</loc>')
+        ->assertSeeHtml('<loc>'.url('es/application').'</loc>');
 });
 
 it('includes the guides and the mcp page in the sitemap', function () {

@@ -97,16 +97,18 @@ class StaticPageController extends Controller
         }
 
         foreach ($pages as $page) {
-            $url = Url::create(url(Locale::default()->value.'/'.$page['path']))
-                ->setLastModificationDate($page['lastmod'])
-                ->setChangeFrequency($page['frequency'])
-                ->setPriority($page['priority']);
-
             foreach ($page['locales'] as $locale) {
-                $url->addAlternate(url($locale.'/'.$page['path']), $locale);
-            }
+                $url = Url::create(url($locale.'/'.$page['path']))
+                    ->setLastModificationDate($page['lastmod'])
+                    ->setChangeFrequency($page['frequency'])
+                    ->setPriority($page['priority']);
 
-            $sitemap->add($url);
+                foreach ($page['locales'] as $alternate) {
+                    $url->addAlternate(url($alternate.'/'.$page['path']), $alternate);
+                }
+
+                $sitemap->add($url);
+            }
         }
 
         return response($sitemap->render(), 200, [
