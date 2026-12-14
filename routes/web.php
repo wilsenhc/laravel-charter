@@ -7,7 +7,6 @@ use App\Http\Controllers\BuildApplicationController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GuideController;
-use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\McpController;
 use App\Http\Controllers\StaticPageController;
@@ -40,6 +39,14 @@ foreach ($legacySlugs as $section => $redirects) {
     }
 }
 
+// Legacy package URLs point at the application builder instead of 404.
+Route::permanentRedirect('/package', '/application');
+Route::permanentRedirect('/package/build', '/application');
+
+foreach (Locale::codes() as $locale) {
+    Route::permanentRedirect("/{$locale}/package", "/{$locale}/application");
+}
+
 Route::prefix('{locale}')
     ->whereIn('locale', Locale::codes())
     ->group(function () {
@@ -55,8 +62,8 @@ Route::prefix('{locale}')
         Route::get('/guides/{guide}', [GuideController::class, 'show'])->name('guides.show');
     });
 
-Route::get('/', [HomepageController::class, 'index']);
-Route::get('/{locale}', [HomepageController::class, 'index'])->where('locale', implode('|', Locale::codes()));
+Route::get('/', [BuildApplicationController::class, 'index']);
+Route::get('/{locale}', [BuildApplicationController::class, 'index'])->where('locale', implode('|', Locale::codes()));
 Route::get('/application', [BuildApplicationController::class, 'index']);
 Route::get('/application/build', [BuildApplicationController::class, 'show'])->name('build.application.show');
 Route::get('/stats', [StatsController::class, 'index']);

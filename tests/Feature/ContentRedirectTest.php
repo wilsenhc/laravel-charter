@@ -19,3 +19,12 @@ it('does not redirect sail guide slugs away from their twins', function (string 
     '/guides/laravel-sail-with-postgresql',
     '/en/guides/laravel-sail-with-vue',
 ]);
+
+it('redirects legacy package URLs', function (string $from, string $to) {
+    get($from)->assertStatus(301)->assertRedirect($to);
+})->with([
+    ['/package', '/application'],
+    ['/package/build', '/application'],
+    ['/en/package', '/en/application'],
+    ['/es/package', '/es/application'],
+]);
