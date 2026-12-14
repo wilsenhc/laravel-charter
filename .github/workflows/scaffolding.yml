@@ -2,8 +2,8 @@ name: Scaffolding
 
 on:
   schedule:
-    # Weekly canary for upstream drift (installer, Sail, Lerd, starter kits).
-    - cron: '0 6 * * 1'
+    # Daily canary for upstream drift (installer, Sail, Lerd, starter kits).
+    - cron: '0 6 * * *'
   workflow_dispatch:
   # Manual run from a pull request: apply the run-scaffolding label.
   pull_request:
@@ -221,9 +221,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="Weekly scaffolding canary failed"
+          title="Daily scaffolding canary failed"
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          body="The weekly scaffolding matrix failed. See the run: $RUN_URL"
+          body="The daily scaffolding matrix failed. See the run: $RUN_URL"
 
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
