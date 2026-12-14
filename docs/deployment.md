@@ -295,7 +295,7 @@ Run through this after the first deploy. Each command is a real request against 
 # Liveness. Laravel's /up route answers 200 and does not touch the database.
 curl -i https://charter.example.com/up
 
-# The homepage redirects to the default-locale application builder.
+# The homepage serves the default-locale application builder (200, no redirect).
 curl -i https://charter.example.com/
 
 # The application builder renders and assets resolve (200, not a Vite manifest error).
@@ -303,9 +303,6 @@ curl -s https://charter.example.com/application | grep -o 'build/assets/[^"]*\.j
 
 # The generated script is produced and is real shell.
 curl -s 'https://charter.example.com/application/build?name=verify&services=postgres,redis&frontend=none&database=postgres&testing=pest&auth=laravel&boost&php=8.5' | head -5
-
-# The package builder.
-curl -s 'https://charter.example.com/package/build?name=verify&features=config,routes,migrations,commands&php=8.5' | head -5
 
 # Glossary and comparisons are seeded, not empty.
 curl -s https://charter.example.com/glossary | grep -c 'glossary/'

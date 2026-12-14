@@ -119,8 +119,7 @@ class StatsController extends Controller
             ->orderByDesc('count')
             ->pluck('count', 'mcp_source');
 
-        // Package stats were removed with the package builder; the table and
-        // its historical rows are kept in the database.
+        // Historical package stats stay in the database.
 
         return Inertia::render('Stats/Index', [
             'languages' => $languages,

@@ -80,22 +80,22 @@ This starts the PHP server, a queue listener, log tailing, and the Vite dev serv
 
 ## Understand the project
 
-Charter is a Laravel 13 app that renders two builders:
+Charter is a Laravel 13 app that renders the application builder:
 
 | Path | What lives there |
 | --- | --- |
-| `app/Enums/BuildOptions.php` | The single source of truth for every selectable option. Adding an option starts here. |
-| `app/Actions/BuildApplicationScriptAction.php` | Turns selections into Laravel CLI flags and selects the PHP, Rust, or Go script. |
-| `app/Actions/BuildPackageScriptAction.php` | Same, for packages. |
-| `resources/stubs/build-application-php.sh` | The PHP application script template. |
-| `resources/stubs/build-application-rust.sh` | The Rust application script template. |
-| `resources/stubs/build-application-go.sh` | The Go application script template. |
-| `resources/stubs/build-package.sh` | The package script template. |
-| `app/Mcp/` | The MCP server, its tools, and the `build-application` / `build-package` tools. |
-| `resources/js/pages/Build/` | The Vue pages for both builders. |
+| `app/Enums/BuildOptions.php` | The options shared by every environment. |
+| `app/Enums/Environment.php` | Each environment's languages, PHP versions, database drivers and stub paths. |
+| `app/Enums/Service.php` | The service registry: canonical names, aliases, labels, groups and native names per environment. |
+| `app/Actions/BuildApplicationScriptAction.php` | Turns selections into Laravel CLI flags and renders the environment's PHP, Rust, or Go script. |
+| `resources/stubs/lerd/` | The Lerd script templates (PHP, Rust, Go). |
+| `resources/stubs/sail/` | The Sail script templates (PHP, Rust, Go). |
+| `resources/stubs/error.sh` | The error script shared by every environment. |
+| `app/Mcp/` | The MCP server and its `build-application` tool. |
+| `resources/js/pages/Build/` | The Vue page for the builder. |
 | `lang/en.json`, `lang/es.json` | Every user-facing string. |
 
-A change to one path usually needs a matching change in the others — for example, adding a service means updating `BuildOptions`, both stub templates, and both language files.
+A change to one path usually needs a matching change in the others — for example, adding a service means updating `Service`, the environment stubs that support it, and both language files.
 
 ## Run the checks
 

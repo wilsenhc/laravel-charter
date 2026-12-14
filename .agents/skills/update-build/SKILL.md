@@ -1,6 +1,6 @@
 ---
 name: update-build
-description: "Keeps the generated application and package scripts in sync with the Laravel CLI, the legacy Laravel installer, Lerd, the Rust/Go Lerd framework definitions, and the Lerd service catalogue. Use when the Laravel CLI, the Laravel installer, Lerd, a Lerd framework, or the Lerd service store changes."
+description: "Keeps the generated application scripts in sync with the Laravel CLI, the legacy Laravel installer, Lerd, the Rust/Go Lerd framework definitions, and the Lerd service catalogue. Use when the Laravel CLI, the Laravel installer, Lerd, a Lerd framework, or the Lerd service store changes."
 license: MIT
 metadata:
   author: wilsenhc
@@ -8,16 +8,18 @@ metadata:
 
 # Update Build Stubs
 
-Charter generates four scripts:
+Charter generates six scripts:
 
 | Script | Action |
 |---|---|
-| `resources/stubs/build-application-php.sh` | `app/Actions/BuildApplicationScriptAction.php` |
-| `resources/stubs/build-application-rust.sh` | `app/Actions/BuildApplicationScriptAction.php` |
-| `resources/stubs/build-application-go.sh` | `app/Actions/BuildApplicationScriptAction.php` |
-| `resources/stubs/build-package.sh` | `app/Actions/BuildPackageScriptAction.php` |
+| `resources/stubs/lerd/build-application-php.sh` | `app/Actions/BuildApplicationScriptAction.php` |
+| `resources/stubs/lerd/build-application-rust.sh` | `app/Actions/BuildApplicationScriptAction.php` |
+| `resources/stubs/lerd/build-application-go.sh` | `app/Actions/BuildApplicationScriptAction.php` |
+| `resources/stubs/sail/build-application-php.sh` | `app/Actions/BuildApplicationScriptAction.php` |
+| `resources/stubs/sail/build-application-rust.sh` | `app/Actions/BuildApplicationScriptAction.php` |
+| `resources/stubs/sail/build-application-go.sh` | `app/Actions/BuildApplicationScriptAction.php` |
 
-Every script targets Lerd.
+Scripts target Lerd or Sail, chosen by the environment.
 
 A step is complete only when every affected stub, action, request, controller, MCP description, locale, seeder, migration, and test is updated and the verification block passes.
 
@@ -26,7 +28,7 @@ A step is complete only when every affected stub, action, request, controller, M
 | Area | Read |
 |---|---|
 | Laravel CLI (new) | Source: <https://github.com/laravel/cli> — `src/new/php.rs` (`PhpOptions`), `src/new/starter.rs`, `src/main.rs`, `AGENTS.md`. Tags and release notes: <https://github.com/laravel/cli-releases>. Installed host binary: `laravel --version` (starts with `Laravel CLI`) |
-| Laravel installer (legacy) | `vendor/laravel/installer/src/NewCommand.php` (`configure()`), `PackageCommand.php`, `composer show laravel/installer` |
+| Laravel installer (legacy) | `vendor/laravel/installer/src/NewCommand.php` (`configure()`), `composer show laravel/installer` |
 | Lerd CLI | `lerd --version`, `lerd new --help`, `lerd worker --help`, `lerd service search`, `lerd framework list` |
 | Lerd frameworks | `~/.local/share/lerd/frameworks/laravel@13.yaml`, `laravel-rust@0.yaml`, `laravel-go@0.yaml` |
 | Lerd service store | `lerd service search`, `~/.local/share/lerd/service-presets`, `~/.config/lerd/services`, `lerd-env/services` |
@@ -48,14 +50,14 @@ lerd framework list
 
 There are two Laravel scaffolders and they are not interchangeable:
 
-- **Laravel CLI (new, Rust binary).** Scaffolds PHP, Rust, and Go from one `laravel new`, runs app commands, and has agent mode. Source is `laravel/cli`; only its tags, installers, and release notes live in `laravel/cli-releases`. It has no `package` command and, on purpose, no `--git`, `--branch`, `--dev`, `--github`, `--organization`, or pnpm/Bun/Yarn options.
-- **Laravel installer (legacy, Composer package).** The package Charter actually installs with `lerd composer global require laravel/installer`. It owns `laravel package` and is what a generated script's `laravel new` runs today.
+- **Laravel CLI (new, Rust binary).** Scaffolds PHP, Rust, and Go from one `laravel new`, runs app commands, and has agent mode. Source is `laravel/cli`; only its tags, installers, and release notes live in `laravel/cli-releases`. On purpose it has no `--git`, `--branch`, `--dev`, `--github`, `--organization`, or pnpm/Bun/Yarn options.
+- **Laravel installer (legacy, Composer package).** The package Charter actually installs with `lerd composer global require laravel/installer`. It is what a generated script's `laravel new` runs today.
 
-Charter currently drives the legacy installer for both builders. The new CLI is the direction of travel for `laravel new`; when the stubs move to it, pass `--php`, `--rust`, or `--go` to skip the language prompt, and note that agent mode skips every prompt and prints one JSON line instead.
+Charter currently drives the legacy installer for the application builder. The new CLI is the direction of travel for `laravel new`; when the stubs move to it, pass `--php`, `--rust`, or `--go` to skip the language prompt, and note that agent mode skips every prompt and prints one JSON line instead.
 
 ## 2. Review the Laravel CLI and installer
 
-For PHP, read `src/new/php.rs` (`PhpOptions`) in `laravel/cli`; it is a port of `NewCommand::configure()` and drifts on purpose. For packaging, read `PackageCommand::configure()` in the installed legacy installer. Compare both against `BuildOptions` and the action.
+For PHP, read `src/new/php.rs` (`PhpOptions`) in `laravel/cli`; it is a port of `NewCommand::configure()` and drifts on purpose. Compare it against `Environment` and the action.
 
 Current `laravel new` contract (installer v5.33; identical set in Laravel CLI 0.5.x minus the noted omissions):
 
@@ -163,34 +165,18 @@ When a service is added:
 6. Regenerate `resources/js/build/index.ts` with `php artisan generate:build-options`.
 7. Update generator, action, controller, MCP, and stats tests.
 
-## 6. Review the package stub
-
-`build-package.sh` runs `laravel package` through the `laravel` shim. Keep the PHP pin in a temporary `.php-version` directory and redirect stdin from `/dev/null`. The new Laravel CLI has no `package` command, so this stays on the legacy installer until it gains one.
-
-Arguments are built with `set --`; each metadata value is escaped by `BuildPackageScriptAction::quote()` for double-quoted shell context. Do not reintroduce a prebuilt `$options` string or `\"` fragments. Features are filtered against `AVAILABLE_PACKAGE_FEATURES`.
-
-Current `laravel package` contract:
-
-```text
---config --routes --views --translations --migrations --assets
---commands --facade --boost-skill
---author-name --author-email --package-name --package-name-human
---package-description --vendor-namespace --class-name
---force
-```
-
-## 7. Verify
+## 6. Verify
 
 ```bash
-sh -n resources/stubs/build-application-php.sh
-sh -n resources/stubs/build-application-rust.sh
-sh -n resources/stubs/build-application-go.sh
-sh -n resources/stubs/build-package.sh
+sh -n resources/stubs/lerd/build-application-php.sh
+sh -n resources/stubs/lerd/build-application-rust.sh
+sh -n resources/stubs/lerd/build-application-go.sh
+sh -n resources/stubs/sail/build-application-php.sh
+sh -n resources/stubs/sail/build-application-rust.sh
+sh -n resources/stubs/sail/build-application-go.sh
 
 php artisan test --compact tests/Feature/Actions/BuildApplicationScriptActionTest.php
-php artisan test --compact tests/Feature/Actions/BuildPackageScriptActionTest.php
 php artisan test --compact tests/Feature/BuildApplicationControllerTest.php
-php artisan test --compact tests/Feature/BuildPackageControllerTest.php
 php artisan test --compact tests/Feature/McpServerTest.php
 php artisan test --compact tests/Feature/WebMcpEndpointTest.php
 php artisan test --compact tests/Feature/RecordApplicationBuildStatJobTest.php
