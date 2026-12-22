@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Guide;
+use DOMDocument;
+use DOMXPath;
 
 use function Pest\Laravel\get;
 
@@ -28,6 +30,22 @@ it('generates a valid sitemap', function () {
         ->assertHeader('Content-Type', 'application/xml')->assertHeader('X-Content-Type-Options', 'nosniff')->assertSeeHtml('hreflang="en"')->assertSeeHtml('hreflang="es"')
         ->assertSeeHtml('<loc>'.url('en/application').'</loc>')
         ->assertSeeHtml('<loc>'.url('es/application').'</loc>');
+});
+
+it('omits lastmod from static sitemap entries', function () {
+    $content = get(route('sitemap'))->assertSuccessful()->getContent();
+
+    $dom = new DOMDocument;
+    $dom->loadXML($content);
+
+    $xpath = new DOMXPath($dom);
+    $xpath->registerNamespace('sm', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+    $entry = $xpath->query('//sm:url[sm:loc="'.url('en/application').'"]')->item(0);
+
+    expect($entry)->not->toBeNull()
+        ->and($xpath->query('sm:lastmod', $entry)->length)->toBe(0)
+        ->and($xpath->query('sm:changefreq', $entry)->length)->toBe(1);
 });
 
 it('includes the guides and the mcp page in the sitemap', function () {
