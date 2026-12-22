@@ -183,19 +183,32 @@ test('sqlite adds no service', function () {
         ->not->toContain('- sqlite');
 });
 
-test('resolves legacy service aliases and drops unknown names', function () {
+test('drops legacy and unknown service names', function () {
     $script = app(BuildApplicationScriptAction::class)([
         'name' => 'my-app',
-        'services' => ['pgsql', 'mongo', 'oracle', 'redis'],
+        'services' => ['pgsql', 'mongodb', 'mongo', 'mailtrap-local', 'minio', 'oracle', 'redis'],
     ]);
 
     expect($script)
         ->toContain('- redis')
-        ->toContain('- postgres')
         ->toContain('- mongo')
         ->not->toContain('- pgsql')
         ->not->toContain('- mongodb')
+        ->not->toContain('- mailtrap-local')
+        ->not->toContain('- minio')
         ->not->toContain('- oracle');
+});
+
+test('maps the mongo service to mongodb for sail', function () {
+    $script = app(BuildApplicationScriptAction::class)([
+        'name' => 'my-app',
+        'environment' => 'sail',
+        'services' => ['mongo'],
+    ]);
+
+    expect($script)
+        ->toContain('--with=mongodb')
+        ->toContain('sail pull mongodb');
 });
 
 test('none as only service writes an empty service list', function () {

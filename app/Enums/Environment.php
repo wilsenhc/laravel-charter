@@ -97,15 +97,11 @@ enum Environment: string
      */
     public function acceptedServiceNames(): array
     {
-        $names = [...$this->serviceNames(), ...$this->databaseDrivers(), 'none'];
-
-        foreach (Service::cases() as $service) {
-            if (in_array($service->value, $names, true) || $service->supports($this)) {
-                $names = [...$names, ...$service->aliases()];
-            }
-        }
-
-        return array_values(array_unique($names));
+        return array_values(array_unique([
+            ...$this->serviceNames(),
+            ...$this->databaseDrivers(),
+            'none',
+        ]));
     }
 
     /**

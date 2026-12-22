@@ -34,7 +34,7 @@ test('generates the TypeScript build options file', function () {
         ->toContain('phpVersions: [')
         ->toContain("'".Environment::default()->phpVersions()[0]."'")
         ->toContain('export const serviceLabels = {')
-        ->toContain("'mongodb': 'MongoDB'")
+        ->toContain("'mongo': 'MongoDB'")
         ->toContain("'redis': 'Redis'")
         ->toContain("'valkey': 'Valkey'")
         ->toContain("'mailpit': 'Mailpit'")

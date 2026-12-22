@@ -38,8 +38,8 @@ Every option the builder exposes comes from Laravel's own CLI tooling, so the li
 | Language | PHP, Rust, Go |
 | PHP | 8.5, 8.4, 8.3 (PHP only) |
 | Database driver | MySQL, MariaDB, PostgreSQL, SQLite, or none |
-| Services (Lerd) | MongoDB, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg |
-| Services (Sail) | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, RustFS, Mailpit, Mailtrap, RabbitMQ, Selenium, Soketi |
+| Services (Lerd) | MongoDB, ClickHouse, Redis, Valkey, Dragonfly, Memcached, Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, RustFS, Mailpit, SpamAssassin, RabbitMQ, Soketi, Mercure, Kafka, Beanstalkd, Selenium, Stripe Mock, LocalStack, Floci, Smocker, Gotenberg, mosparo, Umami, Adminer, phpMyAdmin, pgAdmin, RedisInsight, Mongo Express, Elasticvue, Kafka UI, OpenSearch Dashboards, Typesense Dashboard |
+| Services (Sail) | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Valkey, Memcached, Meilisearch, Typesense, RustFS, Mailpit, RabbitMQ, Selenium, Soketi |
 | Starter kits | None, Livewire, Vue, React, Svelte, or a custom starter kit URL |
 | Authentication | None, Laravel, or WorkOS |
 | Testing | Pest or PHPUnit |

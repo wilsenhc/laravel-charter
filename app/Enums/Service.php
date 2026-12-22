@@ -19,7 +19,7 @@ enum Service: string
     case SQLITE = 'sqlite';
 
     // Services (owned by the Services checkboxes).
-    case MONGODB = 'mongodb';
+    case MONGO = 'mongo';
     case CLICKHOUSE = 'clickhouse';
     case REDIS = 'redis';
     case VALKEY = 'valkey';
@@ -55,7 +55,6 @@ enum Service: string
     case KAFKA_UI = 'kafka-ui';
     case OPENSEARCH_DASHBOARDS = 'opensearch-dashboards';
     case TYPESENSE_DASHBOARD = 'typesense-dashboard';
-    case MAILTRAP_LOCAL = 'mailtrap-local';
     case SQLSRV = 'sqlsrv';
 
     /**
@@ -76,16 +75,16 @@ enum Service: string
     ];
 
     /**
-     * @var array<string, array{label: string, group: string, database?: true, aliases?: list<string>, native?: array<string, string>}>
+     * @var array<string, array{label: string, group: string, database?: true, native?: array<string, string>}>
      */
     private const array META = [
         'mysql' => ['label' => 'MySQL', 'group' => 'databases', 'database' => true, 'native' => ['lerd' => 'mysql', 'sail' => 'mysql']],
         'mariadb' => ['label' => 'MariaDB', 'group' => 'databases', 'database' => true, 'native' => ['lerd' => 'mariadb', 'sail' => 'mariadb']],
-        'postgres' => ['label' => 'PostgreSQL', 'group' => 'databases', 'database' => true, 'aliases' => ['pgsql'], 'native' => ['lerd' => 'postgres', 'sail' => 'pgsql']],
+        'postgres' => ['label' => 'PostgreSQL', 'group' => 'databases', 'database' => true, 'native' => ['lerd' => 'postgres', 'sail' => 'pgsql']],
         'postgres-pgvector' => ['label' => 'PostgreSQL + pgvector', 'group' => 'databases', 'database' => true, 'native' => ['lerd' => 'postgres-pgvector']],
         'postgres-timescaledb' => ['label' => 'PostgreSQL + TimescaleDB', 'group' => 'databases', 'database' => true, 'native' => ['lerd' => 'postgres-timescaledb']],
         'sqlite' => ['label' => 'SQLite', 'group' => 'databases', 'database' => true],
-        'mongodb' => ['label' => 'MongoDB', 'group' => 'databases', 'aliases' => ['mongo'], 'native' => ['lerd' => 'mongo', 'sail' => 'mongodb']],
+        'mongo' => ['label' => 'MongoDB', 'group' => 'databases', 'native' => ['lerd' => 'mongo', 'sail' => 'mongodb']],
         'clickhouse' => ['label' => 'ClickHouse', 'group' => 'databases', 'native' => ['lerd' => 'clickhouse']],
         'redis' => ['label' => 'Redis', 'group' => 'cache', 'native' => ['lerd' => 'redis', 'sail' => 'redis']],
         'valkey' => ['label' => 'Valkey', 'group' => 'cache', 'native' => ['lerd' => 'valkey', 'sail' => 'valkey']],
@@ -96,7 +95,7 @@ enum Service: string
         'elasticsearch' => ['label' => 'Elasticsearch', 'group' => 'search', 'native' => ['lerd' => 'elasticsearch']],
         'opensearch' => ['label' => 'OpenSearch', 'group' => 'search', 'native' => ['lerd' => 'opensearch']],
         'solr' => ['label' => 'Solr', 'group' => 'search', 'native' => ['lerd' => 'solr']],
-        'rustfs' => ['label' => 'RustFS', 'group' => 'storage', 'aliases' => ['minio'], 'native' => ['lerd' => 'rustfs', 'sail' => 'rustfs']],
+        'rustfs' => ['label' => 'RustFS', 'group' => 'storage', 'native' => ['lerd' => 'rustfs', 'sail' => 'rustfs']],
         'mailpit' => ['label' => 'Mailpit', 'group' => 'mail', 'native' => ['lerd' => 'mailpit', 'sail' => 'mailpit']],
         'spamassassin' => ['label' => 'SpamAssassin', 'group' => 'mail', 'native' => ['lerd' => 'spamassassin']],
         'rabbitmq' => ['label' => 'RabbitMQ', 'group' => 'messaging', 'native' => ['lerd' => 'rabbitmq', 'sail' => 'rabbitmq']],
@@ -121,7 +120,6 @@ enum Service: string
         'kafka-ui' => ['label' => 'Kafka UI', 'group' => 'admin', 'native' => ['lerd' => 'kafka-ui']],
         'opensearch-dashboards' => ['label' => 'OpenSearch Dashboards', 'group' => 'admin', 'native' => ['lerd' => 'opensearch-dashboards']],
         'typesense-dashboard' => ['label' => 'Typesense Dashboard', 'group' => 'admin', 'native' => ['lerd' => 'typesense-dashboard']],
-        'mailtrap-local' => ['label' => 'Mailtrap', 'group' => 'mail', 'native' => ['sail' => 'mailtrap-local']],
         'sqlsrv' => ['label' => 'SQL Server', 'group' => 'databases', 'database' => true],
     ];
 
@@ -141,14 +139,6 @@ enum Service: string
     }
 
     /**
-     * @return list<string>
-     */
-    public function aliases(): array
-    {
-        return self::META[$this->value]['aliases'] ?? [];
-    }
-
-    /**
      * The name this environment's tooling uses, or null when unsupported.
      */
     public function native(Environment $environment): ?string
@@ -162,25 +152,11 @@ enum Service: string
     }
 
     /**
-     * Resolve a canonical name or any accepted alias.
+     * Resolve a canonical service name.
      */
     public static function fromInput(string $input): ?self
     {
-        $input = trim($input);
-
-        $case = self::tryFrom($input);
-
-        if ($case instanceof self) {
-            return $case;
-        }
-
-        foreach (self::cases() as $candidate) {
-            if (in_array($input, $candidate->aliases(), true)) {
-                return $candidate;
-            }
-        }
-
-        return null;
+        return self::tryFrom(trim($input));
     }
 
     /**

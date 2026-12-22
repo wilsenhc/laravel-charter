@@ -46,6 +46,22 @@ describe('build-application tool', function () {
             $response->assertHasErrors();
         });
 
+        test('rejects legacy service names', function (string $environment, string $service) {
+            $response = CharterServer::tool(BuildApplicationTool::class, [
+                'name' => 'my-app',
+                'environment' => $environment,
+                'services' => [$service],
+            ]);
+
+            $response->assertHasErrors();
+            $response->assertHasErrors(['Invalid service name']);
+        })->with([
+            'pgsql on lerd' => ['lerd', 'pgsql'],
+            'mongodb on lerd' => ['lerd', 'mongodb'],
+            'minio on lerd' => ['lerd', 'minio'],
+            'mailtrap-local on sail' => ['sail', 'mailtrap-local'],
+        ]);
+
         test('rejects none with other services', function () {
             $response = CharterServer::tool(BuildApplicationTool::class, [
                 'name' => 'my-app',

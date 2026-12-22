@@ -152,6 +152,18 @@ describe('show', function () {
         $response->assertSee('Invalid service name', false);
     });
 
+    test('does not accept legacy service names', function (string $environment, string $service) {
+        $response = $this->get("/application/build?name=my-app&environment={$environment}&services={$service}");
+
+        $response->assertStatus(400);
+        $response->assertSee('Invalid service name', false);
+    })->with([
+        'pgsql on lerd' => ['lerd', 'pgsql'],
+        'mongodb on lerd' => ['lerd', 'mongodb'],
+        'minio on lerd' => ['lerd', 'minio'],
+        'mailtrap-local on sail' => ['sail', 'mailtrap-local'],
+    ]);
+
     test('does not accept invalid javascript runtimes', function () {
         $response = $this->get('/application/build?name=my-app&javascript=invalid-runtime');
 
