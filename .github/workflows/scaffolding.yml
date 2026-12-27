@@ -145,6 +145,17 @@ jobs:
           touch "$GITHUB_WORKSPACE/database/database.sqlite"
           php artisan migrate --force
 
+      # Some GitHub-hosted runners route DNS through an egress proxy that resolves
+      # api.github.com to 127.0.0.2. Inside rootless Podman that is the container
+      # itself, so Lerd's containers cannot download Composer packages. Restore
+      # systemd-resolved's stub resolver before Lerd starts its container network.
+      - name: Use systemd-resolved's stub resolver
+        if: matrix.environment == 'lerd'
+        run: |
+          if [ -f /run/systemd/resolve/stub-resolv.conf ]; then
+            sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+          fi
+
       - name: Install Lerd
         if: matrix.environment == 'lerd'
         run: |
